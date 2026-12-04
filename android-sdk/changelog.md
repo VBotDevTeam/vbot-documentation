@@ -6,6 +6,38 @@ outline: deep
 
 Trang này ghi lại các thay đổi của VBot Android SDK. Vui lòng theo dõi để cập nhật tích hợp kịp thời.
 
+## v2.0.0 (Dự kiến / Beta)
+
+_Trạng thái: **Dự kiến (Beta)** — đang hoàn thiện trước khi phát hành chính thức lên kho Maven GitHub._
+
+::: warning Phiên bản Dự kiến / Beta
+`v2.0.0` hiện **chưa được phát hành chính thức** lên repository Maven công khai. Với các ứng dụng đang chạy ổn định trên môi trường Production, vui lòng tiếp tục sử dụng phiên bản `1.1.5`.
+:::
+
+### Tính năng mới & Cải tiến
+
+- **Hợp nhất VBot Phone & VBot Meet qua Zero-Config SSO:** Chỉ cần gọi `client.connect(token, tokenFirebase)` một lần, SDK tự động kích hoạt phiên gọi thoại/video & phòng họp khi dự án VBot của bạn đã bật tính năng này (không cần đăng nhập riêng).
+- **Cung cấp 2 Artifact độc lập theo nhu cầu:**
+  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0` (`minSdk 23`, `compileSdk 34`): chỉ gọi thoại tổng đài, gọn nhẹ, tương thích Kotlin 1.9+.
+  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`, `compileSdk 35`, Java 17): trọn bộ gọi thoại tổng đài + gọi thoại/video 1-1, nâng cấp liền mạch thành **Cuộc gọi nhóm**, **Phòng họp trực tuyến**, **Tham gia với tư cách khách** (`joinAsGuest`) và Picture-in-Picture (PiP).
+- **Đẩy thông báo hợp nhất (Unified FCM):** Bổ sung `updatePushToken(token)` và `handlePushNotification(data)` (`notificationCall(map)` tiếp tục tương thích ngược) để tự động phân luồng thông báo cuộc gọi tổng đài và cuộc gọi thoại/video đến, đồng thời kiểm soát loại trừ lẫn nhau (`anotherCallInProgress`).
+- **Hỗ trợ đầy đủ Kotlin & Java thuần:** Cung cấp API callback, Kotlin coroutine `*Await` và các lớp `Builder` (`VBotMeetCallOptions.Builder`, `VBotMeetRoomOptions.Builder`, `VBotMeetGuestOptions.Builder`) cho cả ứng dụng XML/ViewBinding lẫn Jetpack Compose.
+- **Mở rộng `VBotConfig`:** Bổ sung tham số `enableMeet` (mặc định `true`) và `customMeetBaseUrl` (tùy chọn ghi đè URL dịch vụ gọi thoại/video & phòng họp).
+- **Đồng bộ mã `VBotEndCallReason`:** Khớp 1:1 tên case và mã số với iOS SDK (`destinationNotFound = 2024`, ..., `userNotInGroup = 2043`, `doNotCall = 2044`).
+
+::: tip Dependency (Dự kiến / Beta)
+
+```groovy
+// Lựa chọn A: Chỉ gọi thoại tổng đài (minSdk 23+)
+implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0'
+
+// Lựa chọn B: Đầy đủ gọi tổng đài + gọi thoại/video, Cuộc gọi nhóm & Phòng họp (minSdk 24+)
+// (Đã tự động kéo VBotPhoneSDKAndroid-Public:2.0.0)
+implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0'
+```
+
+:::
+
 ## v1.1.5
 
 _Ngày phát hành: 27/10/2026_

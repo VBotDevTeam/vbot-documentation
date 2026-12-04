@@ -64,16 +64,18 @@ vbot-documentation/
 │   └── web-quick-dial-widget.md  # Quick Dial Widget: Web Component, Headless mode,
 │                              #    Turnstile, theme tokens, sự kiện, mã lỗi
 │
-├── android-sdk/              # 📖 Mục "Android SDK" — 4 file
-│   ├── cau-hinh-sdk.md       # Cấu hình Gradle + JitPack
-│   ├── push-notification.md  # Push notification
-│   ├── khoi-tao-sdk.md       # Khởi tạo SDK
-│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng
+├── android-sdk/              # 📖 Mục "Android SDK" — 5 file (`1.1.5` ổn định; `2.0.0` Dự kiến/Beta)
+│   ├── changelog.md          # Lịch sử phiên bản SDK
+│   ├── cau-hinh-sdk.md       # Cấu hình Gradle (`VBotPhoneSDKAndroid-Public` / `-Meet`) + ProGuard
+│   ├── push-notification.md  # Push notification (FCM hợp nhất)
+│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK (Zero-Config SSO)
+│   └── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & VBotEndCallReason
 │
-├── ios-sdk/                  # 📖 Mục "iOS SDK" — 3 file
-│   ├── cau-hinh-sdk.md       # Cấu hình CocoaPods
-│   ├── push-notification.md  # Push notification
-│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng
+├── ios-sdk/                  # 📖 Mục "iOS SDK" — 4 file (`1.1.11` ổn định; `2.0.0` Dự kiến/Beta)
+│   ├── changelog.md          # Lịch sử phiên bản SDK
+│   ├── cau-hinh-sdk.md       # Cấu hình SwiftPM & CocoaPods (`VBotPhone-iOS-Public` / `-Public`)
+│   ├── push-notification.md  # Push notification (PushKit VoIP + APNs)
+│   └── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C
 │
 ├── index.md                  # 🏠 Trang chủ (VitePress Home layout)
 ├── package.json              # Scripts: docs:dev, docs:build, docs:preview
@@ -112,24 +114,28 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 
 ### 4.3. Android SDK (`android-sdk/`)
 
-SDK native Android qua Maven tĩnh (`raw.githubusercontent.com`): `VBotPhoneSDKAndroid-Public:1.1.5`
+- **Ổn định hiện tại:** `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:1.1.5` (Maven tĩnh `raw.githubusercontent.com`)
+- **Dự kiến / Beta (`v2.0.0`):** `VBotPhoneSDKAndroid-Public:2.0.0` (chỉ thoại, `minSdk 23`) và `VBotPhoneSDKAndroid-Meet:2.0.0` (trọn bộ thoại tổng đài + gọi video, cuộc gọi nhóm, phòng họp, `minSdk 24`)
 
-| File                   | Nội dung                         |
-| ---------------------- | -------------------------------- |
-| `cau-hinh-sdk.md`      | Cấu hình Gradle + dependencies   |
-| `push-notification.md` | Push notification setup          |
-| `khoi-tao-sdk.md`      | Khởi tạo SDK trong app           |
-| `huong-dan-su-dung.md` | Hướng dẫn sử dụng từng chức năng |
+| File                   | Nội dung                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.5` → `1.0.x`)                           |
+| `cau-hinh-sdk.md`      | Cấu hình Gradle + Maven repos + ProGuard                                        |
+| `push-notification.md` | Push notification (FCM hợp nhất `updatePushToken` / `handlePushNotification`)   |
+| `khoi-tao-sdk.md`      | Quyền (`RECORD_AUDIO`, `CAMERA`) & khởi tạo SDK (Zero-Config SSO)               |
+| `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & `VBotEndCallReason`         |
 
 ### 4.4. iOS SDK (`ios-sdk/`)
 
-SDK native iOS qua CocoaPods: `VBotPhoneSDKiOS-Public 1.1.0` (platform iOS 13.5+)
+- **Ổn định hiện tại:** `VBotPhoneSDKiOS-Public 1.1.11` (CocoaPods, iOS 13.5+)
+- **Dự kiến / Beta (`v2.0.0`):** `VBotPhone-iOS-Public` qua SwiftPM (`VBotPhoneSDK` / `VBotPhoneMeetSDK`) & CocoaPods (`VBotPhoneSDK` / `VBotPhoneSDK/Meet`, iOS 14.0+, Meet 15.0+)
 
-| File                   | Nội dung                        |
-| ---------------------- | ------------------------------- |
-| `cau-hinh-sdk.md`      | Podfile setup + token hướng dẫn |
-| `push-notification.md` | Push notification               |
-| `huong-dan-su-dung.md` | Hướng dẫn sử dụng               |
+| File                   | Nội dung                                                        |
+| ---------------------- | --------------------------------------------------------------- |
+| `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.11` → `1.1.x`)          |
+| `cau-hinh-sdk.md`      | SwiftPM & CocoaPods setup + hướng dẫn lấy token                 |
+| `push-notification.md` | Push notification (PushKit VoIP + APNs)                         |
+| `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C |
 
 ---
 
@@ -210,12 +216,13 @@ Mỗi API endpoint được tổ chức theo pattern:
 
 ## 8. Cấu hình Sidebar (Navigation)
 
-Sidebar được định nghĩa trong `.vitepress/config.mts`, gồm 4 section:
+Sidebar được định nghĩa trong `.vitepress/config.mts`, gồm 5 section:
 
-1. **Open API** — 9 items (collapsed: false)
-2. **Web** — 3 items
-3. **Android SDK** — 4 items
-4. **iOS SDK** — 3 items
+1. **Open API** (V2 / V3, collapsed: false)
+2. **Web** — 4 items
+3. **Android SDK** — 5 items
+4. **iOS SDK** — 4 items
+5. **Flutter SDK** — 1 item
 
 Mỗi section có `collapsed: false` (luôn mở).
 

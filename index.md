@@ -34,8 +34,8 @@ features:
     details: "Tích hợp tổng đài VBot vào website: Web SDK, Web Plugin và Quick Dial Widget."
   - icon: 🤖
     title: Android SDK
-    details: "Hướng dẫn cấu hình, push notification và sử dụng VBot SDK trên Android."
+    details: "Hướng dẫn cấu hình, push notification, gọi thoại tổng đài và gọi video/nhóm/phòng họp trên Android."
   - icon: 🍎
     title: iOS SDK
-    details: "Hướng dẫn cấu hình, push notification và sử dụng VBot SDK trên iOS."
+    details: "Hướng dẫn cấu hình SwiftPM/CocoaPods, PushKit/APNs và tích hợp gọi tổng đài, video, phòng họp trên iOS."
 ---

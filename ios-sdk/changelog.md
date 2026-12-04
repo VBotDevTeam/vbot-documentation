@@ -6,6 +6,41 @@ outline: deep
 
 Trang này ghi lại các thay đổi của VBot iOS SDK. Vui lòng theo dõi để cập nhật tích hợp kịp thời.
 
+## v2.0.0 (Dự kiến / Beta)
+
+_Trạng thái: **Dự kiến (Beta)** — đang hoàn thiện trước khi phát hành tag/PodSpecs chính thức._
+
+::: warning Phiên bản Dự kiến / Beta
+`v2.0.0` hiện **chưa được phát hành chính thức** lên repository SwiftPM / PodSpecs công khai. Với các ứng dụng đang chạy ổn định trên môi trường Production, vui lòng tiếp tục sử dụng `VBotPhoneSDKiOS-Public` `1.1.11`.
+:::
+
+### Tính năng mới & Cải tiến
+
+- **Hỗ trợ cả Swift Package Manager & CocoaPods:** Phân tách 2 tùy chọn tích hợp để tối ưu dung lượng:
+  - **Chỉ gọi thoại tổng đài** (`iOS 14.0+`): SwiftPM product `VBotPhoneSDK` hoặc CocoaPods `pod 'VBotPhoneSDK', '~> 2.0.0'` (`'VBotPhoneSDK/SIP'`).
+  - **Đầy đủ Phone + Gọi thoại/video, Cuộc gọi nhóm & Phòng họp** (`iOS 14.0+`, tính năng video/cuộc gọi nhóm/phòng họp kích hoạt từ `iOS 15.0+`): SwiftPM product `VBotPhoneMeetSDK` hoặc CocoaPods `pod 'VBotPhoneSDK/Meet', '~> 2.0.0'`.
+- **Zero-Config SSO qua `connect(token:pushkitToken:)`:** Khi bật `enableMeet: true` (mặc định) trong `VBotConfig`, SDK tự động kích hoạt phiên gọi thoại/video & phòng họp mà không cần đăng nhập thêm (hỗ trợ `customMeetBaseUrl` và `meetTokenProvider` tùy chọn).
+- **Thông báo đẩy hợp nhất (PushKit + APNs):** Bổ sung `registerAPNsDeviceToken(_:)` và `handleRemoteNotification(_:completion:)` trên `VBotPhone.sharedInstance` để nhận đầy đủ cuộc gọi thoại/video và lời mời cuộc gọi nhóm ở chế độ nền, song song với `startIncomingCall(payload:completion:)` của VoIP PushKit.
+- **API `VBotPhone.sharedInstance.meet` & `VBotPhoneMeetDelegate`:** Hỗ trợ cả **Swift** và **Objective-C** cho gọi thoại/video 1-1 theo `userId` hoặc `externalUserId`, nâng cấp liền mạch sang **Cuộc gọi nhóm**, tạo/tham gia **Phòng họp trực tuyến** và tham gia khách (`joinAsGuest`).
+- **Đồng bộ mã `VBotEndCallReason`:** Bổ sung `userNotInGroup (2043)` và `doNotCall (2044)` đồng thời chuẩn hóa 1:1 tên case và `rawValue` với Android SDK (`destinationNotFound = 2024`, ..., `transmissionError = 2028`, `incorrectInformation = 2029`).
+
+::: tip Cập nhật cài đặt (Dự kiến / Beta)
+
+```swift
+// Swift Package Manager (SwiftPM)
+.package(url: "https://github.com/VBotDevTeam/VBotPhone-iOS-Public.git", from: "2.0.0")
+```
+
+```ruby
+# CocoaPods
+source 'https://github.com/VBotDevTeam/PodSpecs.git'
+source 'https://cdn.cocoapods.org/'
+
+pod 'VBotPhoneSDK/Meet', '~> 2.0.0' # hoặc pod 'VBotPhoneSDK', '~> 2.0.0' nếu chỉ gọi thoại tổng đài
+```
+
+:::
+
 ## v1.1.11
 
 _Ngày phát hành: 07/10/2026_

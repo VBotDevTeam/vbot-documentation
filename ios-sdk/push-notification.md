@@ -29,6 +29,9 @@ Mở tệp info.plist và thêm key sau
 ```XML
 <key>NSMicrophoneUsageDescription</key>
 <string>Microphone access is necessary to be able to make calls.</string>
+<!-- Bổ sung nếu dùng tính năng gọi video / phòng họp (v2.0.0 Beta) -->
+<key>NSCameraUsageDescription</key>
+<string>Camera access is necessary for video calls and meetings.</string>
 ```
 
 ## Tạo chứng chỉ VoIP
@@ -128,3 +131,40 @@ Chọn như trong hình và dán thông tin trong 2 tệp vào
 Chọn <span class="highlight-text"> Lưu </span>
 
 ![ios8](/iOSSDK/ios8.png)
+
+## Tích hợp APNs Push (`v2.0.0` Beta)
+
+Đối với cuộc gọi thoại/video 1-1 và lời mời tham gia **Cuộc gọi nhóm** trong phiên bản **2.0.0 (Dự kiến / Beta)**, ứng dụng cần chuyển tiếp thêm cả **APNs Push thông thường** (bên cạnh PushKit VoIP) để SDK nhận đầy đủ cập nhật trạng thái cuộc gọi khi app đang ở chế độ nền hoặc đã đóng:
+
+1. Bật **Push Notifications** và tick chọn **Remote notifications** trong **Background Modes** trên Xcode.
+2. Cấu hình APNs Key (`.p8`) / thông tin push tương ứng với Bundle ID ứng dụng trên cổng quản trị (mục **Push Settings**).
+3. Đăng ký `registerForRemoteNotifications()` và chuyển tiếp token + payload cho `VBotPhone.sharedInstance`:
+
+```swift
+// Trong AppDelegate:
+func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+) -> Bool {
+    // ... setup VBotConfig và PKPushRegistry ...
+    application.registerForRemoteNotifications()
+    return true
+}
+
+func application(
+    _ application: UIApplication,
+    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+) {
+    VBotPhone.sharedInstance.registerAPNsDeviceToken(deviceToken)
+}
+
+func application(
+    _ application: UIApplication,
+    didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+    fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+) {
+    VBotPhone.sharedInstance.handleRemoteNotification(userInfo) {
+        completionHandler(.newData)
+    }
+}
+```

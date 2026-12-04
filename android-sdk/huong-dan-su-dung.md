@@ -141,6 +141,144 @@ val remoteName = client.callName()
 client.hasActiveCall()
 ```
 
+## Gọi thoại/video 1-1, Cuộc gọi nhóm & Phòng họp (`v2.0.0` Beta)
+
+::: info Yêu cầu artifact & trạng thái phiên bản
+Tính năng dưới đây thuộc **`VBotPhoneSDKAndroid-Meet:2.0.0`** (**Dự kiến / Beta**, yêu cầu `minSdk 24`, `compileSdk 35`, Java 17) và tự động kích hoạt sau khi `client.connect(...)` thành công (qua Zero-Config SSO khi `VBotConfig.enableMeet = true`). SDK tự động kiểm soát loại trừ lẫn nhau giữa cuộc gọi tổng đài và cuộc gọi thoại/video hoặc phòng họp: nếu một bên đang bận, thao tác phía còn lại trả lỗi `VBotEndCallReason.anotherCallInProgress` (`2011`).
+:::
+
+Kiểm tra khả năng sẵn sàng trước khi thao tác:
+
+```kotlin
+if (client.isMeetAvailable()) {
+    val meet = client.meet // tương đương VBotPhoneMeet.from(client)
+}
+```
+
+### Lắng nghe sự kiện (`VBotPhoneMeetListener`)
+
+`VBotPhoneMeetListener` được khai báo là `open class` giúp cả Kotlin lẫn Java chỉ cần override các callback quan tâm (tất cả callback trả về trên Android Main thread):
+
+```kotlin
+val meet = client.meet
+
+val meetListener = object : VBotPhoneMeetListener() {
+    override fun onIncomingMeetCall(session: CallSession) {}
+    override fun onCallStateChanged(session: CallSession, state: vn.vbot.meet.core.call.CallState) {}
+    override fun onGroupCallUpgraded(session: CallSession, room: MeetingRoom) {
+        // Cuộc gọi 1-1 đã được nâng cấp thành Cuộc gọi nhóm
+    }
+    override fun onMeetingConnected(room: MeetingRoom) {}
+    override fun onMeetingDisconnected(room: MeetingRoom, reason: MeetingDisconnectReason?, error: VBotError?) {}
+    override fun onActiveUiDismissed() {
+        // Người dùng đóng cửa sổ thu nhỏ (PiP): phiên gọi vẫn chạy, có thể hiện nút "Quay lại cuộc gọi"
+    }
+    override fun onMeetError(error: VBotError) {}
+}
+meet.addListener(meetListener)
+```
+
+### Sử dụng trong Kotlin (Callback & Coroutine `*Await`)
+
+```kotlin
+val meet = client.meet
+
+// 1. Gọi thoại/video 1-1 (khi thêm người trong cuộc gọi, trải nghiệm tiếp tục là Cuộc gọi nhóm)
+meet.startCall(
+    context = this,
+    options = VBotMeetCallOptions(
+        targetId = "ext-user-123",
+        isExternalId = true,
+        callerName = "Nguyễn Văn A",
+        video = true,
+        presentUi = true
+    )
+) { session, error ->
+    if (error != null) {
+        // error.code / error.message
+    }
+}
+
+// 2. Tạo & tham gia phòng họp (hoặc dùng suspend *Await trong coroutine)
+lifecycleScope.launch {
+    try {
+        val room = meet.createAndJoinMeetingAwait(
+            context = this@MainActivity,
+            options = VBotMeetRoomOptions(
+                title = "Họp định kỳ",
+                waitingRoomEnabled = false,
+                usePreJoin = true
+            )
+        )
+    } catch (e: VBotPhoneMeetException) {
+        // e.error.code / e.error.message
+    }
+}
+
+// 3. Tham gia phòng họp bằng mã
+meet.joinMeeting(
+    context = this,
+    codeOrId = "ROOM-CODE",
+    options = VBotMeetRoomOptions(usePreJoin = true, presentUi = true)
+)
+
+// 4. Tham gia không cần tài khoản (Guest Join — hoạt động cả khi chưa connect() hoặc sau disconnect())
+meet.joinAsGuest(
+    context = this,
+    code = "ROOM-CODE",
+    displayName = "Khách mời",
+    options = VBotMeetGuestOptions(micEnabled = true, cameraEnabled = true, usePreJoin = false)
+)
+
+// 5. Mở lại giao diện cuộc gọi / phòng họp đang hoạt động (sau khi thu nhỏ PiP hoặc bấm từ notification)
+val reopened = meet.openActiveCallOrMeetingUi(this)
+
+// 6. Kết thúc cuộc gọi hoặc rời phòng họp bằng code
+meet.endActiveCall()
+meet.leaveActiveMeeting()
+```
+
+### Sử dụng trong Java thuần (Không cần Kotlin / Compose)
+
+```java
+VBotPhoneMeet meet = VBotPhoneMeet.from(client);
+
+VBotMeetCallOptions callOpts = new VBotMeetCallOptions.Builder()
+        .targetId("ext-user-123")
+        .isExternalId(true)
+        .callerName("Nguyễn Văn A")
+        .video(true)
+        .presentUi(true)
+        .build();
+meet.startCall(this, callOpts, (session, error) -> {
+    if (error != null) {
+        showAlert(error.getMessage());
+    }
+});
+
+VBotMeetRoomOptions roomOpts = new VBotMeetRoomOptions.Builder()
+        .title("Phòng họp dự án")
+        .waitingRoomEnabled(false)
+        .micEnabled(true)
+        .cameraEnabled(true)
+        .usePreJoin(true)
+        .presentUi(true)
+        .build();
+meet.createAndJoinMeeting(this, roomOpts, (room, error) -> { });
+meet.joinMeeting(this, "ROOM-CODE", roomOpts, (room, error) -> { });
+
+VBotMeetGuestOptions guestOpts = new VBotMeetGuestOptions.Builder()
+        .micEnabled(true)
+        .cameraEnabled(true)
+        .usePreJoin(false)
+        .presentUi(true)
+        .build();
+meet.joinAsGuest(this, "ROOM-CODE", "Khách mời", guestOpts, (room, error) -> { });
+
+// Quay lại giao diện đang thu nhỏ
+meet.openActiveCallOrMeetingUi(this);
+```
+
 ## Xem thêm
 
 ### VBotEndCallReason
@@ -149,7 +287,7 @@ Enum nguyên nhân kết thúc cuộc gọi, nhận qua `onCallEnded(reason, end
 
 ::: warning Lưu ý
 
-- **Cuộc gọi P2P (Nội bộ VBot):** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
+- **Cuộc gọi nội bộ VBot:** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
 - **Các cuộc gọi thông thường:** Hệ thống chỉ tiếp nhận và truyền tải lại mã do nhà mạng trả về. Hệ thống không nắm được hành động thực tế của người dùng.
 - **Đối với trường hợp "Người nhận bật chế độ không làm phiền trên điện thoại":** Cả VBot lẫn nhà mạng đều không thể xác định được trạng thái này để trả về mã phản hồi chính xác. Các dev cần lưu ý khi thiết kế logic xử lý ngoại lệ hoặc hiển thị thông báo phía client.
 
@@ -196,50 +334,42 @@ override fun onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
 | `requestCallKitActionFailed`   | 2020 | Thực thi hành động cuộc gọi thất bại                |
 | `noAccount`                    | 2022 | Tài khoản chưa được cấu hình                        |
 | `incomingCallTimeout`          | 2023 | Cuộc gọi đến hết thời gian chờ                      |
-| `incorrectInformation`         | 2024 | Thông tin không chính xác                           |
-| `unauthenticated`              | 2025 | Chưa xác thực                                       |
-| `insufficientBalance`          | 2026 | Số dư không đủ                                      |
-| `recipientBlocksCalls`         | 2027 | Người nhận chặn cuộc gọi                            |
-| `destinationNotFound`          | 2028 | Không tìm thấy số đích                              |
-| `callIntervalNotAllowed`       | 2029 | Không được phép gọi trong khung giờ này             |
-| `memberNotActivated`           | 2030 | Thành viên chưa kích hoạt                           |
-| `memberNotInProject`           | 2031 | Thành viên không thuộc dự án                        |
-| `doNotDisturb`                 | 2032 | Không làm phiền                                     |
-| `destinationGone`              | 2033 | Số đích không còn tồn tại                           |
-| `recipientAbsent`              | 2034 | Người nhận vắng mặt                                 |
-| `packageExpired`               | 2035 | Gói cước đã hết hạn                                 |
-| `hotlineTelcoNotSupported`     | 2036 | Hotline không hỗ trợ nhà mạng                       |
-| `telcoNotFound`                | 2037 | Không tìm thấy nhà mạng                             |
-| `invalidParameter`             | 2038 | Tham số không hợp lệ                                |
-| `projectExpired`               | 2039 | Dự án đã hết hạn                                    |
-| `callerCanceled`               | 2040 | Người gọi đã hủy                                    |
-| `connectionError`              | 2041 | Lỗi kết nối                                         |
-| `transmissionError`            | 2042 | Lỗi đường truyền                                    |
-| `userNotInGroup`               | 2043 | Người dùng không thuộc nhóm này                     |
-| `doNotCall`                    | 2044 | Người nhận chặn cuộc gọi quảng cáo (Do Not Call)    |
+| `destinationNotFound`          | 2024 | Không tìm thấy số đích                              |
+| `projectExpired`               | 2025 | Dự án đã hết hạn                                    |
+| `callerCanceled`               | 2026 | Người gọi đã hủy                                    |
+| `connectionError`              | 2027 | Lỗi kết nối                                         |
+| `transmissionError`            | 2028 | Lỗi đường truyền                                    |
+| `incorrectInformation`         | 2029 | Thông tin không chính xác                           |
+| `unauthenticated`              | 2030 | Chưa xác thực                                       |
+| `insufficientBalance`          | 2031 | Số dư không đủ                                      |
+| `recipientBlocksCalls`         | 2032 | Người nhận chặn cuộc gọi                            |
+| `callIntervalNotAllowed`       | 2033 | Không được phép gọi trong khung giờ này             |
+| `memberNotActivated`           | 2034 | Thành viên chưa kích hoạt                           |
+| `memberNotInProject`           | 2035 | Thành viên không thuộc dự án                        |
+| `doNotDisturb`                 | 2036 | Không làm phiền                                     |
+| `destinationGone`              | 2037 | Số đích không còn tồn tại                           |
+| `recipientAbsent`              | 2038 | Người nhận vắng mặt                                 |
+| `packageExpired`               | 2039 | Gói cước đã hết hạn                                 |
+| `hotlineTelcoNotSupported`     | 2040 | Hotline không hỗ trợ nhà mạng                       |
+| `telcoNotFound`                | 2041 | Không tìm thấy nhà mạng                             |
+| `invalidParameter`             | 2042 | Tham số không hợp lệ                                |
+| `userNotInGroup`               | 2043 | Thành viên không thuộc nhóm                         |
+| `doNotCall`                    | 2044 | Người nhận chặn cuộc gọi tiếp thị/quảng cáo         |
 | `unknownError`                 | 9996 | Lỗi chưa xác định                                   |
 | `microphonePermissionDenied`   | 9999 | Chưa cấp quyền microphone                           |
-
-<!-- | SIP                                 | endedBy   |
-| ----------------------------------- | --------- |
-| 400–402, 405–408, 412–413, 416, 500 | `server`  |
-| 403, 409, 411, 486, 603             | `callee`  |
-| 404, 410, 414, 480, 502             | `carrier` |
-| 415                                 | `system`  |
-| 487                                 | `caller`  | -->
 
 #### Bảng tổng hợp trạng thái do Nhà mạng viễn thông trả về
 
 | Case                     | code |      endedBy      | Ý nghĩa                                                                 |
 | :----------------------- | :--: | :---------------: | :---------------------------------------------------------------------- |
-| `destinationNotFound`    | 2028 |    `nhà mạng`     | Không tìm thấy số đích                                                  |
-| `destinationGone`        | 2033 |    `nhà mạng`     | Số đích không còn tồn tại                                               |
+| `destinationNotFound`    | 2024 |    `nhà mạng`     | Không tìm thấy số đích                                                  |
+| `destinationGone`        | 2037 |    `nhà mạng`     | Số đích không còn tồn tại                                               |
 | `temporarilyUnavailable` | 2014 |    `nhà mạng`     | Không liên lạc được                                                     |
-| `transmissionError`      | 2042 |    `nhà mạng`     | Lỗi đường truyền                                                        |
+| `transmissionError`      | 2028 |    `nhà mạng`     | Lỗi đường truyền                                                        |
 | `busy`                   | 1001 |     `callee`      | Máy bận                                                                 |
 | `decline`                | 2013 |     `callee`      | Từ chối cuộc gọi                                                        |
-| `recipientAbsent`        | 2034 |     `callee`      | Người nhận vắng mặt                                                     |
-| `recipientBlocksCalls`   | 2027 |     `callee`      | Người nhận chặn cuộc gọi                                                |
+| `recipientAbsent`        | 2038 |     `callee`      | Người nhận vắng mặt                                                     |
+| `recipientBlocksCalls`   | 2032 |     `callee`      | Người nhận chặn cuộc gọi                                                |
 | `doNotCall`              | 2044 |     `callee`      | Thuê bao từ chối cuộc gọi quảng cáo / thuộc danh sách DNC (Do Not Call) |
 | `normaly`                | 1000 | `caller`/`callee` | Cuộc gọi kết thúc bình thường                                           |
 

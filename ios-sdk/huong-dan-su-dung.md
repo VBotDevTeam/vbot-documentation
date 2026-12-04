@@ -18,9 +18,12 @@ Thêm **Background Modes** và **Push Notifications**
 
 Mở tệp **info.plist** và thêm key sau
 
-```swift
+```xml
 <key>NSMicrophoneUsageDescription</key>
 <string>Microphone access is necessary to be able to make calls.</string>
+<!-- Bổ sung nếu dùng tính năng gọi video / phòng họp (v2.0.0 Beta) -->
+<key>NSCameraUsageDescription</key>
+<string>Camera access is necessary for video calls and meetings.</string>
 ```
 
 Lưu ý:
@@ -39,16 +42,27 @@ Trong **Build Settings**, tìm **User Script Sandboxing**: Chọn **No**
 
 #### Khởi tạo
 
-Trong hàm **application didFinishLaunchingWithOptions**, gọi hàm khởi tạo VBotPhone và khởi tạo voipRegistry:
+Trong hàm **application didFinishLaunchingWithOptions**, gọi hàm khởi tạo `VBotPhone`, cấu hình `voipRegistry` và (ở `v2.0.0` Beta) gọi `application.registerForRemoteNotifications()` để nhận thêm thông báo đẩy cho cuộc gọi thoại/video:
 
 ```swift
+import UIKit
+import PushKit
+import VBotPhoneSDK
+#if canImport(VBotPhoneMeet)
+import VBotPhoneMeet // SwiftPM (`VBotPhoneMeetSDK`); với CocoaPods chỉ cần `import VBotPhoneSDK`
+#endif
+
 // Khởi tạo đầy đủ với các cấu hình tùy chọn
 let config = VBotConfig(
     supportPopupCall: false,            // Mặc định: false. Cho phép hiển thị popup cuộc gọi.
     includesCallsInRecents: true,       // Mặc định: false. Cho phép lưu lịch sử cuộc gọi vào nhật ký cuộc gọi hệ thống qua CallKit.
     iconTemplateImageData: UIImage(named: "callkit-icon")?.pngData(), // Ảnh icon hiển thị trên giao diện CallKit.
     environment: .production,           // Môi trường API. Mặc định là .production.
-    customBaseUrl: nil                  // URL API tùy chỉnh nếu muốn cấu hình thủ công (ghi đè cấu hình môi trường).
+    customBaseUrl: nil,                 // URL API tùy chỉnh nếu muốn cấu hình thủ công (ghi đè cấu hình môi trường).
+    // Tham số từ v2.0.0 (Dự kiến / Beta):
+    enableMeet: true,                   // Mặc định: true. Tự động bật Zero-Config SSO cho gọi thoại/video & phòng họp.
+    customMeetBaseUrl: nil,             // URL tùy chỉnh (tùy chọn).
+    meetTokenProvider: nil              // Provider cấp token tùy chỉnh (tùy chọn, mặc định nil dùng Zero-Config SSO).
 )
 
 VBotPhone.sharedInstance.setup(with: config)
@@ -56,6 +70,9 @@ VBotPhone.sharedInstance.setup(with: config)
 voipRegistry = PKPushRegistry(queue: .main)
 voipRegistry!.desiredPushTypes = [.voIP]
 voipRegistry!.delegate = self
+
+// Bắt buộc thêm từ v2.0.0 Beta nếu dùng gọi thoại/video & Cuộc gọi nhóm:
+application.registerForRemoteNotifications()
 ```
 
 Trong đó:
@@ -63,8 +80,10 @@ Trong đó:
 - **supportPopupCall**: Cho phép hoặc từ chối hiển thị popup cuộc gọi của SDK.
 - **includesCallsInRecents**: Hiển thị lịch sử cuộc gọi trong app Điện thoại của iOS.
 - **iconTemplateImageData**: Icon được hiển thị trong màn hình cuộc gọi CallKit.
-- **environment**: Chỉ định môi trường kết nối API.
+- **environment**: Chỉ định môi trường kết nối API (`.production`, `.staging`, `.sandbox`).
 - **customBaseUrl**: Đường dẫn API URL tùy chọn nếu bạn muốn kết nối trực tiếp đến endpoint riêng. Ghi đè cấu hình từ `environment`.
+- **enableMeet** *(v2.0.0 Beta)*: Bật/tắt tự động đồng bộ tính năng gọi thoại/video, Cuộc gọi nhóm và Phòng họp khi `connect()`.
+- **customMeetBaseUrl** & **meetTokenProvider** *(v2.0.0 Beta)*: Tùy biến URL hoặc cơ chế cấp token riêng cho Meet khi cần.
 
 #### iOS History Call handle
 
@@ -124,9 +143,9 @@ private func handleStartCallIntent<T: INIntent>(
     }
 ```
 
-#### Cuộc gọi đến
+#### Cuộc gọi đến (PushKit & APNs)
 
-Thêm hàm lắng nghe sự kiện của PushKit (Thông báo cuộc gọi) và AppDelegate
+Thêm hàm lắng nghe sự kiện của PushKit (Thông báo cuộc gọi) và chuyển tiếp thông báo đẩy APNs trong `AppDelegate` (bắt buộc với gọi video & Cuộc gọi nhóm ở `v2.0.0` Beta):
 
 ```swift
 import PushKit
@@ -164,17 +183,38 @@ extension AppDelegate: PKPushRegistryDelegate {
 
 }
 
+// Bổ sung từ v2.0.0 Beta: đăng ký và chuyển tiếp APNs Push cho gọi video & Cuộc gọi nhóm
+extension AppDelegate {
+    func application(
+        _ application: UIApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        VBotPhone.sharedInstance.registerAPNsDeviceToken(deviceToken)
+    }
+
+    func application(
+        _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) {
+        VBotPhone.sharedInstance.handleRemoteNotification(userInfo) {
+            completionHandler(.newData)
+        }
+    }
+}
 ```
 
-### Connect SDK
+### Connect SDK (Zero-Config SSO)
 
-```SWIFT
+```swift
 VBotPhone.sharedInstance.connect(token: token, pushkitToken: pushKitToken) { displayName, error in
-	if let error = error as NSError? {
-		// login error
-		return
-	}
+    if let error = error as NSError? {
+        // login error
+        return
+    }
     // login successful
+    // (v2.0.0 Beta) Nếu enableMeet = true và dự án bật Meet, SDK tự kích hoạt phiên gọi thoại/video & phòng họp:
+    let meetReady = VBotPhone.sharedInstance.isMeetAvailable()
 }
 ```
 
@@ -328,6 +368,113 @@ protocol VBotPhoneDelegate {
 
 ---
 
+## Gọi Video, Cuộc gọi nhóm & Phòng họp (`iOS 15.0+` — `v2.0.0` Beta)
+
+::: info Yêu cầu phiên bản & module import
+Tính năng gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến** khả dụng từ `iOS 15.0+` khi cài đặt **`VBotPhoneMeetSDK`** (SwiftPM) hoặc **`pod 'VBotPhoneSDK/Meet'`** (CocoaPods), và tự động đồng bộ phiên đăng nhập sau khi gọi `VBotPhone.sharedInstance.connect(token:pushkitToken:)` với `enableMeet: true`.
+- **SwiftPM:** cần import cả `VBotPhoneSDK` và `VBotPhoneMeet`.
+- **CocoaPods:** chỉ cần `import VBotPhoneSDK`.
+:::
+
+### Kiểm tra khả dụng
+
+```swift
+import UIKit
+import VBotPhoneSDK
+#if canImport(VBotPhoneMeet)
+import VBotPhoneMeet
+#endif
+
+guard #available(iOS 15.0, *),
+      VBotPhone.sharedInstance.isMeetAvailable(),
+      let meet = VBotPhone.sharedInstance.meet else {
+    return
+}
+```
+
+### Gọi thoại/video 1-1 & mở rộng thành Cuộc gọi nhóm
+
+Khi người dùng đang trong cuộc gọi 1-1 và thêm người, cuộc gọi tiếp tục diễn ra liền mạch dưới dạng **Cuộc gọi nhóm**:
+
+```swift
+// Gọi theo userId nội bộ (âm thanh hoặc video)
+meet.startCall(userId: "user_123", video: true, from: self) { callVC, error in
+    if let error {
+        print("Không thể thực hiện cuộc gọi: \(error.localizedDescription)")
+    }
+}
+
+// Gọi theo externalUserId (từ hệ thống đối tác)
+meet.startCall(
+    externalUserId: "ext_456",
+    callerName: "Nguyễn Văn A",
+    video: true,
+    from: self
+) { callVC, error in
+    // Xử lý kết quả cuộc gọi
+}
+```
+
+### Phòng họp trực tuyến
+
+```swift
+// 1. Tạo và tham gia phòng họp mới
+meet.createAndJoinMeeting(
+    title: "Họp giao ban",
+    waitingRoomEnabled: false,
+    showPreJoin: true,
+    from: self
+) { roomVC, roomCode, error in
+    if let roomCode {
+        print("Mã phòng họp: \(roomCode)")
+    }
+}
+
+// 2. Tham gia phòng họp đã có bằng mã
+meet.joinMeeting(code: "abc-def-ghi", showPreJoin: true, from: self) { roomVC, error in
+    if let error {
+        print("Không thể vào phòng họp: \(error.localizedDescription)")
+    }
+}
+
+// 3. Tham gia phòng họp với tư cách khách (không cần đăng nhập tài khoản)
+meet.joinAsGuest(
+    code: "abc-def-ghi",
+    displayName: "Khách mời",
+    showPreJoin: true,
+    from: self
+) { roomVC, error in
+    if let error {
+        print("Không thể tham gia phòng họp: \(error.localizedDescription)")
+    }
+}
+```
+
+### Lắng nghe sự kiện (`VBotPhoneMeetDelegate`) & điều khiển trạng thái
+
+```swift
+meet.delegate = self
+
+if meet.hasActiveCall() {
+    meet.endActiveCall { error in
+        // Xử lý sau khi kết thúc cuộc gọi
+    }
+}
+```
+
+Các callback tùy chọn trong `VBotPhoneMeetDelegate`:
+- `meet(_:didStartCall:video:)` — Cuộc gọi 1-1 vừa bắt đầu
+- `meet(_:didChangeCallState:callId:)` — Trạng thái cuộc gọi thay đổi
+- `meet(_:didEscalateToGroupCall:callId:)` — Cuộc gọi 1-1 đã chuyển sang **Cuộc gọi nhóm**
+- `meet(_:didEndCall:reason:)` — Cuộc gọi kết thúc
+- `meet(_:didJoinMeeting:isHost:)`, `meet(_:didLeaveMeeting:)`, `meet(_:didEndMeetingForAll:)` — Vòng đời phòng họp
+- `meet(_:didRequestInviteParticipantForCode:from:)`, `meet(_:didRequestMinimizeToPip:)`, `meetDidReceiveIncomingCallUI(_:viewController:callerName:isVideo:)`
+- `meet(_:didFailWithError:)` — Lỗi phát sinh (domain `"vn.vbot.phone.meet"`)
+
+::: warning Loại trừ lẫn nhau giữa cuộc gọi tổng đài và gọi video/phòng họp
+Nếu một cuộc gọi tổng đài đang diễn ra, thao tác gọi video / vào phòng họp (và ngược lại) sẽ trả về lỗi bận (`VBotEndCallReason.anotherCallInProgress` / `2011`).
+:::
+
 ## Xem thêm
 
 ### VBotEndCallReason
@@ -336,7 +483,7 @@ Enum nguyên nhân kết thúc cuộc gọi, nhận qua `callEnded(reason:endedB
 
 ::: warning Lưu ý
 
-- **Cuộc gọi P2P (Nội bộ VBot):** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
+- **Cuộc gọi nội bộ VBot:** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
 - **Các cuộc gọi thông thường:** Hệ thống chỉ tiếp nhận và truyền tải lại mã do nhà mạng trả về. Hệ thống không nắm được hành động thực tế của người dùng.
 - **Đối với trường hợp "Người nhận bật chế độ không làm phiền trên điện thoại":** Cả VBot lẫn nhà mạng đều không thể xác định được trạng thái này để trả về mã phản hồi chính xác. Các dev cần lưu ý khi thiết kế logic xử lý ngoại lệ hoặc hiển thị thông báo phía client.
 
@@ -380,25 +527,27 @@ func callEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
 | `requestCallKitActionFailed`   | 2020     | Thực thi hành động cuộc gọi thất bại                |
 | `noAccount`                    | 2022     | Tài khoản chưa được cấu hình                        |
 | `incomingCallTimeout`          | 2023     | Cuộc gọi đến hết thời gian chờ                      |
-| `incorrectInformation`         | 2024     | Thông tin không chính xác                           |
-| `unauthenticated`              | 2025     | Chưa xác thực                                       |
-| `insufficientBalance`          | 2026     | Số dư không đủ                                      |
-| `recipientBlocksCalls`         | 2027     | Người nhận chặn cuộc gọi                            |
-| `destinationNotFound`          | 2028     | Không tìm thấy số đích                              |
-| `callIntervalNotAllowed`       | 2029     | Không được phép gọi trong khung giờ này             |
-| `memberNotActivated`           | 2030     | Thành viên chưa kích hoạt                           |
-| `memberNotInProject`           | 2031     | Thành viên không thuộc dự án                        |
-| `doNotDisturb`                 | 2032     | Không làm phiền                                     |
-| `destinationGone`              | 2033     | Số đích không còn tồn tại                           |
-| `recipientAbsent`              | 2034     | Người nhận vắng mặt                                 |
-| `packageExpired`               | 2035     | Gói cước đã hết hạn                                 |
-| `hotlineTelcoNotSupported`     | 2036     | Hotline không hỗ trợ nhà mạng                       |
-| `telcoNotFound`                | 2037     | Không tìm thấy nhà mạng                             |
-| `invalidParameter`             | 2038     | Tham số không hợp lệ                                |
-| `projectExpired`               | 2039     | Dự án đã hết hạn                                    |
-| `callerCanceled`               | 2040     | Người gọi đã hủy                                    |
-| `connectionError`              | 2041     | Lỗi kết nối                                         |
-| `transmissionError`            | 2042     | Lỗi đường truyền                                    |
+| `destinationNotFound`          | 2024     | Không tìm thấy số đích                              |
+| `projectExpired`               | 2025     | Dự án đã hết hạn                                    |
+| `callerCanceled`               | 2026     | Người gọi đã hủy                                    |
+| `connectionError`              | 2027     | Lỗi kết nối                                         |
+| `transmissionError`            | 2028     | Lỗi đường truyền                                    |
+| `incorrectInformation`         | 2029     | Thông tin không chính xác                           |
+| `unauthenticated`              | 2030     | Chưa xác thực                                       |
+| `insufficientBalance`          | 2031     | Số dư không đủ                                      |
+| `recipientBlocksCalls`         | 2032     | Người nhận chặn cuộc gọi                            |
+| `callIntervalNotAllowed`       | 2033     | Không được phép gọi trong khung giờ này             |
+| `memberNotActivated`           | 2034     | Thành viên chưa kích hoạt                           |
+| `memberNotInProject`           | 2035     | Thành viên không thuộc dự án                        |
+| `doNotDisturb`                 | 2036     | Không làm phiền                                     |
+| `destinationGone`              | 2037     | Số đích không còn tồn tại                           |
+| `recipientAbsent`              | 2038     | Người nhận vắng mặt                                 |
+| `packageExpired`               | 2039     | Gói cước đã hết hạn                                 |
+| `hotlineTelcoNotSupported`     | 2040     | Hotline không hỗ trợ nhà mạng                       |
+| `telcoNotFound`                | 2041     | Không tìm thấy nhà mạng                             |
+| `invalidParameter`             | 2042     | Tham số không hợp lệ                                |
+| `userNotInGroup`               | 2043     | Thành viên không thuộc nhóm                         |
+| `doNotCall`                    | 2044     | Người nhận chặn cuộc gọi tiếp thị/quảng cáo         |
 | `unknownError`                 | 9996     | Lỗi chưa xác định                                   |
 | `microphonePermissionDenied`   | 9999     | Chưa cấp quyền microphone                           |
 
@@ -413,17 +562,18 @@ func callEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
 
 #### Bảng tổng hợp trạng thái do Nhà mạng viễn thông trả về
 
-| Case                     | rawValue |      endedBy      | Ý nghĩa                       |
-| :----------------------- | :------: | :---------------: | :---------------------------- |
-| `destinationNotFound`    |   2028   |    `nhà mạng`     | Không tìm thấy số đích        |
-| `destinationGone`        |   2033   |    `nhà mạng`     | Số đích không còn tồn tại     |
-| `temporarilyUnavailable` |   2014   |    `nhà mạng`     | Không liên lạc được           |
-| `transmissionError`      |   2042   |    `nhà mạng`     | Lỗi đường truyền              |
-| `busy`                   |   1001   |     `callee`      | Máy bận                       |
-| `decline`                |   2013   |     `callee`      | Từ chối cuộc gọi              |
-| `recipientAbsent`        |   2034   |     `callee`      | Người nhận vắng mặt           |
-| `recipientBlocksCalls`   |   2027   |     `callee`      | Người nhận chặn cuộc gọi      |
-| `normaly`                |   1000   | `caller`/`callee` | Cuộc gọi kết thúc bình thường |
+| Case                     | rawValue |      endedBy      | Ý nghĩa                                                                 |
+| :----------------------- | :------: | :---------------: | :---------------------------------------------------------------------- |
+| `destinationNotFound`    |   2024   |    `nhà mạng`     | Không tìm thấy số đích                                                  |
+| `destinationGone`        |   2037   |    `nhà mạng`     | Số đích không còn tồn tại                                               |
+| `temporarilyUnavailable` |   2014   |    `nhà mạng`     | Không liên lạc được                                                     |
+| `transmissionError`      |   2028   |    `nhà mạng`     | Lỗi đường truyền                                                        |
+| `busy`                   |   1001   |     `callee`      | Máy bận                                                                 |
+| `decline`                |   2013   |     `callee`      | Từ chối cuộc gọi                                                        |
+| `recipientAbsent`        |   2038   |     `callee`      | Người nhận vắng mặt                                                     |
+| `recipientBlocksCalls`   |   2032   |     `callee`      | Người nhận chặn cuộc gọi                                                |
+| `doNotCall`              |   2044   |     `callee`      | Thuê bao từ chối cuộc gọi quảng cáo / thuộc danh sách DNC (Do Not Call) |
+| `normaly`                |   1000   | `caller`/`callee` | Cuộc gọi kết thúc bình thường                                           |
 
 Bảng mã trên cũng dùng cho lỗi trả về từ các hàm SDK: lỗi là `NSError` với `code` trùng `rawValue` tương ứng.
 
@@ -457,7 +607,12 @@ SDK tương thích hoàn toàn để sử dụng từ dự án Objective-C.
 Import module trong tệp `.m` hoặc `.mm` của bạn:
 
 ```objc
+// SwiftPM (`VBotPhoneMeetSDK`): import cả 2 module
 @import VBotPhoneSDK;
+@import VBotPhoneMeet;
+
+// CocoaPods (`pod 'VBotPhoneSDK/Meet'` hoặc chỉ gọi thoại tổng đài): chỉ cần
+// @import VBotPhoneSDK;
 ```
 
 ### 2. Khởi tạo SDK trong AppDelegate
@@ -466,13 +621,25 @@ Import module trong tệp `.m` hoặc `.mm` của bạn:
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"callkit-icon"]);
 
+    // Selector 5 tham số gốc được giữ tương thích ngược (mặc định enableMeet:YES ở v2.0.0 Beta)
     VBotConfig *config = [[VBotConfig alloc] initWithSupportPopupCall:NO
                                                includesCallsInRecents:YES
                                                 iconTemplateImageData:iconData
                                                           environment:VBotEnvironmentProduction
                                                         customBaseUrl:nil];
 
+    // Hoặc dùng initializer đầy đủ để cấu hình Meet (v2.0.0 Beta):
+    // VBotConfig *config = [[VBotConfig alloc] initWithSupportPopupCall:YES
+    //                                            includesCallsInRecents:YES
+    //                                             iconTemplateImageData:iconData
+    //                                                       environment:VBotEnvironmentProduction
+    //                                                     customBaseUrl:nil
+    //                                                        enableMeet:YES
+    //                                                 customMeetBaseUrl:nil
+    //                                                 meetTokenProvider:nil];
+
     [[VBotPhone sharedInstance] setupWith:config];
+    [application registerForRemoteNotifications];
     return YES;
 }
 ```
@@ -535,3 +702,45 @@ Import module trong tệp `.m` hoặc `.mm` của bạn:
 
 @end
 ```
+
+### 5. Gọi Video, Cuộc gọi nhóm & Phòng họp trong Objective-C (`iOS 15.0+` — `v2.0.0` Beta)
+
+```objc
+@interface CallViewController () <VBotPhoneMeetDelegate>
+@end
+
+@implementation CallViewController
+
+- (void)startVideoCall {
+    if (@available(iOS 15.0, *)) {
+        VBotPhone *phone = [VBotPhone sharedInstance];
+        if (![phone isMeetAvailable]) {
+            return;
+        }
+        VBotPhoneMeet *meet = phone.meet;
+        meet.delegate = self;
+
+        [meet startCallWithUserId:@"user_123"
+                            video:YES
+                             from:self
+                       completion:^(UIViewController * _Nullable callVC, NSError * _Nullable error) {
+            if (error) {
+                NSLog(@"Không thể thực hiện cuộc gọi: %@", error.localizedDescription);
+            }
+        }];
+    }
+}
+
+#pragma mark - VBotPhoneMeetDelegate
+
+- (void)meet:(VBotPhoneMeet *)meet didEscalateToGroupCall:(NSString * _Nullable)roomCode callId:(NSString *)callId API_AVAILABLE(ios(15.0)) {
+    NSLog(@"Đã chuyển sang cuộc gọi nhóm: %@", callId);
+}
+
+- (void)meet:(VBotPhoneMeet *)meet didEndCall:(NSString *)callId reason:(NSString *)reason API_AVAILABLE(ios(15.0)) {
+    NSLog(@"Kết thúc cuộc gọi %@: %@", callId, reason);
+}
+@end
+```
+
+> Trong Objective-C, lưu ý sử dụng selector `startCallWithExternalUserId:callerName:video:from:completion:`, `createAndJoinMeetingWithTitle:waitingRoomEnabled:showPreJoin:from:completion:`, `joinMeetingWithCode:showPreJoin:from:completion:` và `joinAsGuestWithCode:displayName:showPreJoin:from:completion:` cho các luồng tương ứng.

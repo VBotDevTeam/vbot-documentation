@@ -124,7 +124,7 @@ Với Objective-C, sử dụng thuộc tính `presentUIOverride: @NO` trên các
 | `peerUserId` | `@Published String?` | ID thành viên VBot phía đối phương (nếu có). |
 | `fromExternalUserId`, `toExternalUserId` | `@Published String?` | External ID hai đầu cuộc gọi. |
 | `video` | `@Published Bool` | `true` nếu là cuộc gọi video. |
-| `roomName`, `meetingId` | `@Published String?` | Tên phòng / mã phiên Cuộc gọi nhóm sau khi nâng cấp (từ `.upgrading` trở đi). |
+| `roomName`, `meetingId` | `@Published String?` | Mã/ID phiên Cuộc gọi nhóm sau khi nâng cấp (từ `.upgrading` trở đi). |
 | `connectionQuality` | `@Published VBotConnectionQuality` | Chất lượng kết nối (`.excellent`, `.good`, `.poor`, `.lost`, `.unknown`). |
 | `isMicEnabled` | `@Published Bool` | Trạng thái bật/tắt micro cục bộ. |
 | `isCameraEnabled` | `@Published Bool` | Trạng thái bật/tắt camera cục bộ. |

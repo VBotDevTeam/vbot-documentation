@@ -258,5 +258,5 @@ withCompletionHandler:(void (^)(void))completion {
 :::
 
 ::: info Hành vi khi bật chế độ Custom UI (`useCustomUI = true`)
-Khi khởi tạo `VBotConfig(..., useCustomUI: true)`, **VoIP Push** và giao diện cuộc gọi đến của hệ thống iOS vẫn được định tuyến và hiển thị bình thường để người dùng nghe hoặc từ chối (kể cả khi màn hình khóa), đồng thời callback `didReceiveIncomingCall(callerName:video:)` và phiên Layer 2 (`customUI.onIncomingCallSession`) vẫn được phát đầy đủ. Tuy nhiên, SDK **không tự mở bất kỳ màn hình gọi trong ứng dụng nào** (cho cả cuộc gọi tổng đài lẫn gọi 1-1/Cuộc gọi nhóm) để ứng dụng toàn quyền hiển thị giao diện tùy chỉnh. Xem chi tiết tại [Tùy biến giao diện (Custom UI)](/ios-sdk/custom-ui).
+Khi khởi tạo `VBotConfig(..., useCustomUI: true)`, **VoIP Push** và giao diện cuộc gọi đến của hệ thống iOS vẫn được định tuyến và hiển thị bình thường để người dùng nghe hoặc từ chối (kể cả khi màn hình khóa), đồng thời callback `didReceiveIncomingCall(callerName:video:)` vẫn được phát đầy đủ (và phiên Layer 2 `customUI.onIncomingCallSession` sẽ được phát đối với cuộc gọi 1-1 / Cuộc gọi nhóm). Tuy nhiên, SDK **không tự mở bất kỳ màn hình gọi trong ứng dụng nào** (cho cả cuộc gọi tổng đài lẫn gọi 1-1/Cuộc gọi nhóm) để ứng dụng toàn quyền hiển thị giao diện tùy chỉnh. Xem chi tiết tại [Tùy biến giao diện (Custom UI)](/ios-sdk/custom-ui).
 :::

@@ -4,30 +4,32 @@ outline: deep
 
 # Cấu hình SDK
 
-Từ phiên bản **2.0.0 (Dự kiến / Beta)**, VBot iOS SDK hỗ trợ cả **Swift Package Manager (SwiftPM)** và **CocoaPods**, cho phép lựa chọn gói chỉ gọi thoại tổng đài hoặc trọn bộ gọi thoại tổng đài kèm gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến**.
+Từ phiên bản **2.0.0**, VBot iOS SDK hỗ trợ cả **Swift Package Manager (SwiftPM)** và **CocoaPods** với 2 tùy chọn tích hợp độc lập: gói nhẹ chỉ gọi thoại tổng đài, hoặc gói đầy đủ gồm gọi thoại tổng đài kèm gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến**.
 
-::: warning Phiên bản Dự kiến / Beta
-Phiên bản **`2.0.0`** hiện ở trạng thái **Dự kiến / Beta** (chưa phát hành tag/PodSpecs chính thức). Nếu dự án đang tích hợp cho môi trường Production hiện tại, vui lòng tiếp tục sử dụng `VBotPhoneSDKiOS-Public` phiên bản **`1.1.11`**.
-:::
+## 1. Yêu cầu hệ thống
 
-## Yêu cầu hệ thống (`v2.0.0` Beta)
-
-- **iOS:** `14.0+` (các tính năng gọi video 1-1, cuộc gọi nhóm và phòng họp yêu cầu **`iOS 15.0+`**)
+- **iOS:** `14.0+` (tính năng gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến** kích hoạt từ **`iOS 15.0+`**)
 - **Xcode:** `16.0+`
 - **Swift:** `5.9 / 6.0` (hỗ trợ đầy đủ cả **Swift** và **Objective-C**)
 
-## So sánh chế độ cài đặt (`v2.0.0` Beta)
+## 2. So sánh chế độ cài đặt
 
-| Nhu cầu tích hợp | SwiftPM (Product) | CocoaPods (Subspec) | Hỗ trợ OS |
-| --- | --- | --- | --- |
-| **Thoại tổng đài cơ bản** | `VBotPhoneSDK` | `pod 'VBotPhoneSDK', '~> 2.0.0'` *(hoặc `'VBotPhoneSDK/SIP'`)* | iOS 14.0+ |
-| **Thoại + Gọi thoại/video, Cuộc gọi nhóm & Phòng họp** | `VBotPhoneMeetSDK` | `pod 'VBotPhoneSDK/Meet', '~> 2.0.0'` | iOS 14.0+ *(tính năng video/phòng họp kích hoạt từ iOS 15.0+)* |
+| Nhu cầu tích hợp | SwiftPM (Product) | CocoaPods (Subspec) | Hỗ trợ OS | Ghi chú |
+| --- | --- | --- | --- | --- |
+| **Gói nhẹ: Thoại tổng đài cơ bản** | `VBotPhoneSDK` | `pod 'VBotPhoneSDK', '~> 2.0.0'` *(hoặc `'VBotPhoneSDK/SIP'`)* | iOS 14.0+ | Nhẹ, không kéo thư viện video và giao diện phòng họp |
+| **Gói đầy đủ: Thoại + Video, Cuộc gọi nhóm & Phòng họp** | `VBotPhoneMeetSDK` | `pod 'VBotPhoneSDK/Meet', '~> 2.0.0'` | iOS 14.0+ *(tính năng video/nhóm/phòng họp từ iOS 15.0+)* | Bao gồm gọi thoại/video 1-1, Cuộc gọi nhóm, Phòng họp và giao diện cuộc gọi tích hợp sẵn |
 
-## Cài đặt v2.0.0 (Dự kiến / Beta)
+::: tip Một câu lệnh `import VBotPhoneSDK` duy nhất cho tích hợp chuẩn
+- Với toàn bộ thao tác tích hợp chuẩn (**Layer 1** — cả gọi tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm và Phòng họp qua `VBotPhone.sharedInstance` và `VBotPhoneDelegate`), ứng dụng **chỉ cần `import VBotPhoneSDK`** trong Swift (hoặc `@import VBotPhoneSDK;` / `#import <VBotPhoneSDK/VBotPhoneSDK-Swift.h>` trong Objective-C), bất kể bạn chọn `VBotPhoneSDK` hay `VBotPhoneMeetSDK` trên SwiftPM, hay `'VBotPhoneSDK'` / `'VBotPhoneSDK/Meet'` trên CocoaPods.
+- Nếu cài đặt gói nhẹ (`VBotPhoneSDK` hoặc `'VBotPhoneSDK/SIP'`) và gọi các API video 1-1, Cuộc gọi nhóm hoặc Phòng họp, SDK sẽ trả về lỗi `NSError(domain: "VBot", code: 2045, ...)` (`VBotEndCallReason.featureUnavailable`).
+- Trường hợp cần tự dựng hoàn toàn giao diện cuộc gọi và phòng họp (**Layer 2 — Custom UI**), xem thêm tại [Tùy biến giao diện (Custom UI)](/ios-sdk/custom-ui).
+:::
 
-### 1. Swift Package Manager (Xcode / `Package.swift`)
+## 3. Cài đặt v2.0.0
 
-Thêm package repository vào dự án Xcode (**File > Add Package Dependencies...**) hoặc khai báo trong `Package.swift`:
+### Swift Package Manager (Xcode / `Package.swift`)
+
+Thêm repository vào Xcode (**File > Add Package Dependencies...**) hoặc khai báo trong `Package.swift`:
 
 ```swift
 dependencies: [
@@ -35,11 +37,12 @@ dependencies: [
 ]
 ```
 
-Chọn product phù hợp trong target ứng dụng:
-- Chỉ gọi thoại tổng đài: **`VBotPhoneSDK`**
-- Đầy đủ thoại + gọi thoại/video, cuộc gọi nhóm & phòng họp: **`VBotPhoneMeetSDK`**
+Chọn đúng product cho target ứng dụng:
 
-### 2. CocoaPods
+- Chỉ gọi thoại tổng đài: **`VBotPhoneSDK`**
+- Đầy đủ thoại tổng đài + gọi thoại/video 1-1, Cuộc gọi nhóm & Phòng họp: **`VBotPhoneMeetSDK`**
+
+### CocoaPods
 
 ::: code-group
 
@@ -66,16 +69,24 @@ end
 
 :::
 
-Sau đó chạy `pod install --repo-update`.
+Sau đó chạy:
 
-::: tip Lưu ý cách `import` module giữa SwiftPM và CocoaPods
-- **SwiftPM (`VBotPhoneMeetSDK`):** Các API gọi video, cuộc gọi nhóm và phòng họp (`VBotPhone.sharedInstance.meet`, `VBotPhoneMeet`, `VBotPhoneMeetDelegate`) nằm ở module riêng **`VBotPhoneMeet`**. Cần import cả 2 module: `import VBotPhoneSDK` và `import VBotPhoneMeet` (hoặc `@import VBotPhoneSDK;` + `@import VBotPhoneMeet;` trong Objective-C).
-- **CocoaPods (`pod 'VBotPhoneSDK/Meet'`):** Toàn bộ được đóng gói trong một module duy nhất là **`VBotPhoneSDK`** (`import VBotPhoneSDK` / `@import VBotPhoneSDK;`).
+```bash
+pod install --repo-update
+```
+
+::: tip Lưu ý nhúng thủ công & vòng đời phiên đăng nhập
+- **Tích hợp thủ công (`VBotPhoneSDK.xcframework` — chỉ thoại tổng đài):** SwiftPM và CocoaPods tự động liên kết các framework hệ thống; nếu nhúng thủ công file `.xcframework`, hãy link thêm **`Security.framework`**.
+- **Hành vi phiên đăng nhập khi cài lại ứng dụng:** Khi người dùng gỡ và cài lại ứng dụng, phiên đăng nhập trước đó sẽ tự động bị xóa; ứng dụng cần gọi lại `connect(token:pushkitToken:completion:)`.
 :::
 
-## Cài đặt v1.1.11 (Ổn định hiện tại — CocoaPods)
+::: warning Nâng cấp từ phiên bản `1.x`
+Phiên bản `2.0.0` là bản nâng cấp lớn, hợp nhất toàn bộ bề mặt API cuộc gọi và phòng họp lên `VBotPhone.sharedInstance` và `VBotPhoneDelegate` (bỏ tương thích ngược với các hàm cũ ở `1.x`). Vui lòng xem bảng ánh xạ chuyển đổi API tại [Changelog](/ios-sdk/changelog).
+:::
 
-Nếu dùng bản ổn định `1.1.11` (chỉ gọi thoại tổng đài), thêm `VBotPhoneSDKiOS-Public` vào `Podfile`:
+## 4. Cài đặt v1.1.11 (Phiên bản `1.x` cũ — CocoaPods)
+
+Nếu dự án đang duy trì trên nhánh `1.x` cũ (chỉ gọi thoại tổng đài), khai báo `VBotPhoneSDKiOS-Public` trong `Podfile`:
 
 ```ruby
 platform :ios, '13.5'
@@ -89,28 +100,25 @@ target 'Runner' do
     inherit! :search_paths
     # Pods for testing
   end
-
 end
 
 post_install do |installer|
   installer.pods_project.targets.each do |target|
-   target.build_configurations.each do |config|
-     # Bắt buộc
-     config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-   end
+    target.build_configurations.each do |config|
+      # Bắt buộc cho nhánh 1.x
+      config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
+    end
   end
 end
 ```
 
-Sau đó chạy `pod install`. Trong đó phần **config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'** là bắt buộc để VBotPhoneSDK `1.1.x` hoạt động với các phiên bản Swift mới hơn.
+Sau đó chạy `pod install`. Trong đó `BUILD_LIBRARY_FOR_DISTRIBUTION = YES` là bắt buộc để `VBotPhoneSDKiOS-Public` `1.1.x` hoạt động với các phiên bản Swift mới hơn.
 
-## Lấy token thành viên
+## 5. Lấy token thành viên
 
-Truy cập vào website VBot và đăng nhập
-
-Chọn <span class="highlight-text"> Cài đặt nhóm</span> → <span class="highlight-text"> Thành viên </span> → <span class="highlight-text"> Lấy Token SDK </span>
-
-Sao chép chuỗi token
+1. Truy cập cổng quản trị VBot và đăng nhập.
+2. Chọn <span class="highlight-text">Cài đặt nhóm</span> → <span class="highlight-text">Thành viên</span> → <span class="highlight-text">Lấy Token SDK</span>.
+3. Sao chép chuỗi token để truyền vào hàm `connect(token:pushkitToken:completion:)`.
 
 ![sdk2](/iOSSDK/sdk2.png)
 

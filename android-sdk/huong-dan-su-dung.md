@@ -296,7 +296,7 @@ val speakerOn: Boolean = client.isSpeakerOn()
 // Gửi phím DTMF (áp dụng cho cuộc gọi tổng đài; no-op an toàn ở 1-1/nhóm)
 client.sendDTMF("123#")
 
-// Thời lượng cuộc gọi (giây): null khi không trong cuộc gọi, 0 khi đang đổ chuông
+// Thời lượng cuộc gọi (giây): null khi không trong cuộc gọi, ở phòng họp hoặc cuộc gọi 1-1 chưa kết nối; 0 khi tổng đài đang đổ chuông
 val durationSec: Int? = client.getDuration()
 
 // Tên hiển thị người bên kia / tiêu đề cuộc gọi hiện tại (hoặc null)
@@ -312,7 +312,7 @@ boolean speakerOn = client.isSpeakerOn();
 
 client.sendDTMF("123#");
 
-Integer durationSec = client.getDuration(); // null nếu không có cuộc gọi
+Integer durationSec = client.getDuration(); // null khi không trong cuộc gọi, ở phòng họp hoặc cuộc gọi 1-1 chưa kết nối; 0 khi tổng đài đang đổ chuông
 String remoteName = client.callerName();
 ```
 

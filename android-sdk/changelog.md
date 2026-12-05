@@ -17,7 +17,7 @@ Trang này ghi lại các thay đổi của VBot Android SDK. Vui lòng theo dõ
 - **Chuẩn hóa hàm điều khiển media & cuộc gọi:** Thống nhất `setMuted(muted)` (`true` = tắt mic), `isMuted()`, `setSpeakerEnabled(enabled)`, `isSpeakerOn()`, `answerCall()`, `declineCall(isBusy)`, `endCall()`, `hasActiveCall()`, `getDuration()` và `callerName()`.
 - **Bảng mã lỗi chuẩn theo Server (`VBotEndCallReason`):** Dùng trực tiếp mã lỗi gốc từ máy chủ (`-1`, `400..419`, `429`, `480`, `486`, `487`, `500`, `502`, `503`, `603`), bổ sung các mã mới (`2045..2052`: `featureUnavailable`, `waitingRoomRequired`, `waitingRoomRejected`, `waitingRoomTimeout`, `roomEnded`, `removedFromRoom`, `acceptedElsewhere`, `networkError`), và chuẩn hóa tên case (`normal`, `forbidden`, `authenticationFailed`, `reportIncomingCallFailed`, `callActionFailed`).
 - **Thông báo đẩy hợp nhất (`handlePushNotification`):** Bổ sung `updatePushToken(token)` và `handlePushNotification(data): VBotPushDispatchResult` (`handled`, `channel: SIP / MEET / IGNORED`) định tuyến tự động cả cuộc gọi tổng đài lẫn 1-1/Cuộc gọi nhóm và kiểm soát loại trừ lẫn nhau (`anotherCallInProgress` `2011`).
-- **Chế độ Custom UI (`useCustomUI = true` / `presentUI = false`):** Tắt hoàn toàn các màn hình UI mặc định của SDK (kể cả thông báo cuộc gọi đến) để ứng dụng tự vẽ giao diện qua `VBotPhoneMeet.from(client)`.
+- **Chế độ Custom UI (`useCustomUI = true` / `presentUI = false`):** Tắt hoàn toàn các màn hình UI mặc định của SDK (gồm màn hình cuộc gọi đến và màn hình xem trước thiết bị; hệ thống vẫn hiển thị thông báo cuộc gọi đến trỏ về launcher Activity của ứng dụng) để ứng dụng tự dựng giao diện qua `VBotClient` / `ClientListener` (tổng đài) và `VBotPhoneMeet.from(client)` (1-1/nhóm & phòng họp).
 - **2 Artifact độc lập & bảo mật cấu hình:**
   - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0` (`minSdk 23`, `compileSdk 34`, không kéo `kotlinx-coroutines`).
   - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`, `compileSdk 35`, Java 17).
@@ -29,15 +29,16 @@ Phiên bản major `2.0.0` gỡ bỏ các API cũ của `1.x`. Khi nâng cấp t
 
 | API `1.x` đã gỡ bỏ | API `2.0.0` thay thế |
 | --- | --- |
-| `startOutgoingCall(hotline, phone, ...)` | `startCall(phone, hotline, externalCallId, completion)` |
+| `connect(token, push, completion)` (`String`) | `connect(token, tokenFirebase, completion)` (`Unit`, đọc tên qua `userDisplayName()`) / `connectAwait(...)` |
+| `suspend getHotlines(): List<Hotline>?` | `getHotlines(completion)` / `suspend getHotlinesAwait(): List<Hotline>` |
+| `startOutgoingCall(hotline, phone, ...)` | `startCall(phone, hotline, externalCallId, completion)` / `startCallAwait(...)` |
 | `declineIncomingCall(isBusy)` | `declineCall(isBusy, completion)` |
-| `muteCall(enable)` / `isCallMute()` | `setMuted(muted)` / `isMuted()` |
+| `muteCall(true)` *(mở mic)* / `isCallMute()` | `setMuted(true)` *(tắt mic)* / `isMuted()` |
 | `onOffSpeaker(enable)` | `setSpeakerEnabled(enabled)` |
 | `callName()` | `callerName()` |
 | `isCall()` | `hasActiveCall()` |
 | `notificationCall(map)` | `handlePushNotification(data)` |
-| `com.vpmedia.sdkvbot.inf.ClientListener` | `com.vpmedia.sdkvbot.client.ClientListener` |
-| `onCallEnded(reason)` (1 tham số) | `onCallEnded(reason, endedBy)` (2 tham số) |
+| `onCallEnded(reason)` *(1 tham số)* | `onCallEnded(reason, endedBy)` *(2 tham số)* |
 
 ::: tip Dependency `2.0.0`
 

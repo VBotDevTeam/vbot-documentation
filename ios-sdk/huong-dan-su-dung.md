@@ -367,7 +367,7 @@ VBotPhone.sharedInstance.holdCall { error in }
 let onHold: Bool = VBotPhone.sharedInstance.isCallHold()
 VBotPhone.sharedInstance.sendDTMF(digit: "1") { error in }
 
-// Thời lượng hiện tại tính bằng giây (nil khi không có cuộc gọi; 0 khi chưa kết nối/đang đổ chuông)
+// Thời lượng hiện tại tính bằng giây (nil khi nhàn rỗi; 0 khi chưa kết nối/đang đổ chuông hoặc đang trong Phòng họp độc lập)
 let durationSec: Int? = VBotPhone.sharedInstance.getDuration()
 
 // Tên hiển thị người bên kia / tiêu đề cuộc gọi hiện tại (hoặc nil)
@@ -648,7 +648,7 @@ VBotPhone *phone = [VBotPhone sharedInstance];
 BOOL active = [phone hasActiveCall];
 [phone setMuted:YES];
 [phone setSpeakerEnabled:YES];
-NSNumber *durationSec = [phone getDurationNumber]; // nil khi không trong cuộc gọi
+NSNumber *durationSec = [phone getDurationNumber]; // nil khi nhàn rỗi; 0 khi chưa kết nối/đang đổ chuông hoặc trong Phòng họp độc lập
 NSString *remoteName = [phone callerName];
 BOOL reopened = [phone openActiveCallUIFrom:self];
 

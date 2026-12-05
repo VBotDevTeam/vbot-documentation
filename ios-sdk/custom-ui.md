@@ -97,10 +97,10 @@ Với Objective-C, sử dụng thuộc tính `presentUIOverride: @NO` trên các
 | Thành phần (`VBotPhoneCustomUI`) | Kiểu dữ liệu | Mô tả |
 | --- | --- | --- |
 | `activeCallSession` | `CallSession?` | Phiên gọi 1-1 / Cuộc gọi nhóm đang hoạt động (thread-safe). |
-| `activeMeetingRoom` | `MeetingRoom?` | Phiên phòng họp (hoặc phiên Cuộc gọi nhóm) đang hoạt động (thread-safe). |
+| `activeMeetingRoom` | `MeetingRoom?` | Phiên **Phòng họp** độc lập đang hoạt động (thread-safe; chỉ áp dụng cho `createMeeting`, `joinMeeting`, `joinAsGuest`). Với **Cuộc gọi nhóm** sau khi nâng cấp từ gọi 1-1, hãy dùng `callSession.meetingRoom`. |
 | `meetClient` | `VBotMeetClient?` | Client Layer 2 ở cấp phiên làm việc (trả về `nil` khi chưa kết nối). |
 | `onCallSessionChanged` | `((CallSession?) -> Void)?` | Callback chạy trên **Main thread** khi có phiên gọi mới, thay đổi hoặc kết thúc (`nil`). |
-| `onMeetingRoomChanged` | `((MeetingRoom?) -> Void)?` | Callback chạy trên **Main thread** khi vào phòng họp, chuyển phòng hoặc rời phòng (`nil`). |
+| `onMeetingRoomChanged` | `((MeetingRoom?) -> Void)?` | Callback chạy trên **Main thread** khi vào, chuyển hoặc rời một **Phòng họp** độc lập (`nil` khi kết thúc; không kích hoạt cho **Cuộc gọi nhóm**). |
 | `onIncomingCallSession` | `((CallSession) -> Void)?` | Callback chạy trên **Main thread** khi có cuộc gọi 1-1 hoặc lời mời Cuộc gọi nhóm đến ở trạng thái `.ringing`. |
 
 ::: info Vòng đời callback & `@MainActor`
@@ -131,7 +131,7 @@ Với Objective-C, sử dụng thuộc tính `presentUIOverride: @NO` trên các
 | `isFrontCamera` | `@Published Bool` | `true` nếu đang dùng camera trước. |
 | `isSpeakerEnabled` | `@Published Bool` | `true` nếu đang phát ra loa ngoài. |
 | `isScreenShareEnabled` | `@Published Bool` | Trạng thái chia sẻ màn hình (chỉ khả dụng khi đã sang Cuộc gọi nhóm). |
-| `shouldPresentGroupCallUi` | `@Published Bool` | Gợi ý giao diện chuyển sang bố cục **Cuộc gọi nhóm** (hiển thị `"Đang chuyển sang cuộc gọi nhóm..."` khi `state == .upgrading`). |
+| `shouldPresentGroupCallUi` | `@Published Bool` | Mặc định là `true` ngay từ đầu phiên gọi (chỉ chuyển về `false` nếu phiên vẫn giữ trải nghiệm gọi 1-1). Luôn kiểm tra đồng thời với `state == .escalated` (hoặc `meetingRoom != nil`) khi hiển thị giao diện **Cuộc gọi nhóm**, và với `state == .upgrading` khi hiển thị `"Đang chuyển sang cuộc gọi nhóm..."`. |
 | `meetingRoom` | `@Published MeetingRoom?` | Khác `nil` khi đã chuyển sang Cuộc gọi nhóm để đọc `remoteParticipants` và thao tác nhóm. |
 | `callStartedAt` | `@Published Date?` | Mốc thời gian bắt đầu kết nối để tính thời lượng. |
 | `error` | `@Published VBotMeetError?` | Lỗi gần nhất của phiên gọi (nếu có). |
@@ -154,7 +154,7 @@ Với Objective-C, sử dụng thuộc tính `presentUIOverride: @NO` trên các
 | `addObserver(_ handler: @escaping (CallSessionEvent) -> Void) -> UUID` / `removeObserver(_ id: UUID)` | Đăng ký và hủy lắng nghe sự kiện `CallSessionEvent`. |
 
 ::: info Chuyển tiếp liền mạch sang Cuộc gọi nhóm
-Khi đang trong cuộc gọi 1-1 và thêm người bằng `inviteParticipant(...)`, `state` chuyển qua `.upgrading` → `.escalated`, `shouldPresentGroupCallUi` chuyển sang `true` và `meetingRoom` được gán giá trị. Giao diện tự dựng cần giữ thống nhất ngữ cảnh **Cuộc gọi nhóm** (`"Cuộc gọi nhóm"`, `"Đang chuyển sang cuộc gọi nhóm..."`, `"Trong cuộc gọi"`, `"Rời cuộc gọi"`, `"Kết thúc cuộc gọi"`), không sử dụng từ ngữ phòng họp trong luồng này.
+Khi đang trong cuộc gọi 1-1 và thêm người bằng `inviteParticipant(...)`, `state` chuyển qua `.upgrading` → `.escalated`, `shouldPresentGroupCallUi` mang giá trị `true` và `meetingRoom` được gán giá trị. Giao diện tự dựng cần giữ thống nhất ngữ cảnh **Cuộc gọi nhóm** (`"Cuộc gọi nhóm"`, `"Đang chuyển sang cuộc gọi nhóm..."`, `"Trong cuộc gọi"`, `"Rời cuộc gọi"`, `"Kết thúc cuộc gọi"`), không sử dụng từ ngữ phòng họp trong luồng này.
 :::
 
 ## 6. Tham chiếu `MeetingRoom` (Phòng họp & Thành viên nhóm)
@@ -247,7 +247,7 @@ struct CustomCallView: View {
             Text(titleText)
                 .font(.headline)
 
-            if let groupRoom = session.meetingRoom {
+            if let groupRoom = session.meetingRoom, session.shouldPresentGroupCallUi {
                 CustomGroupParticipantsLabel(groupRoom: groupRoom)
             }
 
@@ -275,10 +275,10 @@ struct CustomCallView: View {
     }
 
     private var titleText: String {
-        if session.state == .upgrading {
+        if session.state == .upgrading && session.shouldPresentGroupCallUi {
             return "Đang chuyển sang cuộc gọi nhóm..."
         }
-        if session.shouldPresentGroupCallUi {
+        if (session.state == .escalated || session.meetingRoom != nil) && session.shouldPresentGroupCallUi {
             return "Cuộc gọi nhóm"
         }
         return session.callerName ?? "Cuộc gọi"

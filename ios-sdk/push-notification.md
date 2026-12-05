@@ -117,8 +117,8 @@ vo+A0PVuYKzbkqF6QK6mMqeIptAn8HM28R8ImNyBID=
 
 ![ios8](/iOSSDK/ios8.png)
 
-::: tip Cấu hình cho cuộc gọi thoại/video & Cuộc gọi nhóm (`v2.0.0`)
-Nếu dự án sử dụng tính năng gọi thoại/video 1-1 và lời mời **Cuộc gọi nhóm**, hãy cấu hình thêm **APNs Key (`.p8`)** trong mục **Push Settings** của tổ chức trên cổng quản trị với `identifier` trùng khớp với **Bundle ID** của ứng dụng iOS (ví dụ `com.example.vbotphone`).
+::: tip Cấu hình thêm cho cuộc gọi thoại/video & Cuộc gọi nhóm (`v2.0.0`)
+Ngoài bước cấu hình chứng chỉ VoIP cho cuộc gọi tổng đài ở trên, nếu dự án sử dụng thêm tính năng gọi thoại/video 1-1 và lời mời **Cuộc gọi nhóm**, hãy cấu hình thêm **APNs Key (`.p8`)** trong mục **Push Settings** của tổ chức trên cổng quản trị với `identifier` trùng khớp với **Bundle ID** của ứng dụng iOS (ví dụ `com.example.vbotphone`).
 :::
 
 ## 4. Chuyển tiếp VoIP Push & APNs trong ứng dụng

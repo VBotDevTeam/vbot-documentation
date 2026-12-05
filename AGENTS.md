@@ -28,7 +28,7 @@
 
 ## 3. Cấu trúc thư mục
 
-```
+```text
 vbot-documentation/
 ├── .github/workflows/       # CI/CD (GitHub Actions deploy)
 ├── .vitepress/

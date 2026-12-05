@@ -32,8 +32,8 @@ VBot Android SDK sử dụng Google Firebase Cloud Messaging (FCM) để nhận 
 
 ![Push3](/Push-Notification/Push3.avif)
 
-::: tip Cấu hình cho cuộc gọi thoại/video & Cuộc gọi nhóm (`v2.0.0`)
-Nếu dự án sử dụng tính năng gọi thoại/video 1-1 và lời mời **Cuộc gọi nhóm**, hãy tải file JSON **Firebase Service Account** vừa tạo lên mục **Push Settings** của tổ chức trên cổng quản trị với `identifier` trùng khớp với `applicationId` của ứng dụng Android (ví dụ `com.example.vbotphone`).
+::: tip Cấu hình thêm cho cuộc gọi thoại/video & Cuộc gọi nhóm (`v2.0.0`)
+Ngoài bước cấu hình cho cuộc gọi tổng đài ở trên, nếu dự án sử dụng thêm tính năng gọi thoại/video 1-1 và lời mời **Cuộc gọi nhóm**, hãy tải file JSON **Firebase Service Account** vừa tạo lên mục **Push Settings** của tổ chức trên cổng quản trị với `identifier` trùng khớp với `applicationId` của ứng dụng Android (ví dụ `com.example.vbotphone`).
 :::
 
 ## Trên Project App của bạn
@@ -154,7 +154,7 @@ public class FirebaseService extends FirebaseMessagingService {
 | `IGNORED` | Không phải thông báo của VBot, payload không hợp lệ hoặc bị bỏ qua do đang có cuộc gọi khác hoạt động |
 
 ::: info Hành vi khi bật chế độ Custom UI (`useCustomUI = true`)
-Khi khởi tạo `VBotConfig(..., useCustomUI = true)`, nếu có thông báo cuộc gọi đến từ FCM, SDK **không mở bất kỳ Activity nào của thư viện**. Thay vào đó, SDK hiển thị thông báo chuẩn dẫn về launcher Activity của ứng dụng kèm nút **Trả lời** / **Từ chối** trực tiếp, đồng thời phát sự kiện `onIncomingCall(callerName, video)` vào `ClientListener`.
+Khi khởi tạo `VBotConfig(..., useCustomUI = true)`, nếu có thông báo cuộc gọi đến từ FCM, SDK **không mở bất kỳ Activity nào của thư viện**. Thay vào đó, SDK hiển thị thông báo chuẩn dẫn về launcher Activity của ứng dụng kèm nút nghe / từ chối trực tiếp, đồng thời phát sự kiện `onIncomingCall(callerName, video)` vào `ClientListener`.
 :::
 
 ::: tip Nếu app đã dùng `firebase_messaging` (Flutter) hoặc service FCM riêng

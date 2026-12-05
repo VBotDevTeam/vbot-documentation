@@ -78,7 +78,7 @@ client.startCall(
         video = true,
         presentUI = false
     )
-) { error ->
+) { _, error ->
     if (error != null) {
         // Xử lý error.code / error.message
     }
@@ -101,7 +101,7 @@ Với Java, sử dụng `Builder` tương ứng (ví dụ `VBotCallOptions.build
 
 ## 3. Cấu hình AndroidManifest & `onNewIntent` cho thông báo cuộc gọi đến
 
-Khi `useCustomUI = true`, SDK vẫn tạo thông báo đẩy cuộc gọi đến kèm nút **Trả lời** / **Từ chối**, nhưng chuyển hướng về launcher `Activity` của ứng dụng thay vì mở màn hình nội bộ của thư viện.
+Khi `useCustomUI = true`, SDK vẫn tạo thông báo đẩy cuộc gọi đến kèm nút nghe / từ chối trực tiếp, nhưng chuyển hướng về launcher `Activity` của ứng dụng thay vì mở màn hình nội bộ của thư viện.
 
 Để xử lý mượt cả khi ứng dụng khởi động nóng (warm start), đặt `android:launchMode="singleTop"` cho launcher `Activity` trong `AndroidManifest.xml` và chuyển tiếp `intent` mới trong `onNewIntent`:
 
@@ -124,7 +124,7 @@ override fun onNewIntent(intent: Intent) {
 }
 ```
 
-Sau khi người dùng bấm nút **Trả lời** trên thông báo hoặc từ giao diện tự dựng gọi `session.accept()` (hoặc `client.answerCall()`), ứng dụng chỉ cần quan sát `VBotPhoneMeet.from(client)` để cập nhật UI tương ứng.
+Sau khi người dùng bấm nút nghe trên thông báo hoặc từ giao diện tự dựng gọi `session.accept()` (hoặc `client.answerCall()`), ứng dụng chỉ cần quan sát `VBotPhoneMeet.from(client)` để cập nhật UI tương ứng.
 
 ## 4. Truy cập Layer 2 qua `VBotPhoneMeet`
 
@@ -137,8 +137,8 @@ Import facade `com.vpmedia.sdkvbot.meet.VBotPhoneMeet` từ module `VBotPhoneSDK
 | `activeCallSession` | `CallSession?` | Phiên gọi 1-1 / Cuộc gọi nhóm đang hoạt động tại thời điểm hiện tại. |
 | `activeCallSessionFlow` | `StateFlow<CallSession?>` | Luồng trạng thái phát khi có phiên gọi mới, thay đổi hoặc kết thúc (`null`). |
 | `incomingCallSessionFlow` | `SharedFlow<CallSession>` | Luồng sự kiện phát ngay khi có cuộc gọi 1-1 hoặc lời mời Cuộc gọi nhóm đến đang đổ chuông. |
-| `activeMeetingRoom` | `MeetingRoom?` | Phiên phòng họp (hoặc phiên sau khi nâng cấp lên Cuộc gọi nhóm) đang hoạt động. |
-| `activeMeetingRoomFlow` | `StateFlow<MeetingRoom?>` | Luồng trạng thái phát khi tham gia hoặc rời `MeetingRoom`. |
+| `activeMeetingRoom` | `MeetingRoom?` | Phiên **Phòng họp** độc lập đang hoạt động (chỉ áp dụng cho `createMeeting`, `joinMeeting`, `joinAsGuest`). Với **Cuộc gọi nhóm** sau khi nâng cấp từ gọi 1-1, hãy đọc `activeCallSession?.meetingRoom`. |
+| `activeMeetingRoomFlow` | `StateFlow<MeetingRoom?>` | Luồng trạng thái phát khi tham gia hoặc rời một **Phòng họp** độc lập (`createMeeting`, `joinMeeting`, `joinAsGuest`). |
 | `meetClient` | `VBotMeetClient?` | Client Layer 2 ở cấp phiên làm việc (trả về `null` nếu chưa kết nối). |
 
 ::: warning Tránh trùng tên `CallState` giữa Layer 1 và Layer 2
@@ -173,7 +173,7 @@ import vn.vbot.meet.core.call.CallState as MeetCallState
 | `isFrontCamera` | `StateFlow<Boolean>` | `true` nếu đang dùng camera trước. |
 | `isSpeakerEnabled` | `StateFlow<Boolean>` | `true` nếu đang phát ra loa ngoài. |
 | `isScreenShareEnabled` | `StateFlow<Boolean>` | Trạng thái chia sẻ màn hình (chỉ khả dụng khi đã sang Cuộc gọi nhóm). |
-| `shouldPresentGroupCallUi` | `StateFlow<Boolean>` | Gợi ý giao diện chuyển từ bố cục 1-1 sang bố cục **Cuộc gọi nhóm** (hiển thị nhãn `"Đang chuyển sang cuộc gọi nhóm..."` khi `state == UPGRADING`). |
+| `shouldPresentGroupCallUi` | `StateFlow<Boolean>` | Mặc định là `true` ngay từ đầu phiên gọi (chỉ chuyển về `false` nếu phiên vẫn giữ trải nghiệm gọi 1-1). Luôn kiểm tra đồng thời với `state == CallState.ESCALATED` (hoặc `meetingRoom != null`) khi hiển thị giao diện **Cuộc gọi nhóm**, và với `state == CallState.UPGRADING` khi hiển thị `"Đang chuyển sang cuộc gọi nhóm..."`. |
 | `meetingRoom` | `StateFlow<MeetingRoom?>` | Khác `null` khi cuộc gọi đã chuyển sang Cuộc gọi nhóm để đọc danh sách thành viên (`remoteParticipants`) và thao tác nhóm. |
 | `callStartedAtMillis` | `StateFlow<Long?>` | Mốc thời gian bắt đầu kết nối (ms) để hiển thị bộ đếm thời lượng. |
 | `error` | `StateFlow<VBotMeetException?>` | Lỗi gần nhất của phiên gọi (nếu có). |
@@ -197,7 +197,7 @@ import vn.vbot.meet.core.call.CallState as MeetCallState
 | `fun addObserver(handler: (CallSessionEvent) -> Unit): () -> Unit` | Đăng ký lắng nghe sự kiện và trả về hàm hủy đăng ký. |
 
 ::: info Chuyển tiếp liền mạch sang Cuộc gọi nhóm
-Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông báo đối phương vừa mời thêm người), `CallSession.state` lần lượt chuyển qua `UPGRADING` → `ESCALATED`, `shouldPresentGroupCallUi` chuyển thành `true` và `meetingRoom` có giá trị khác `null`. Trong giao diện tự dựng, hãy giữ thống nhất ngữ cảnh **Cuộc gọi nhóm** (`"Cuộc gọi nhóm"`, `"Đang chuyển sang cuộc gọi nhóm..."`, `"Trong cuộc gọi"`, `"Rời cuộc gọi"`, `"Kết thúc cuộc gọi"`) và không hiển thị thuật ngữ phòng họp ở luồng này.
+Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông báo đối phương vừa mời thêm người), `CallSession.state` lần lượt chuyển qua `UPGRADING` → `ESCALATED`, `shouldPresentGroupCallUi` mang giá trị `true` và `meetingRoom` có giá trị khác `null`. Trong giao diện tự dựng, hãy giữ thống nhất ngữ cảnh **Cuộc gọi nhóm** (`"Cuộc gọi nhóm"`, `"Đang chuyển sang cuộc gọi nhóm..."`, `"Trong cuộc gọi"`, `"Rời cuộc gọi"`, `"Kết thúc cuộc gọi"`) và không hiển thị thuật ngữ phòng họp ở luồng này.
 :::
 
 ## 6. Tham chiếu `MeetingRoom` (Phòng họp & Thành viên nhóm)
@@ -306,15 +306,17 @@ private fun CustomCallOverlay(session: CallSession) {
     Column {
         Text(
             text = when {
-                state == MeetCallState.UPGRADING -> "Đang chuyển sang cuộc gọi nhóm..."
-                showGroup -> "Cuộc gọi nhóm"
+                state == MeetCallState.UPGRADING && showGroup -> "Đang chuyển sang cuộc gọi nhóm..."
+                (state == MeetCallState.ESCALATED || groupRoom != null) && showGroup -> "Cuộc gọi nhóm"
                 else -> caller ?: "Cuộc gọi"
             }
         )
 
-        groupRoom?.let { room ->
-            val peers by room.remoteParticipants.collectAsState()
-            Text("Đang tham gia: ${peers.size} người khác")
+        if (showGroup) {
+            groupRoom?.let { room ->
+                val peers by room.remoteParticipants.collectAsState()
+                Text("Đang tham gia: ${peers.size} người khác")
+            }
         }
 
         if (state == MeetCallState.RINGING) {
@@ -340,6 +342,7 @@ private fun CustomCallOverlay(session: CallSession) {
 import com.vpmedia.sdkvbot.client.VBotClient;
 import com.vpmedia.sdkvbot.meet.VBotPhoneMeet;
 import vn.vbot.meet.core.call.CallSession;
+import vn.vbot.meet.core.call.CallState;
 import vn.vbot.meet.core.meeting.MeetingRoom;
 
 if (VBotPhoneMeet.isSupported(client)) {
@@ -349,7 +352,10 @@ if (VBotPhoneMeet.isSupported(client)) {
 
     if (activeCall != null) {
         String title = activeCall.getCallerName().getValue();
-        boolean isGroupCall = activeCall.getShouldPresentGroupCallUi().getValue();
+        CallState callState = activeCall.getState().getValue();
+        MeetingRoom groupRoom = activeCall.getMeetingRoom().getValue();
+        boolean isGroupCall = (callState == CallState.ESCALATED || groupRoom != null)
+                && activeCall.getShouldPresentGroupCallUi().getValue();
         // Với các hàm không suspend hoặc điều khiển đồng bộ từ Java:
         // activeCall.setSpeakerEnabled(true);
         // client.setMuted(true);

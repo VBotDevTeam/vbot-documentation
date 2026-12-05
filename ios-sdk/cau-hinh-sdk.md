@@ -59,6 +59,9 @@ end
 ```
 
 ```ruby [Chỉ gọi thoại tổng đài]
+source 'https://github.com/VBotDevTeam/PodSpecs.git'
+source 'https://cdn.cocoapods.org/'
+
 platform :ios, '14.0'
 
 target 'YourApp' do

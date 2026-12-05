@@ -6,26 +6,40 @@ outline: deep
 
 Trang này ghi lại các thay đổi của VBot Android SDK. Vui lòng theo dõi để cập nhật tích hợp kịp thời.
 
-## v2.0.0 (Dự kiến / Beta)
-
-_Trạng thái: **Dự kiến (Beta)** — đang hoàn thiện trước khi phát hành chính thức lên kho Maven GitHub._
-
-::: warning Phiên bản Dự kiến / Beta
-`v2.0.0` hiện **chưa được phát hành chính thức** lên repository Maven công khai. Với các ứng dụng đang chạy ổn định trên môi trường Production, vui lòng tiếp tục sử dụng phiên bản `1.1.5`.
-:::
+## v2.0.0
 
 ### Tính năng mới & Cải tiến
 
-- **Hợp nhất VBot Phone & VBot Meet qua Zero-Config SSO:** Chỉ cần gọi `client.connect(token, tokenFirebase)` một lần, SDK tự động kích hoạt phiên gọi thoại/video & phòng họp khi dự án VBot của bạn đã bật tính năng này (không cần đăng nhập riêng).
-- **Cung cấp 2 Artifact độc lập theo nhu cầu:**
-  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0` (`minSdk 23`, `compileSdk 34`): chỉ gọi thoại tổng đài, gọn nhẹ, tương thích Kotlin 1.9+.
-  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`, `compileSdk 35`, Java 17): trọn bộ gọi thoại tổng đài + gọi thoại/video 1-1, nâng cấp liền mạch thành **Cuộc gọi nhóm**, **Phòng họp trực tuyến**, **Tham gia với tư cách khách** (`joinAsGuest`) và Picture-in-Picture (PiP).
-- **Đẩy thông báo hợp nhất (Unified FCM):** Bổ sung `updatePushToken(token)` và `handlePushNotification(data)` (`notificationCall(map)` tiếp tục tương thích ngược) để tự động phân luồng thông báo cuộc gọi tổng đài và cuộc gọi thoại/video đến, đồng thời kiểm soát loại trừ lẫn nhau (`anotherCallInProgress`).
-- **Hỗ trợ đầy đủ Kotlin & Java thuần:** Cung cấp API callback, Kotlin coroutine `*Await` và các lớp `Builder` (`VBotMeetCallOptions.Builder`, `VBotMeetRoomOptions.Builder`, `VBotMeetGuestOptions.Builder`) cho cả ứng dụng XML/ViewBinding lẫn Jetpack Compose.
-- **Mở rộng `VBotConfig`:** Bổ sung tham số `enableMeet` (mặc định `true`) và `customMeetBaseUrl` (tùy chọn ghi đè URL dịch vụ gọi thoại/video & phòng họp).
-- **Đồng bộ mã `VBotEndCallReason`:** Khớp 1:1 tên case và mã số với iOS SDK (`destinationNotFound = 2024`, ..., `userNotInGroup = 2043`, `doNotCall = 2044`).
+- **Hợp nhất hoàn toàn Public API trên `VBotClient` & `ClientListener`:** Toàn bộ thao tác gọi thoại tổng đài, gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến** được đưa về một bề mặt chuẩn duy nhất trên `VBotClient`, kèm một listener duy nhất `ClientListener` (hỗ trợ cả Kotlin callback, coroutine `*Await` ném `VBotException`, và Java thuần qua các lớp `Builder`).
+- **Giao diện cuộc gọi mặc định đồng nhất + PiP:** Bổ sung giao diện cuộc gọi mặc định thống nhất cho cả cuộc gọi tổng đài lẫn gọi 1-1/nhóm & phòng họp, hỗ trợ thu nhỏ PiP (`onActiveUiDismissed()`) và mở lại bằng `openActiveCallUI(context)`.
+- **Trải nghiệm Cuộc gọi nhóm liền mạch:** Khi cuộc gọi 1-1 thêm người tham gia, SDK phát `onCallUpgradedToGroup(callId, roomCode)` và khi kết thúc chỉ phát `onCallEnded(reason, endedBy)`, tách biệt hoàn toàn với luồng Phòng họp.
+- **Thao tác Phòng họp trực tiếp trên `VBotClient`:** Hỗ trợ `createMeeting`, `joinMeeting`, `joinAsGuest`, `leaveMeeting` và bổ sung `endMeetingForAll` cho chủ phòng.
+- **Chuẩn hóa hàm điều khiển media & cuộc gọi:** Thống nhất `setMuted(muted)` (`true` = tắt mic), `isMuted()`, `setSpeakerEnabled(enabled)`, `isSpeakerOn()`, `answerCall()`, `declineCall(isBusy)`, `endCall()`, `hasActiveCall()`, `getDuration()` và `callerName()`.
+- **Bảng mã lỗi chuẩn theo Server (`VBotEndCallReason`):** Dùng trực tiếp mã lỗi gốc từ máy chủ (`-1`, `400..419`, `429`, `480`, `486`, `487`, `500`, `502`, `503`, `603`), bổ sung các mã mới (`2045..2052`: `featureUnavailable`, `waitingRoomRequired`, `waitingRoomRejected`, `waitingRoomTimeout`, `roomEnded`, `removedFromRoom`, `acceptedElsewhere`, `networkError`), và chuẩn hóa tên case (`normal`, `forbidden`, `authenticationFailed`, `reportIncomingCallFailed`, `callActionFailed`).
+- **Thông báo đẩy hợp nhất (`handlePushNotification`):** Bổ sung `updatePushToken(token)` và `handlePushNotification(data): VBotPushDispatchResult` (`handled`, `channel: SIP / MEET / IGNORED`) định tuyến tự động cả cuộc gọi tổng đài lẫn 1-1/Cuộc gọi nhóm và kiểm soát loại trừ lẫn nhau (`anotherCallInProgress` `2011`).
+- **Chế độ Custom UI (`useCustomUI = true` / `presentUI = false`):** Tắt hoàn toàn các màn hình UI mặc định của SDK (kể cả thông báo cuộc gọi đến) để ứng dụng tự vẽ giao diện qua `VBotPhoneMeet.from(client)`.
+- **2 Artifact độc lập & bảo mật cấu hình:**
+  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0` (`minSdk 23`, `compileSdk 34`, không kéo `kotlinx-coroutines`).
+  - `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`, `compileSdk 35`, Java 17).
+  - `VBotConfig.customBaseUrl` bắt buộc dùng `https://` ở bản phát hành (`Release`); dữ liệu phiên (`PREFS_NAME.xml`) được tự động loại trừ khỏi Google Auto Backup.
 
-::: tip Dependency (Dự kiến / Beta)
+### Thay đổi không tương thích ngược so với `1.x`
+
+Phiên bản major `2.0.0` gỡ bỏ các API cũ của `1.x`. Khi nâng cấp từ `1.x`, vui lòng cập nhật theo bảng ánh xạ sau:
+
+| API `1.x` đã gỡ bỏ | API `2.0.0` thay thế |
+| --- | --- |
+| `startOutgoingCall(hotline, phone, ...)` | `startCall(phone, hotline, externalCallId, completion)` |
+| `declineIncomingCall(isBusy)` | `declineCall(isBusy, completion)` |
+| `muteCall(enable)` / `isCallMute()` | `setMuted(muted)` / `isMuted()` |
+| `onOffSpeaker(enable)` | `setSpeakerEnabled(enabled)` |
+| `callName()` | `callerName()` |
+| `isCall()` | `hasActiveCall()` |
+| `notificationCall(map)` | `handlePushNotification(data)` |
+| `com.vpmedia.sdkvbot.inf.ClientListener` | `com.vpmedia.sdkvbot.client.ClientListener` |
+| `onCallEnded(reason)` (1 tham số) | `onCallEnded(reason, endedBy)` (2 tham số) |
+
+::: tip Dependency `2.0.0`
 
 ```groovy
 // Lựa chọn A: Chỉ gọi thoại tổng đài (minSdk 23+)
@@ -45,7 +59,7 @@ _Ngày phát hành: 27/10/2026_
 ### Tính năng mới & Cải tiến
 
 - Cải thiện khả năng xử lý và tự động giải phóng cuộc gọi khi kết nối mạng bị gián đoạn hoặc thay đổi.
-- Bổ sung các mã trạng thái kết thúc cuộc gọi mới vào `VBotEndCallReason`: `userNotInGroup (2043)` và `doNotCall (2044)`.
+- Bổ sung các mã trạng thái kết thúc cuộc gọi mới vào `VBotEndCallReason`: `userNotInGroup (2043)` và `doNotCall (2044)` *(từ `2.0.0` chuẩn hóa theo mã gốc của server lần lượt là `417` và `419`)*.
 
 ::: tip Cập nhật dependency
 
@@ -77,7 +91,7 @@ _Ngày phát hành: 11/09/2026_
 
 ### Tính năng mới & Cải tiến
 
-- Bổ sung các sự kiện mới vào VBotEndCallReason.
+- Bổ sung các sự kiện mới vào `VBotEndCallReason`.
 - Xử lý rớt mạng.
 
 ::: tip Cập nhật dependency
@@ -95,7 +109,7 @@ _Ngày phát hành: 03/08/2026_
 ### Tính năng mới
 
 - Callback `onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty)` cho biết nguyên nhân và bên kết thúc cuộc gọi. Callback một tham số cũ vẫn tương thích ngược.
-- SDK map SIP final response/BYE: ví dụ `486` → `busy` / `callee`, `487` → `callerCanceled` / `caller`, `500` → `connectionError` / `server`.
+- SDK ánh xạ mã phản hồi cuối cùng từ tổng đài: ví dụ `486` → `busy` / `callee`, `487` → `callerCanceled` / `caller`, `500` → `connectionError` / `server`.
 - `VBotEndCallReason` và `VBotCallEndParty` có `key` và `description` public để hiển thị và analytics.
 
 ::: tip Cập nhật dependency
@@ -135,7 +149,7 @@ _Ngày phát hành: 26/07/2026_
 
 ### Tính năng mới
 
-- **Thin/Shaded AAR — tích hợp một dòng, hết xung đột thư viện:** Toàn bộ thư viện bên thứ ba (retrofit, okhttp, okio, gson, rxjava, Java-WebSocket, slf4j…) được đóng gói sẵn trong SDK dưới namespace riêng (`com.vpmedia.sdkvbot.shaded.*`). Bạn **chỉ khai một dòng** dependency, **không cần** khai lại thư viện nào và **không còn** lỗi "Duplicate class" hay bị ép hạ cấp okio/okhttp.
+- **Thin/Shaded AAR — tích hợp một dòng, hết xung đột thư viện:** Toàn bộ thư viện mạng và tuần tự hóa bên thứ ba được đóng gói sẵn trong SDK dưới namespace riêng (`com.vpmedia.sdkvbot.shaded.*`). Bạn **chỉ khai một dòng** dependency, **không cần** khai lại thư viện nào và **không còn** lỗi "Duplicate class" hay bị ép hạ cấp okio/okhttp.
 - **Callback `onCallEnded(reason: EndCallReason)`** trả mã kết thúc cuộc gọi, và **`onExternalCallId`** fire khi có cuộc gọi đến.
 
 ### Cập nhật
@@ -143,7 +157,7 @@ _Ngày phát hành: 26/07/2026_
 - **Chuyển repository sang `raw.githubusercontent.com`** (Maven tĩnh, không cần credential), thay cho `jitpack.io`.
 - `disconnect()` dùng completion `VBotCompletion` thay cho `onSuccess`/`onFailure`.
 - `startOutgoingCall(hotline, phone, externalCallId, completion)` là API gọi đi chính thức; `startCall(...)`, `connect(token, push)` không completion, `disconnect(): Boolean`, `isCall()` được đánh dấu `@Deprecated`.
-- SDK **không** tự khai `FirebaseMessagingService` — app sở hữu service và route payload noticall vào `notificationCall(map)`, không tranh chấp `MESSAGING_EVENT` với `firebase_messaging` sẵn có.
+- SDK **không** tự khai `FirebaseMessagingService` — app sở hữu service và chuyển tiếp payload cuộc gọi vào `notificationCall(map)`, không tranh chấp `MESSAGING_EVENT` với `firebase_messaging` sẵn có.
 - Code nội bộ của SDK được obfuscate; consumer ProGuard rules đã kèm sẵn — app **không cần** khai thêm rule nào kể cả khi bật minify.
 
 ::: warning Nâng cấp từ 1.0.x

@@ -4,396 +4,572 @@ outline: deep
 
 # Hướng dẫn sử dụng
 
-Hướng dẫn tích hợp VBot SDK trên Android.
+Từ phiên bản **2.0.0**, toàn bộ thao tác gọi thoại tổng đài, gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến** sử dụng chung một bề mặt API duy nhất qua `VBotClient` và `ClientListener` (hỗ trợ cả **Kotlin** và **Java thuần**).
 
-## Lắng nghe các sự kiện (Listener)
+> Trước khi thao tác gọi hoặc tham gia phòng họp, đảm bảo bạn đã cấu hình quyền, gọi `setup(VBotConfig(...))` và `connect(...)` (trừ `joinAsGuest(...)` không yêu cầu đăng nhập). Xem chi tiết tại [Khởi tạo SDK](/android-sdk/khoi-tao-sdk).
 
-Kế thừa `ClientListener` (open class), override phương thức cần dùng rồi `addListener`:
+## 1. Đăng ký lắng nghe sự kiện (`ClientListener`)
 
-```kotlin
-private var listener = object : ClientListener() {
-    // Kết nối tài khoản thành công
-    override fun onUserConnected(displayName: String) {
-    }
+`ClientListener` (`com.vpmedia.sdkvbot.client.ClientListener`) là `open class` duy nhất cho mọi sự kiện tài khoản, cuộc gọi tổng đài, cuộc gọi 1-1/nhóm, phòng họp và lỗi từ SDK. Tất cả callback đều được gọi trên **Android Main thread**.
 
-    // Lắng nghe trạng thái đăng ký tài khoản
-    override fun onAccountRegistrationState(status: AccountRegistrationState, reason: String) {
-        // status: None, Ok, Error, Progress
-    }
+::: code-group
 
-    // Lắng nghe các trạng thái cuộc gọi thay đổi
-    override fun onCallState(state: CallState) {
-        // state: Null, Calling, Incoming, Early, Connecting, Confirmed, Disconnected
-    }
+```kotlin [Kotlin]
+private val listener = object : ClientListener() {
+    // Trạng thái kết nối tài khoản tổng đài (Progress, Ok, Error, None)
+    override fun onAccountRegistrationState(status: AccountRegistrationState, reason: String) {}
 
-    // Nguyên nhân và bên kết thúc cuộc gọi
+    // Kết nối tài khoản thành công qua connect()
+    override fun onUserConnected(displayName: String) {}
+
+    // Thiết bị mất kết nối mạng
+    override fun onNetworkUnreachable() {}
+
+    // Có cuộc gọi đến (áp dụng cho cả tổng đài lẫn gọi thoại/video 1-1 và Cuộc gọi nhóm)
+    override fun onIncomingCall(callerName: String, video: Boolean) {}
+
+    // Nhận externalCallId khi có cuộc gọi đến — dùng để ánh xạ với hệ thống của bạn
+    override fun onExternalCallId(externalCallId: String) {}
+
+    // Trạng thái cuộc gọi thay đổi: Null, Calling, Incoming, Early, Connecting, Confirmed, Disconnected
+    override fun onCallState(state: CallState) {}
+
+    // Cuộc gọi 1-1 đã thêm người tham gia và mở rộng thành Cuộc gọi nhóm
+    override fun onCallUpgradedToGroup(callId: String, roomCode: String?) {}
+
+    // Nguyên nhân và bên kết thúc cuộc gọi (chỉ có 1 chữ ký 2 tham số từ v2.0.0)
     override fun onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
         // reason.code / reason.key / reason.description
         // endedBy: caller, callee, system, server, carrier hoặc unknown
     }
 
-    // Fire khi có cuộc gọi ĐẾN — dùng để map cuộc gọi với hệ thống của bạn
-    override fun onExternalCallId(externalCallId: String) {
+    // Trạng thái micro thay đổi (muted == true nghĩa là micro đang tắt)
+    override fun onCallMuteStateChanged(muted: Boolean) {}
+
+    // Trạng thái loa ngoài thay đổi (speakerOn == true nghĩa là đang bật loa ngoài)
+    override fun onCallSpeakerStateChanged(speakerOn: Boolean) {}
+
+    // Người dùng thu nhỏ / đóng cửa sổ giao diện cuộc gọi mặc định (PiP) khi phiên vẫn đang chạy
+    override fun onActiveUiDismissed() {
+        // Có thể hiển thị nút "Quay lại cuộc gọi" để gọi lại client.openActiveCallUI(activity)
     }
 
-    // Trạng thái mic thay đổi
-    override fun onCallMuteStateChanged(muted: Boolean) {
-    }
+    // Tham gia phòng họp thành công (chỉ phát cho luồng Phòng họp)
+    override fun onMeetingJoined(roomCode: String, isHost: Boolean) {}
 
-    // Mất kết nối socket
-    override fun onNetworkUnreachable() {
-    }
+    // Rời phòng họp (chỉ phát cho luồng Phòng họp — KHÔNG phát cho Cuộc gọi nhóm)
+    override fun onMeetingLeft(roomCode: String, reason: VBotEndCallReason, error: VBotError?) {}
 
-    // Lắng nghe lỗi phát sinh
-    override fun onErrorCode(erCode: Int, message: String) {
-    }
+    // Chủ phòng đã kết thúc phòng họp cho tất cả người tham gia (chỉ phát cho luồng Phòng họp)
+    override fun onMeetingEndedForAll(roomCode: String) {}
+
+    // Lỗi phát sinh từ SDK hoặc máy chủ
+    override fun onErrorCode(code: Int, message: String) {}
 }
 
 // Đăng ký lắng nghe sự kiện
 client.addListener(listener)
 
-// Hủy đăng ký lắng nghe sự kiện khi giải phóng
+// Hủy đăng ký trong onDestroy() để tránh rò rỉ bộ nhớ
 client.removeListener(listener)
 ```
 
-`addListener`/`removeListener` an toàn thread. Có thể đăng ký nhiều listener.
+```java [Java]
+private final ClientListener listener = new ClientListener() {
+    @Override
+    public void onUserConnected(@NonNull String displayName) {
+    }
 
-## Hotline
+    @Override
+    public void onIncomingCall(@NonNull String callerName, boolean video) {
+    }
 
-```kotlin
-// Lấy danh sách hotline (Hàm suspend, cần chạy trong CoroutineScope)
-val hotlines = client.getHotlines()   // null → xem onErrorCode
+    @Override
+    public void onCallState(@NonNull CallState state) {
+    }
 
-// Trả về danh sách Hotline bao gồm:
-// - name: Tên hotline
-// - phoneNumber: Số điện thoại hotline
+    @Override
+    public void onCallUpgradedToGroup(@NonNull String callId, @Nullable String roomCode) {
+    }
+
+    @Override
+    public void onCallEnded(@NonNull VBotEndCallReason reason, @NonNull VBotCallEndParty endedBy) {
+    }
+
+    @Override
+    public void onMeetingJoined(@NonNull String roomCode, boolean isHost) {
+    }
+
+    @Override
+    public void onMeetingLeft(@NonNull String roomCode, @NonNull VBotEndCallReason reason, @Nullable VBotError error) {
+    }
+
+    @Override
+    public void onMeetingEndedForAll(@NonNull String roomCode) {
+    }
+
+    @Override
+    public void onErrorCode(int code, @NonNull String message) {
+    }
+};
+
+client.addListener(listener);
+// Khi giải phóng:
+// client.removeListener(listener);
 ```
 
-## Gọi đi
+:::
 
-Để thực hiện cuộc gọi đi, sử dụng hàm `startOutgoingCall`:
+`addListener` / `removeListener` an toàn đa luồng và cho phép đăng ký nhiều listener cùng lúc.
 
-```kotlin
-val externalCallId = generateId() // tuỳ chọn, tối đa 32 ký tự [a-z0-9], để map với hệ thống của bạn
-client.startOutgoingCall(hotline = "1900xxxx", phone = "0901234567", externalCallId = externalCallId) { _, error ->
+::: info Tách bạch vòng đời Cuộc gọi nhóm và Phòng họp
+- Khi cuộc gọi 1-1 thêm người tham gia, SDK phát `onCallUpgradedToGroup(callId, roomCode)` và giữ nguyên ngữ cảnh **Cuộc gọi nhóm**. Khi cuộc gọi nhóm kết thúc (dù tự tắt hay bị người tạo kết thúc cho tất cả), SDK **chỉ phát `onCallEnded(reason, endedBy)`** — tuyệt đối **không** phát `onMeetingJoined`, `onMeetingLeft` hay `onMeetingEndedForAll`.
+- Các callback `onMeetingJoined`, `onMeetingLeft`, `onMeetingEndedForAll` **chỉ** kích hoạt khi ứng dụng chủ động đi vào luồng **Phòng họp** (`createMeeting`, `joinMeeting`, `joinAsGuest`).
+:::
+
+## 2. Cuộc gọi hợp nhất (`startCall` & Điều khiển)
+
+SDK tự động kiểm soát loại trừ lẫn nhau trên mọi kênh (tổng đài, gọi 1-1/nhóm, phòng họp). Nếu đang có phiên hoạt động mà bạn khởi tạo cuộc gọi hoặc phòng họp mới, SDK trả ngay lỗi `VBotEndCallReason.anotherCallInProgress` (`2011`).
+
+### 2.1. Gọi thoại tổng đài ra SĐT
+
+Sử dụng `startCall(phone, hotline, externalCallId, completion)` hoặc `startCallAwait(...)` (lấy danh sách đầu số hotline từ `client.getHotlines` / `client.getHotlinesAwait()`):
+
+::: code-group
+
+```kotlin [Kotlin (Callback & Coroutine)]
+val externalCallId = generateId() // Tùy chọn, tối đa 32 ký tự [a-z0-9]
+
+// Cách 1: Callback
+client.startCall(
+    phone = "0901234567",
+    hotline = "1900xxxx",         // Có thể truyền rỗng "" nếu không chỉ định đầu số
+    externalCallId = externalCallId
+) { _, error ->
     if (error != null) {
-        // thất bại trước khi đổ chuông (vd: anotherCallInProgress)
+        // Thất bại trước khi đổ chuông (vd: anotherCallInProgress = 2011)
+    }
+}
+
+// Cách 2: Coroutine suspend
+lifecycleScope.launch {
+    try {
+        client.startCallAwait(
+            phone = "0901234567",
+            hotline = "1900xxxx",
+            externalCallId = externalCallId
+        )
+    } catch (e: VBotException) {
+        // e.error.code / e.error.message
     }
 }
 ```
 
-Trong đó:
+```java [Java]
+client.startCall("0901234567", "1900xxxx", externalCallId, (res, error) -> {
+    if (error != null) {
+        int code = error.getCode();
+        String message = error.getMessage();
+    }
+});
+```
 
-- **hotline**: Số hotline được sử dụng làm tổng đài gọi đi (có thể để rỗng nếu không dùng đầu số).
-- **phone**: Số điện thoại cần gọi.
-- **externalCallId**: id tuỳ chọn, gửi kèm header `X-exc-id`.
-- Completion `VBotCompletion<Unit>` là **tuỳ chọn** — có overload không completion.
+:::
 
 <div class="note">
-<strong>Lưu ý về giá trị <code>externalCallId</code>:</strong><br/>
-Giá trị <code>externalCallId</code> được truyền vào cần thỏa mãn các điều kiện sau:
+<strong>Lưu ý về giá trị <code>externalCallId</code>:</strong>
 <ul>
   <li>Độ dài tối đa: <strong>32 ký tự</strong>.</li>
-  <li>Chỉ sử dụng các ký tự chữ thường (<code>a</code>–<code>z</code>) và chữ số (<code>0</code>–<code>9</code>).</li>
-  <li><strong>Không</strong> chứa các ký tự đặc biệt, chữ in hoa hoặc khoảng trắng.</li>
+  <li>Chỉ sử dụng chữ thường (<code>a</code>–<code>z</code>) và chữ số (<code>0</code>–<code>9</code>).</li>
+  <li><strong>Không</strong> chứa ký tự đặc biệt, chữ in hoa hoặc khoảng trắng.</li>
 </ul>
 </div>
 
-## Gọi đến
+### 2.2. Gọi thoại/video 1-1 & Cuộc gọi nhóm (`VBotCallOptions`)
 
-Khi nhận được payload cuộc gọi từ Firebase Cloud Messaging (FCM), bạn chuyển giao payload này cho SDK để hiển thị cuộc gọi đến (xem chi tiết ở mục Push Notification).
+Truyền `Context` và `VBotCallOptions` (`userId` hoặc `externalUserId`, `callerName`, `video`, `presentUI`) vào `startCall(context, options, completion)` hoặc `startCallAwait(context, options)`:
 
-```kotlin
-// Đẩy payload cuộc gọi đến cho SDK xử lý (payload cần chứa key "transId" và "offCall")
-client.notificationCall(payloadHashMap)
+::: code-group
 
-// Chấp nhận / Trả lời cuộc gọi đến
-client.answerCall()
+```kotlin [Kotlin (Callback & Coroutine)]
+val options = VBotCallOptions(
+    externalUserId = "ext-user-123", // Hoặc truyền userId = "user-123"
+    callerName = "Nguyễn Văn A",
+    video = true,
+    presentUI = null                 // null: dùng theo !VBotConfig.useCustomUI; true/false để ghi đè cho cuộc gọi này
+)
 
-// Từ chối cuộc gọi đến (true = báo bận / Busy Here)
-client.declineIncomingCall(isBusy = true)
-```
-
-## Thao tác trong cuộc gọi
-
-```kotlin
-// Kết thúc cuộc gọi hiện tại
-client.endCall()
-
-// Bật/Tắt micro (Mute)
-client.muteCall(enable = true)
-client.isCallMute()              // trạng thái mic
-
-// Bật/Tắt loa ngoài (Speaker)
-client.onOffSpeaker(enable = true)
-client.isSpeakerOn()             // trạng thái loa
-
-// Gửi phím DTMF
-client.sendDTMF("1")
-
-// Thời lượng cuộc gọi (giây) hoặc null
-client.getDuration()
-
-// Lấy thông tin URI/Tên người gọi đến
-val remoteName = client.callName()
-
-// Kiểm tra đang có cuộc gọi hoạt động không
-client.hasActiveCall()
-```
-
-## Gọi thoại/video 1-1, Cuộc gọi nhóm & Phòng họp (`v2.0.0` Beta)
-
-::: info Yêu cầu artifact & trạng thái phiên bản
-Tính năng dưới đây thuộc **`VBotPhoneSDKAndroid-Meet:2.0.0`** (**Dự kiến / Beta**, yêu cầu `minSdk 24`, `compileSdk 35`, Java 17) và tự động kích hoạt sau khi `client.connect(...)` thành công (qua Zero-Config SSO khi `VBotConfig.enableMeet = true`). SDK tự động kiểm soát loại trừ lẫn nhau giữa cuộc gọi tổng đài và cuộc gọi thoại/video hoặc phòng họp: nếu một bên đang bận, thao tác phía còn lại trả lỗi `VBotEndCallReason.anotherCallInProgress` (`2011`).
-:::
-
-Kiểm tra khả năng sẵn sàng trước khi thao tác:
-
-```kotlin
-if (client.isMeetAvailable()) {
-    val meet = client.meet // tương đương VBotPhoneMeet.from(client)
-}
-```
-
-### Lắng nghe sự kiện (`VBotPhoneMeetListener`)
-
-`VBotPhoneMeetListener` được khai báo là `open class` giúp cả Kotlin lẫn Java chỉ cần override các callback quan tâm (tất cả callback trả về trên Android Main thread):
-
-```kotlin
-val meet = client.meet
-
-val meetListener = object : VBotPhoneMeetListener() {
-    override fun onIncomingMeetCall(session: CallSession) {}
-    override fun onCallStateChanged(session: CallSession, state: vn.vbot.meet.core.call.CallState) {}
-    override fun onGroupCallUpgraded(session: CallSession, room: MeetingRoom) {
-        // Cuộc gọi 1-1 đã được nâng cấp thành Cuộc gọi nhóm
-    }
-    override fun onMeetingConnected(room: MeetingRoom) {}
-    override fun onMeetingDisconnected(room: MeetingRoom, reason: MeetingDisconnectReason?, error: VBotError?) {}
-    override fun onActiveUiDismissed() {
-        // Người dùng đóng cửa sổ thu nhỏ (PiP): phiên gọi vẫn chạy, có thể hiện nút "Quay lại cuộc gọi"
-    }
-    override fun onMeetError(error: VBotError) {}
-}
-meet.addListener(meetListener)
-```
-
-### Sử dụng trong Kotlin (Callback & Coroutine `*Await`)
-
-```kotlin
-val meet = client.meet
-
-// 1. Gọi thoại/video 1-1 (khi thêm người trong cuộc gọi, trải nghiệm tiếp tục là Cuộc gọi nhóm)
-meet.startCall(
-    context = this,
-    options = VBotMeetCallOptions(
-        targetId = "ext-user-123",
-        isExternalId = true,
-        callerName = "Nguyễn Văn A",
-        video = true,
-        presentUi = true
-    )
-) { session, error ->
+// Callback
+client.startCall(context = this, options = options) { _, error ->
     if (error != null) {
         // error.code / error.message
     }
 }
 
-// 2. Tạo & tham gia phòng họp (hoặc dùng suspend *Await trong coroutine)
+// Hoặc Coroutine suspend
 lifecycleScope.launch {
     try {
-        val room = meet.createAndJoinMeetingAwait(
-            context = this@MainActivity,
-            options = VBotMeetRoomOptions(
-                title = "Họp định kỳ",
-                waitingRoomEnabled = false,
-                usePreJoin = true
-            )
-        )
-    } catch (e: VBotPhoneMeetException) {
+        client.startCallAwait(context = this@MainActivity, options = options)
+    } catch (e: VBotException) {
         // e.error.code / e.error.message
     }
 }
-
-// 3. Tham gia phòng họp bằng mã
-meet.joinMeeting(
-    context = this,
-    codeOrId = "ROOM-CODE",
-    options = VBotMeetRoomOptions(usePreJoin = true, presentUi = true)
-)
-
-// 4. Tham gia không cần tài khoản (Guest Join — hoạt động cả khi chưa connect() hoặc sau disconnect())
-meet.joinAsGuest(
-    context = this,
-    code = "ROOM-CODE",
-    displayName = "Khách mời",
-    options = VBotMeetGuestOptions(micEnabled = true, cameraEnabled = true, usePreJoin = false)
-)
-
-// 5. Mở lại giao diện cuộc gọi / phòng họp đang hoạt động (sau khi thu nhỏ PiP hoặc bấm từ notification)
-val reopened = meet.openActiveCallOrMeetingUi(this)
-
-// 6. Kết thúc cuộc gọi hoặc rời phòng họp bằng code
-meet.endActiveCall()
-meet.leaveActiveMeeting()
 ```
 
-### Sử dụng trong Java thuần (Không cần Kotlin / Compose)
-
-```java
-VBotPhoneMeet meet = VBotPhoneMeet.from(client);
-
-VBotMeetCallOptions callOpts = new VBotMeetCallOptions.Builder()
-        .targetId("ext-user-123")
-        .isExternalId(true)
+```java [Java]
+VBotCallOptions options = VBotCallOptions.builder()
+        .externalUserId("ext-user-123") // Hoặc .userId("user-123")
         .callerName("Nguyễn Văn A")
         .video(true)
-        .presentUi(true)
+        .presentUI(true)                // Hoặc null để dùng mặc định theo VBotConfig.useCustomUI
         .build();
-meet.startCall(this, callOpts, (session, error) -> {
+
+client.startCall(this, options, (res, error) -> {
     if (error != null) {
-        showAlert(error.getMessage());
+        int code = error.getCode();
+        String message = error.getMessage();
+    }
+});
+```
+
+:::
+
+> Nếu ứng dụng chỉ cài gói `VBotPhoneSDKAndroid-Public` (chỉ thoại tổng đài) hoặc cấu hình `enableMeet = false`, lời gọi `startCall(context, options)` trả về lỗi `VBotEndCallReason.featureUnavailable` (`2045`).
+
+### 2.3. Nghe, Từ chối, Kết thúc & Mở lại giao diện PiP
+
+Các thao tác dưới đây dùng chung cho cả **cuộc gọi tổng đài**, **cuộc gọi 1-1/Cuộc gọi nhóm** và **Phòng họp** (khi phù hợp):
+
+::: code-group
+
+```kotlin [Kotlin]
+// Kiểm tra có cuộc gọi hoặc phòng họp đang hoạt động hay không
+val active: Boolean = client.hasActiveCall()
+
+// Nghe cuộc gọi đến đang đổ chuông (tổng đài hoặc 1-1/nhóm)
+client.answerCall { _, error ->
+    if (error != null) {
+        // error.code / error.message
+    }
+}
+
+// Từ chối cuộc gọi đến đang đổ chuông (isBusy = true báo bận 486, false báo từ chối 603)
+client.declineCall(isBusy = true)
+
+// Kết thúc cuộc gọi đang diễn ra (tổng đài hoặc 1-1/nhóm; có endCallAwait())
+client.endCall { _, error ->
+    if (error != null) {
+        // error.code / error.message
+    }
+}
+
+// Mở lại màn hình cuộc gọi / phòng họp đang thu nhỏ PiP
+// Trả về false nếu useCustomUI = true hoặc không có phiên nào đang chạy
+val reopened: Boolean = client.openActiveCallUI(this)
+```
+
+```java [Java]
+boolean active = client.hasActiveCall();
+client.answerCall();
+client.declineCall(true);
+client.endCall();
+boolean reopened = client.openActiveCallUI(this);
+```
+
+:::
+
+### 2.4. Điều khiển âm thanh & Thông tin cuộc gọi
+
+Tất cả hàm điều khiển media dưới đây đều định tuyến đồng nhất cho cả cuộc gọi tổng đài, 1-1/nhóm và phòng họp:
+
+::: code-group
+
+```kotlin [Kotlin]
+// Tắt / mở micro: true = tắt mic, false = mở mic
+client.setMuted(true)
+val muted: Boolean = client.isMuted()
+
+// Bật / tắt loa ngoài: true = loa ngoài, false = tai nghe/mặc định
+client.setSpeakerEnabled(true)
+val speakerOn: Boolean = client.isSpeakerOn()
+
+// Gửi phím DTMF (áp dụng cho cuộc gọi tổng đài; no-op an toàn ở 1-1/nhóm)
+client.sendDTMF("123#")
+
+// Thời lượng cuộc gọi (giây): null khi không trong cuộc gọi, 0 khi đang đổ chuông
+val durationSec: Int? = client.getDuration()
+
+// Tên hiển thị người bên kia / tiêu đề cuộc gọi hiện tại (hoặc null)
+val remoteName: String? = client.callerName()
+```
+
+```java [Java]
+client.setMuted(true);
+boolean muted = client.isMuted();
+
+client.setSpeakerEnabled(true);
+boolean speakerOn = client.isSpeakerOn();
+
+client.sendDTMF("123#");
+
+Integer durationSec = client.getDuration(); // null nếu không có cuộc gọi
+String remoteName = client.callerName();
+```
+
+:::
+
+## 3. Phòng họp trực tuyến (`Meeting` & `Guest`)
+
+Các thao tác phòng họp được tích hợp trực tiếp trên `VBotClient` qua `VBotMeetingOptions` và `VBotGuestOptions`. Nếu ứng dụng chỉ cài `VBotPhoneSDKAndroid-Public` hoặc đặt `enableMeet = false`, mọi hàm phòng họp trả về `VBotEndCallReason.featureUnavailable` (`2045`).
+
+### Tham số `VBotMeetingOptions` & `VBotGuestOptions`
+
+| Lớp | Tham số | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- | --- |
+| `VBotMeetingOptions` | `title` | `String?` | `null` | Tiêu đề phòng họp (khi tạo phòng) |
+| | `waitingRoomEnabled` | `Boolean` | `false` | Bật phòng chờ duyệt trước khi vào phòng |
+| | `displayName` | `String?` | `null` | Tên hiển thị trong phòng họp |
+| | `micEnabled` | `Boolean` | `true` | Bật micro khi vào phòng |
+| | `cameraEnabled` | `Boolean` | `true` | Bật camera khi vào phòng |
+| | `showPreJoin` | `Boolean` | `false` | Hiển thị màn hình xem trước thiết bị trước khi vào phòng |
+| | `presentUI` | `Boolean?` | `null` | `null`: dùng theo `!VBotConfig.useCustomUI`; `true`/`false`: ghi đè cho phiên này |
+| `VBotGuestOptions` | `micEnabled` | `Boolean` | `true` | Bật micro khi vào phòng |
+| | `cameraEnabled` | `Boolean` | `true` | Bật camera khi vào phòng |
+| | `showPreJoin` | `Boolean` | `false` | Hiển thị màn hình xem trước thiết bị trước khi vào phòng |
+| | `presentUI` | `Boolean?` | `null` | `null`: dùng theo `!VBotConfig.useCustomUI`; `true`/`false`: ghi đè cho phiên này |
+
+### Tạo, tham gia & kết thúc phòng họp
+
+::: code-group
+
+```kotlin [Kotlin (Callback & Coroutine)]
+lifecycleScope.launch {
+    try {
+        // 1. Tạo phòng họp mới và nhận roomCode
+        val roomCode: String = client.createMeetingAwait(
+            context = this@MainActivity,
+            options = VBotMeetingOptions(
+                title = "Họp định kỳ",
+                waitingRoomEnabled = false,
+                displayName = "Nguyễn Văn A",
+                micEnabled = true,
+                cameraEnabled = true,
+                showPreJoin = false,
+                presentUI = null
+            )
+        )
+
+        // 2. Tham gia phòng họp bằng mã (hỗ trợ màn hình xem trước nếu showPreJoin = true)
+        client.joinMeetingAwait(
+            context = this@MainActivity,
+            code = roomCode,
+            options = VBotMeetingOptions(showPreJoin = true)
+        )
+
+        // 3. Tham gia tư cách khách không cần đăng nhập (hoạt động cả trước connect() hoặc sau disconnect())
+        client.joinAsGuestAwait(
+            context = this@MainActivity,
+            code = roomCode,
+            displayName = "Khách mời",
+            options = VBotGuestOptions(
+                micEnabled = true,
+                cameraEnabled = true,
+                showPreJoin = false,
+                presentUI = null
+            )
+        )
+
+        // 4. Rời phòng họp (chỉ riêng mình)
+        client.leaveMeetingAwait()
+
+        // 5. Hoặc kết thúc phòng cho tất cả mọi người (chỉ chủ phòng; trả lỗi 403 nếu không có quyền)
+        // client.endMeetingForAllAwait()
+    } catch (e: VBotException) {
+        // e.error.code / e.error.message
+    }
+}
+```
+
+```java [Java]
+VBotMeetingOptions meetingOpts = VBotMeetingOptions.builder()
+        .title("Họp dự án")
+        .waitingRoomEnabled(false)
+        .displayName("Chủ phòng")
+        .micEnabled(true)
+        .cameraEnabled(true)
+        .showPreJoin(true)
+        .presentUI(true)
+        .build();
+
+client.createMeeting(this, meetingOpts, (roomCode, error) -> {
+    if (error == null && roomCode != null) {
+        // Đã tạo phòng thành công với mã roomCode
     }
 });
 
-VBotMeetRoomOptions roomOpts = new VBotMeetRoomOptions.Builder()
-        .title("Phòng họp dự án")
-        .waitingRoomEnabled(false)
+client.joinMeeting(this, "ROOM-CODE", meetingOpts, (res, error) -> {
+    if (error != null) {
+        int code = error.getCode();
+    }
+});
+
+VBotGuestOptions guestOpts = VBotGuestOptions.builder()
         .micEnabled(true)
         .cameraEnabled(true)
-        .usePreJoin(true)
-        .presentUi(true)
+        .showPreJoin(false)
+        .presentUI(true)
         .build();
-meet.createAndJoinMeeting(this, roomOpts, (room, error) -> { });
-meet.joinMeeting(this, "ROOM-CODE", roomOpts, (room, error) -> { });
 
-VBotMeetGuestOptions guestOpts = new VBotMeetGuestOptions.Builder()
-        .micEnabled(true)
-        .cameraEnabled(true)
-        .usePreJoin(false)
-        .presentUi(true)
-        .build();
-meet.joinAsGuest(this, "ROOM-CODE", "Khách mời", guestOpts, (room, error) -> { });
+client.joinAsGuest(this, "ROOM-CODE", "Khách mời", guestOpts, (res, error) -> { });
 
-// Quay lại giao diện đang thu nhỏ
-meet.openActiveCallOrMeetingUi(this);
+// Rời phòng (riêng mình) hoặc kết thúc phòng cho tất cả (chủ phòng)
+client.leaveMeeting();
+// client.endMeetingForAll((res, error) -> { /* 403 nếu không phải chủ phòng */ });
 ```
 
-## Xem thêm
+:::
 
-### VBotEndCallReason
+::: tip Lưu ý thời điểm hoàn tất khi `showPreJoin = true` và quyền `endMeetingForAll`
+- **`createMeeting`**: SDK tạo phòng trên máy chủ và trả về `roomCode` ngay khi mở màn hình xem trước (hoặc ngay khi khởi tạo xong ở chế độ `useCustomUI = true` / `presentUI = false`) để người tạo có sẵn mã chia sẻ. Nếu người dùng bấm hủy trên màn hình xem trước, SDK đóng màn hình và phát `onMeetingLeft(roomCode, VBotEndCallReason.callerCanceled, null)`.
+- **`joinMeeting` và `joinAsGuest`**: chỉ kích hoạt completion sau khi tham gia phòng thành công (hoặc trả lỗi `VBotEndCallReason.callerCanceled` / `487` nếu người dùng hủy trên màn hình xem trước).
+- **`endMeetingForAll`**: nếu người gọi không phải chủ phòng hoặc máy chủ từ chối, SDK giữ nguyên phòng và trả lỗi `403` (`VBotEndCallReason.forbidden`).
+:::
 
-Enum nguyên nhân kết thúc cuộc gọi, nhận qua `onCallEnded(reason, endedBy)`. Truy cập giá trị số qua `reason.code`, tên ổn định qua `reason.key` và mô tả qua `reason.description`. `endedBy` là `VBotCallEndParty` (`caller`, `callee`, `system`, `server`, `carrier`, `unknown`).
+## 4. Tham chiếu Enum, Kết quả Push & Bảng mã lỗi
 
-::: warning Lưu ý
+### `CallState`
 
-- **Cuộc gọi nội bộ VBot:** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
-- **Các cuộc gọi thông thường:** Hệ thống chỉ tiếp nhận và truyền tải lại mã do nhà mạng trả về. Hệ thống không nắm được hành động thực tế của người dùng.
-- **Đối với trường hợp "Người nhận bật chế độ không làm phiền trên điện thoại":** Cả VBot lẫn nhà mạng đều không thể xác định được trạng thái này để trả về mã phản hồi chính xác. Các dev cần lưu ý khi thiết kế logic xử lý ngoại lệ hoặc hiển thị thông báo phía client.
+Nhận qua `ClientListener.onCallState(state)`:
+`Null`, `Calling`, `Incoming`, `Early`, `Connecting`, `Confirmed`, `Disconnected`.
 
+### `AccountRegistrationState`
+
+Nhận qua `client.getStateAccount()` và `ClientListener.onAccountRegistrationState(status, reason)`:
+`Progress`, `Ok`, `Error`, `None`.
+
+### `VBotCallEndParty`
+
+Nhận qua `ClientListener.onCallEnded(reason, endedBy)`:
+
+| Giá trị | `code` | `key` | Ý nghĩa |
+| --- | --- | --- | --- |
+| `caller` | `0` | `"caller"` | Người gọi hủy / kết thúc cuộc gọi |
+| `callee` | `1` | `"callee"` | Người nhận từ chối / kết thúc cuộc gọi |
+| `unknown` | `2` | `"unknown"` | Không đủ thông tin xác định bên kết thúc |
+| `system` | `3` | `"system"` | Hệ thống cục bộ trên thiết bị kết thúc |
+| `server` | `4` | `"server"` | Máy chủ VBot kết thúc / trả lỗi |
+| `carrier` | `5` | `"carrier"` | Nhà mạng viễn thông kết thúc / trả lỗi |
+
+### `VBotPushDispatchResult`
+
+Trả về từ `client.handlePushNotification(data)`:
+
+| Thuộc tính | Kiểu | Mô tả |
+| --- | --- | --- |
+| `handled` | `Boolean` | `true` nếu SDK đã tiếp nhận xử lý payload; `false` nếu là thông báo nghiệp vụ khác hoặc bị bỏ qua |
+| `channel` | `VBotPushDispatchChannel` | `SIP` (cuộc gọi tổng đài), `MEET` (gọi thoại/video 1-1 & Cuộc gọi nhóm), hoặc `IGNORED` |
+
+### `VBotError` & `VBotException`
+
+- Các hàm dùng callback trả lỗi qua `VBotError(val code: Int, val message: String)`.
+- Các hàm `suspend *Await` ném `VBotException(val error: VBotError)` khi thất bại.
+
+```kotlin
+client.startCall(phone = "0901234567", hotline = "1900xxxx") { _, error ->
+    if (error == null) return@startCall
+
+    if (error.code == VBotEndCallReason.anotherCallInProgress.code) {
+        // Đang có cuộc gọi hoặc phòng họp khác đang diễn ra
+    }
+    Log.d("VBot", "Lỗi (${error.code}): ${error.message}")
+}
+```
+
+### `VBotEndCallReason` (Bảng mã chuẩn theo Server)
+
+Từ `v2.0.0`, `VBotEndCallReason` giữ nguyên **mã gốc của máy chủ** cho cả cuộc gọi tổng đài, API, cuộc gọi 1-1/nhóm và phòng họp (đồng bộ 1:1 tên case và mã số với iOS SDK). Truy cập mã số qua `reason.code`, khóa ổn định qua `reason.key` và mô tả qua `reason.description`.
+
+::: warning Lưu ý khi xử lý nguyên nhân kết thúc cuộc gọi
+- **Cuộc gọi nội bộ VBot (1-1 / Cuộc gọi nhóm):** `VBotEndCallReason` do hệ thống VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
+- **Cuộc gọi ra số điện thoại thông thường:** Hệ thống tiếp nhận và chuyển tiếp lại mã phản hồi từ nhà mạng viễn thông. Với một số trạng thái phía thiết bị nhận (như bật Không làm phiền trên điện thoại), mã trả về phụ thuộc vào nhà mạng.
 :::
 
 ```kotlin
 override fun onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
     when (reason) {
-        VBotEndCallReason.normaly -> {
+        VBotEndCallReason.normal -> {
             // Cuộc gọi kết thúc bình thường
         }
         VBotEndCallReason.busy,
         VBotEndCallReason.decline,
         VBotEndCallReason.temporarilyUnavailable -> {
-            // Đầu bên kia không nhận cuộc gọi
+            // Đầu bên kia không nghe máy / bận / từ chối
         }
         else -> {
-            Log.d("VBot", "Cuộc gọi kết thúc: ${reason.key}, bởi ${endedBy.key}")
+            Log.d("VBot", "Kết thúc (${reason.code}): ${reason.key}, bởi ${endedBy.key}")
         }
     }
 }
 ```
 
-| Case                           | code | Ý nghĩa                                             |
-| ------------------------------ | ---- | --------------------------------------------------- |
-| `normaly`                      | 1000 | Cuộc gọi kết thúc bình thường                       |
-| `busy`                         | 1001 | Máy bận                                             |
-| `timeOut`                      | 1004 | Hết thời gian chờ kết nối                           |
-| `noPushToken`                  | 1018 | Chưa đăng ký push notification                      |
-| `notReadyForStartCall`         | 2002 | Chưa sẵn sàng để gọi đi / khởi tạo không thành công |
-| `invalidPhoneNumber`           | 2004 | Số điện thoại không hợp lệ                          |
-| `noDataFromServer`             | 2005 | Không có dữ liệu từ máy chủ                         |
-| `endCallBeforeServerStartCall` | 2006 | Cuộc gọi kết thúc khi chưa kết nối                  |
-| `noCallCreated`                | 2007 | Lỗi khi khởi tạo cuộc gọi                           |
-| `dataInvalid`                  | 2008 | Dữ liệu không hợp lệ                                |
-| `noVBotUser`                   | 2009 | Không tìm thấy thông tin tài khoản                  |
-| `authenticatedFailed`          | 2010 | Xác thực thất bại                                   |
-| `anotherCallInProgress`        | 2011 | Đang có cuộc gọi khác                               |
-| `decline`                      | 2013 | Từ chối cuộc gọi                                    |
-| `temporarilyUnavailable`       | 2014 | Không liên lạc được                                 |
-| `reportNewIncomingCallFailed`  | 2016 | Không thể tiếp nhận cuộc gọi đến                    |
-| `alertDataNotFound`            | 2017 | Dữ liệu thông báo không hợp lệ                      |
-| `setupEndpointFailed`          | 2019 | Khởi tạo dịch vụ gọi thất bại                       |
-| `requestCallKitActionFailed`   | 2020 | Thực thi hành động cuộc gọi thất bại                |
-| `noAccount`                    | 2022 | Tài khoản chưa được cấu hình                        |
-| `incomingCallTimeout`          | 2023 | Cuộc gọi đến hết thời gian chờ                      |
-| `destinationNotFound`          | 2024 | Không tìm thấy số đích                              |
-| `projectExpired`               | 2025 | Dự án đã hết hạn                                    |
-| `callerCanceled`               | 2026 | Người gọi đã hủy                                    |
-| `connectionError`              | 2027 | Lỗi kết nối                                         |
-| `transmissionError`            | 2028 | Lỗi đường truyền                                    |
-| `incorrectInformation`         | 2029 | Thông tin không chính xác                           |
-| `unauthenticated`              | 2030 | Chưa xác thực                                       |
-| `insufficientBalance`          | 2031 | Số dư không đủ                                      |
-| `recipientBlocksCalls`         | 2032 | Người nhận chặn cuộc gọi                            |
-| `callIntervalNotAllowed`       | 2033 | Không được phép gọi trong khung giờ này             |
-| `memberNotActivated`           | 2034 | Thành viên chưa kích hoạt                           |
-| `memberNotInProject`           | 2035 | Thành viên không thuộc dự án                        |
-| `doNotDisturb`                 | 2036 | Không làm phiền                                     |
-| `destinationGone`              | 2037 | Số đích không còn tồn tại                           |
-| `recipientAbsent`              | 2038 | Người nhận vắng mặt                                 |
-| `packageExpired`               | 2039 | Gói cước đã hết hạn                                 |
-| `hotlineTelcoNotSupported`     | 2040 | Hotline không hỗ trợ nhà mạng                       |
-| `telcoNotFound`                | 2041 | Không tìm thấy nhà mạng                             |
-| `invalidParameter`             | 2042 | Tham số không hợp lệ                                |
-| `userNotInGroup`               | 2043 | Thành viên không thuộc nhóm                         |
-| `doNotCall`                    | 2044 | Người nhận chặn cuộc gọi tiếp thị/quảng cáo         |
-| `unknownError`                 | 9996 | Lỗi chưa xác định                                   |
-| `microphonePermissionDenied`   | 9999 | Chưa cấp quyền microphone                           |
+| Nhóm | Case | `code` | Ý nghĩa |
+| --- | --- | --- | --- |
+| **Server / HTTP / Tổng đài** | `wrongParameter` | `-1` | Sai tham số từ API máy chủ |
+| | `incorrectInformation` | `400` | Dữ liệu / thông tin không hợp lệ |
+| | `unauthenticated` | `401` | Chưa xác thực / phiên hết hạn |
+| | `insufficientBalance` | `402` | Số dư tài khoản không đủ |
+| | `forbidden` | `403` | Người nhận chặn cuộc gọi hoặc không có quyền thực hiện |
+| | `destinationNotFound` | `404` | Không tìm thấy số đích hoặc phòng họp |
+| | `callIntervalNotAllowed` | `405` | Ngoài khung giờ gọi cho phép |
+| | `memberNotActivated` | `406` | Thành viên chưa kích hoạt |
+| | `memberNotInProject` | `407` | Thành viên không thuộc dự án |
+| | `timeOut` | `408` | Hết thời gian chờ kết nối |
+| | `doNotDisturb` | `409` | Người nhận đang bật không làm phiền / xung đột trạng thái |
+| | `destinationGone` | `410` | Số đích không còn tồn tại |
+| | `recipientAbsent` | `411` | Người nhận vắng mặt |
+| | `packageExpired` | `412` | Gói cước đã hết hạn |
+| | `hotlineTelcoNotSupported` | `413` | Hotline không hỗ trợ nhà mạng |
+| | `telcoNotFound` | `414` | Không tìm thấy nhà mạng cho số điện thoại |
+| | `invalidParameter` | `415` | Tham số không hợp lệ |
+| | `projectExpired` | `416` | Dự án đã hết hạn |
+| | `userNotInGroup` | `417` | Thành viên không thuộc nhóm |
+| | `doNotCall` | `419` | Người nhận từ chối cuộc gọi quảng cáo (DNC) |
+| | `tooManyRequests` | `429` | Vượt quá giới hạn tần suất yêu cầu |
+| | `temporarilyUnavailable` | `480` | Tạm thời không liên lạc được |
+| | `busy` | `486` | Máy bận |
+| | `callerCanceled` | `487` | Người gọi đã hủy / thao tác bị hủy |
+| | `connectionError` | `500` | Lỗi hệ thống / kết nối máy chủ |
+| | `transmissionError` | `502` | Lỗi đường truyền |
+| | `serviceUnavailable` | `503` | Dịch vụ tạm thời không khả dụng |
+| | `decline` | `603` | Từ chối cuộc gọi |
+| **Kết thúc / Trạng thái Client** | `normal` | `1000` | Kết thúc bình thường / rời cuộc gọi hoặc phòng họp chủ động |
+| | `noPushToken` | `1018` | Chưa đăng ký push token |
+| | `notReadyForStartCall` | `2002` | Hệ thống chưa sẵn sàng |
+| | `invalidPhoneNumber` | `2004` | Số điện thoại không hợp lệ |
+| | `noDataFromServer` | `2005` | Không có dữ liệu phản hồi từ máy chủ |
+| | `endCallBeforeServerStartCall` | `2006` | Cuộc gọi kết thúc trước khi thiết lập |
+| | `noCallCreated` | `2007` | Không thể khởi tạo cuộc gọi |
+| | `dataInvalid` | `2008` | Dữ liệu không hợp lệ |
+| | `noVBotUser` | `2009` | Không tìm thấy thông tin tài khoản |
+| | `authenticationFailed` | `2010` | Xác thực thất bại |
+| | `anotherCallInProgress` | `2011` | Đang có cuộc gọi khác đang diễn ra |
+| | `reportIncomingCallFailed` | `2016` | Không thể tiếp nhận cuộc gọi đến |
+| | `alertDataNotFound` | `2017` | Dữ liệu thông báo cuộc gọi đến không hợp lệ |
+| | `setupEndpointFailed` | `2019` | Khởi tạo dịch vụ thất bại |
+| | `callActionFailed` | `2020` | Thực thi hành động cuộc gọi thất bại |
+| | `noAccount` | `2022` | Tài khoản chưa được cấu hình |
+| | `incomingCallTimeout` | `2023` | Cuộc gọi đến hết thời gian chờ / cuộc gọi nhỡ |
+| **Bổ sung v2.0** | `featureUnavailable` | `2045` | Tính năng không có trong gói đã cài hoặc chưa kích hoạt |
+| | `waitingRoomRequired` | `2046` | Phòng họp yêu cầu chờ duyệt |
+| | `waitingRoomRejected` | `2047` | Yêu cầu vào phòng bị từ chối |
+| | `waitingRoomTimeout` | `2048` | Hết thời gian chờ duyệt vào phòng |
+| | `roomEnded` | `2049` | Phòng họp đã kết thúc / bị chủ phòng đóng cho tất cả |
+| | `removedFromRoom` | `2050` | Bị mời ra khỏi phòng họp |
+| | `acceptedElsewhere` | `2051` | Cuộc gọi đã được trả lời ở thiết bị khác |
+| | `networkError` | `2052` | Lỗi mạng cục bộ trên thiết bị |
+| | `unknownError` | `9996` | Lỗi chưa xác định |
+| | `microphonePermissionDenied` | `9999` | Chưa cấp quyền microphone |
 
-#### Bảng tổng hợp trạng thái do Nhà mạng viễn thông trả về
+## Xem thêm
 
-| Case                     | code |      endedBy      | Ý nghĩa                                                                 |
-| :----------------------- | :--: | :---------------: | :---------------------------------------------------------------------- |
-| `destinationNotFound`    | 2024 |    `nhà mạng`     | Không tìm thấy số đích                                                  |
-| `destinationGone`        | 2037 |    `nhà mạng`     | Số đích không còn tồn tại                                               |
-| `temporarilyUnavailable` | 2014 |    `nhà mạng`     | Không liên lạc được                                                     |
-| `transmissionError`      | 2028 |    `nhà mạng`     | Lỗi đường truyền                                                        |
-| `busy`                   | 1001 |     `callee`      | Máy bận                                                                 |
-| `decline`                | 2013 |     `callee`      | Từ chối cuộc gọi                                                        |
-| `recipientAbsent`        | 2038 |     `callee`      | Người nhận vắng mặt                                                     |
-| `recipientBlocksCalls`   | 2032 |     `callee`      | Người nhận chặn cuộc gọi                                                |
-| `doNotCall`              | 2044 |     `callee`      | Thuê bao từ chối cuộc gọi quảng cáo / thuộc danh sách DNC (Do Not Call) |
-| `normaly`                | 1000 | `caller`/`callee` | Cuộc gọi kết thúc bình thường                                           |
-
-### VBotError
-
-Lỗi trả về qua completion của các hàm `connect`, `disconnect`, `startOutgoingCall`:
-
-```kotlin
-class VBotError(val code: Int, val message: String)
-```
-
-Với `startOutgoingCall`, `code` trùng giá trị `code` trong bảng `VBotEndCallReason` ở trên. Với các hàm gọi API máy chủ, `code` là mã lỗi API trả về.
-
-```kotlin
-client.startOutgoingCall(hotline = "1900xxxx", phone = "0901234567") { _, error ->
-    if (error == null) return@startOutgoingCall
-
-    if (error.code == VBotEndCallReason.anotherCallInProgress.code) {
-        // Đang có cuộc gọi khác
-    }
-    Log.d("VBot", "Gọi đi thất bại: ${error.message}")
-}
-```
-
-::: tip Đối chiếu với iOS SDK
-`VBotEndCallReason` trên Android dùng **cùng tên case và cùng bộ mã số** với iOS SDK, nên logic xử lý mã lỗi dùng chung được cho cả hai nền tảng.
-:::
+Nếu ứng dụng cần **tự dựng hoàn toàn giao diện** cuộc gọi và phòng họp (Jetpack Compose hoặc XML) thay cho màn hình tích hợp sẵn của SDK, xem thêm hướng dẫn nâng cao tại [Tùy biến giao diện (Custom UI)](/android-sdk/custom-ui).

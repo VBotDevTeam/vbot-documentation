@@ -4,18 +4,18 @@ outline: deep
 
 # Khởi tạo SDK
 
-Hướng dẫn cấu hình quyền, khởi tạo `VBotClient` và kết nối tài khoản (bao gồm **Zero-Config SSO** từ v2.0.0 Beta) trong ứng dụng Android.
+Hướng dẫn cấu hình quyền, khởi tạo `VBotClient`, kết nối tài khoản, lấy danh sách hotline và ngắt kết nối trong ứng dụng Android.
 
 ## Quyền (Permissions)
 
-SDK khai báo sẵn các quyền cần thiết trong manifest của thư viện (`INTERNET`, `ACCESS_NETWORK_STATE`, `DISABLE_KEYGUARD`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`). Riêng quyền `BLUETOOTH_CONNECT` được đóng gói sẵn trong `VBotPhoneSDKAndroid-Meet` (v2.0.0 Beta); nếu chỉ dùng `VBotPhoneSDKAndroid-Public` và có nhu cầu kết nối tai nghe Bluetooth trên Android 12+, hãy khai báo thêm `BLUETOOTH_CONNECT`.
+SDK khai báo sẵn các quyền cần thiết trong manifest của thư viện (`INTERNET`, `ACCESS_NETWORK_STATE`, `DISABLE_KEYGUARD`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`). Riêng quyền `BLUETOOTH_CONNECT` được đóng gói sẵn trong `VBotPhoneSDKAndroid-Meet`; nếu chỉ dùng `VBotPhoneSDKAndroid-Public` và có nhu cầu kết nối tai nghe Bluetooth trên Android 12+, hãy khai báo thêm `BLUETOOTH_CONNECT` trong manifest của ứng dụng.
 
 **Ứng dụng của bạn PHẢI tự khai báo** trong `AndroidManifest.xml`:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
-<!-- Khai báo thêm CAMERA khi sử dụng gọi video / phòng họp (v2.0.0 Beta) -->
+<!-- Khai báo thêm CAMERA khi sử dụng gọi video / Cuộc gọi nhóm / Phòng họp -->
 <uses-permission android:name="android.permission.CAMERA" />
 ```
 
@@ -26,7 +26,7 @@ private val permissionLauncher = registerForActivityResult(
     ActivityResultContracts.RequestMultiplePermissions()
 ) { result ->
     val micGranted = result[Manifest.permission.RECORD_AUDIO] == true
-    // micGranted == false → chặn luồng gọi, hướng dẫn user vào Settings bật lại
+    // micGranted == false → chặn luồng gọi, hướng dẫn người dùng vào Cài đặt bật lại
 }
 
 private fun requestCallPermissions(includeVideoAndBluetooth: Boolean = true) {
@@ -44,62 +44,22 @@ private fun requestCallPermissions(includeVideoAndBluetooth: Boolean = true) {
 }
 ```
 
-## Khởi tạo & Kết nối (Zero-Config SSO)
+## Khởi tạo & Cấu hình (`VBotConfig`)
 
-Từ **v2.0.0 (Dự kiến / Beta)**, `VBotClient.setup(...)` tự động lưu cấu hình cục bộ để giữ nguyên môi trường khi app được đánh thức từ trạng thái đã đóng qua push notification. Khi gọi `connect(...)`, nếu dự án VBot đã bật tính năng gọi thoại/video & phòng họp và `enableMeet = true` (mặc định), SDK tự động đồng bộ phiên đăng nhập mà không cần cấu hình đăng nhập riêng.
+`VBotClient.setup(config)` tự động lưu cấu hình cục bộ để giữ nguyên môi trường và chế độ hiển thị ngay cả khi ứng dụng được đánh thức từ trạng thái đã đóng qua thông báo đẩy.
 
-### Kotlin
+### Tham số `VBotConfig`
 
-```kotlin
-val config = VBotConfig(
-    environment = VBotEnvironment.PRODUCTION, // PRODUCTION (mặc định), STAGING, hoặc SANDBOX
-    customBaseUrl = null,                     // URL API tùy chỉnh (ghi đè environment)
-    // Tham số từ v2.0.0 (Dự kiến / Beta):
-    enableMeet = true,                        // Mặc định true: bật Zero-Config SSO cho gọi video & phòng họp
-    customMeetBaseUrl = null                  // URL tùy chỉnh (tùy chọn)
-)
+| Tham số | Kiểu | Mặc định | Mô tả |
+| --- | --- | --- | --- |
+| `environment` | `VBotEnvironment` | `VBotEnvironment.PRODUCTION` | Môi trường kết nối API (`PRODUCTION`, `STAGING`, `SANDBOX`) |
+| `customBaseUrl` | `String?` | `null` | URL API tùy chỉnh (ghi đè `environment`) |
+| `enableMeet` | `Boolean` | `true` | Tự động kích hoạt gọi thoại/video 1-1, Cuộc gọi nhóm và Phòng họp khi dự án hỗ trợ |
+| `useCustomUI` | `Boolean` | `false` | `false`: SDK tự mở màn hình mặc định cho cả tổng đài lẫn 1-1/nhóm & phòng họp; `true`: tắt toàn bộ màn hình UI của SDK để ứng dụng tự dựng giao diện |
 
-val client = VBotClient(applicationContext)
-if (!client.isSetup()) {
-    client.setup(config)
-}
-
-// Kết nối VBotClient — trả kết quả một lần qua completion
-client.connect(token = "vbot-token", tokenFirebase = "fcm-token") { displayName, error ->
-    if (error == null) {
-        // Kết nối thành công — displayName là tên hiển thị của tài khoản
-        // (v2.0.0 Beta) Kiểm tra tính năng video/cuộc gọi nhóm/phòng họp đã sẵn sàng:
-        val meetReady = client.isMeetAvailable()
-    } else {
-        // Thất bại — error.code / error.message
-    }
-}
-```
-
-### Java (`v2.0.0` Beta)
-
-```java
-VBotClient client = new VBotClient(getApplicationContext());
-if (!client.isSetup()) {
-    client.setup(new VBotConfig(VBotEnvironment.PRODUCTION));
-}
-
-client.connect(vbotToken, fcmToken, (displayName, error) -> {
-    runOnUiThread(() -> {
-        if (error == null) {
-            boolean meetReady = client.isMeetAvailable();
-        } else {
-            int code = error.getCode();
-            String msg = error.getMessage();
-        }
-    });
-});
-```
-
-Trong đó:
-
-- **token**: Token định danh thành viên do backend của bạn cấp.
-- **tokenFirebase**: FCM push token của thiết bị (để server gửi thông báo cuộc gọi đến).
+::: warning Quy định giao thức `https://` cho `customBaseUrl`
+Trong bản phát hành (`Release`), `customBaseUrl` **bắt buộc phải sử dụng giao thức `https://`** (không dùng `http://`; riêng `http://localhost` hoặc `http://127.0.0.1` chỉ được phép trong bản `Debug` để kiểm thử cục bộ). Nếu giá trị không hợp lệ, SDK sẽ bỏ qua và sử dụng URL mặc định của `environment`.
+:::
 
 | Giá trị `VBotEnvironment` | URL API |
 | --- | --- |
@@ -107,25 +67,168 @@ Trong đó:
 | `STAGING` | `https://open-api-staging.vbot.vn/v3.0/` |
 | `SANDBOX` | `https://apivbottest.vpmedia.vn/open-api-v3` |
 
-Truy vấn trạng thái tài khoản:
+## Kết nối tài khoản (`connect` / `connectAwait`)
 
-```kotlin
-client.isUserConnected()      // Đã có token lưu cục bộ hay chưa
-client.isMeetAvailable()      // (v2.0.0 Beta) Tài khoản và module gọi thoại/video & phòng họp đã sẵn sàng
-client.userDisplayName()      // Tên hiển thị tài khoản
-client.getStateAccount()      // AccountRegistrationState
-```
+Khi gọi `connect(token, tokenFirebase)` thành công, nếu dự án VBot đã bật tính năng gọi thoại/video, Cuộc gọi nhóm & Phòng họp và `enableMeet = true` (mặc định), SDK tự động kích hoạt tính năng này mà không cần bước đăng nhập riêng.
 
-## Ngắt kết nối
+- **token**: Token định danh thành viên do backend của bạn cấp *(bắt buộc, không được rỗng)*.
+- **tokenFirebase**: FCM push token của thiết bị để nhận thông báo cuộc gọi đến *(bắt buộc, không được rỗng)*.
 
-`disconnect()` kết thúc các cuộc gọi đang hoạt động, hủy đăng ký push trên hệ thống, đăng xuất trên máy chủ và xoá toàn bộ credential cục bộ. Kết quả trả qua completion `VBotCompletion`:
+::: code-group
 
-```kotlin
-client.disconnect { _, error ->
-    if (error != null) {
-        // logout trên server thất bại (offline, timeout...) — nhưng session cục bộ đã được xóa
+```kotlin [Kotlin (Callback & Coroutine)]
+val config = VBotConfig(
+    environment = VBotEnvironment.PRODUCTION,
+    customBaseUrl = null,
+    enableMeet = true,
+    useCustomUI = false
+)
+
+val client = VBotClient(applicationContext)
+if (!client.isSetup()) {
+    client.setup(config)
+}
+
+// Cách 1: Dùng callback (trả kết quả trên Main thread)
+client.connect(token = vbotToken, tokenFirebase = fcmToken) { _, error ->
+    if (error == null) {
+        val displayName = client.userDisplayName()
+        val meetReady = client.isMeetAvailable()
+    } else {
+        // error.code / error.message
+    }
+}
+
+// Cách 2: Dùng suspend trong coroutine (ném VBotException nếu lỗi)
+lifecycleScope.launch {
+    try {
+        client.connectAwait(token = vbotToken, tokenFirebase = fcmToken)
+        val displayName = client.userDisplayName()
+        val meetReady = client.isMeetAvailable()
+    } catch (e: VBotException) {
+        // e.error.code / e.error.message
     }
 }
 ```
 
-> Phân biệt: `endCall()` / `endActiveCall()` chỉ kết thúc cuộc gọi hiện tại; `disconnect()` đăng xuất hẳn tài khoản. Ở v2.0.0 Beta, chức năng `joinAsGuest(...)` vẫn hoạt động bình thường sau khi đã `disconnect()`.
+```java [Java]
+VBotConfig config = new VBotConfig(
+        VBotEnvironment.PRODUCTION,
+        null,   // customBaseUrl
+        true,   // enableMeet
+        false   // useCustomUI
+);
+
+VBotClient client = new VBotClient(getApplicationContext());
+if (!client.isSetup()) {
+    client.setup(config);
+}
+
+// Kết quả trả về trực tiếp trên Main thread
+client.connect(vbotToken, fcmToken, (res, error) -> {
+    if (error == null) {
+        String displayName = client.userDisplayName();
+        boolean meetReady = client.isMeetAvailable();
+    } else {
+        int code = error.getCode();
+        String msg = error.getMessage();
+    }
+});
+```
+
+:::
+
+Truy vấn trạng thái tài khoản:
+
+```kotlin
+client.isSetup()            // Đã gọi setup() hay chưa
+client.isUserConnected()    // Đã có token lưu cục bộ hay chưa
+client.isMeetAvailable()    // Tài khoản và tính năng gọi video/nhóm/phòng họp đã sẵn sàng
+client.userDisplayName()    // Tên hiển thị tài khoản hoặc null
+client.userToken()          // Token người dùng hiện tại hoặc null
+client.getStateAccount()    // AccountRegistrationState (Progress, Ok, Error, None)
+client.getAccountUsername() // Định danh tài khoản nội bộ hoặc null
+```
+
+## Lấy danh sách Hotline (`getHotlines` / `getHotlinesAwait`)
+
+Dùng để lấy danh sách đầu số hotline khả dụng của tài khoản khi thực hiện cuộc gọi tổng đài:
+
+::: code-group
+
+```kotlin [Kotlin (Callback & Coroutine)]
+// Cách 1: Callback trên Main thread
+client.getHotlines { hotlines, error ->
+    if (error == null && hotlines != null) {
+        hotlines.forEach { hotline ->
+            Log.d("VBot", "${hotline.name} - ${hotline.phoneNumber}")
+        }
+    } else {
+        // error?.code / error?.message
+    }
+}
+
+// Cách 2: Coroutine suspend
+lifecycleScope.launch {
+    try {
+        val hotlines: List<Hotline> = client.getHotlinesAwait()
+        hotlines.forEach { hotline ->
+            Log.d("VBot", "${hotline.name} - ${hotline.phoneNumber}")
+        }
+    } catch (e: VBotException) {
+        // e.error.code / e.error.message
+    }
+}
+```
+
+```java [Java]
+client.getHotlines((hotlines, error) -> {
+    if (error == null && hotlines != null) {
+        for (Hotline hotline : hotlines) {
+            Log.d("VBot", hotline.getName() + " - " + hotline.getPhoneNumber());
+        }
+    } else if (error != null) {
+        Log.e("VBot", error.getCode() + ": " + error.getMessage());
+    }
+});
+```
+
+:::
+
+Mỗi phần tử `Hotline` gồm 2 thuộc tính: `name: String` (tên hotline) và `phoneNumber: String` (số điện thoại hotline).
+
+## Ngắt kết nối (`disconnect` / `disconnectAwait`)
+
+`disconnect()` kết thúc các cuộc gọi đang hoạt động, hủy đăng ký push trên hệ thống, đăng xuất trên máy chủ và xoá toàn bộ dữ liệu xác thực cục bộ:
+
+::: code-group
+
+```kotlin [Kotlin]
+// Callback
+client.disconnect { _, error ->
+    if (error != null) {
+        // Đăng xuất trên máy chủ thất bại (mất mạng, timeout...), nhưng dữ liệu phiên cục bộ đã được xóa
+    }
+}
+
+// Hoặc Coroutine suspend
+lifecycleScope.launch {
+    try {
+        client.disconnectAwait()
+    } catch (e: VBotException) {
+        // e.error.code / e.error.message
+    }
+}
+```
+
+```java [Java]
+client.disconnect((res, error) -> {
+    if (error != null) {
+        // Dữ liệu phiên cục bộ luôn được xóa ngay cả khi gọi API đăng xuất thất bại
+    }
+});
+```
+
+:::
+
+> Phân biệt: `endCall()` chỉ kết thúc cuộc gọi hiện tại; `disconnect()` đăng xuất hẳn tài khoản. Sau khi `disconnect()` (hoặc trước khi `connect()`), chức năng tham gia phòng họp tư cách khách `joinAsGuest(...)` vẫn hoạt động bình thường.

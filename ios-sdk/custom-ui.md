@@ -171,7 +171,7 @@ Khi đang trong cuộc gọi 1-1 và thêm người bằng `inviteParticipant(..
 | `isConnected` | `@Published Bool` | Đã kết nối hoàn tất vào phiên hay chưa. |
 | `isGuest`, `isHost` | `@Published Bool` | Phân biệt khách mời / chủ trì phiên họp. |
 | `isChatMuted` | `@Published Bool` | Trạng thái khóa/mở nhắn tin trong phiên. |
-| `waitingRoomStatus` | `@Published WaitingRoomStatus` | Trạng thái phòng chờ (`.idle`, `.knocking`, `.admitted`, `.rejected`, `.timeout`). |
+| `waitingRoomStatus` | `@Published WaitingRoomStatus` | Trạng thái phòng chờ (`.idle`, `.knocking`, `.admitted`, `.rejected`, `.timeout`, `.cancelled`, `.error`). |
 | `remoteParticipants` | `@Published [MeetingParticipantInfo]` | Danh sách thành viên từ xa (`id`, `identity`, `name`, `isLocal`, `isSpeaking`, `isMicEnabled`, `isCameraEnabled`, `isScreenShareEnabled`). |
 | `activeSpeakers` | `@Published [MeetingParticipantInfo]` | Danh sách thành viên đang nói. |
 | `localConnectionQuality` | `@Published VBotConnectionQuality` | Chất lượng kết nối cục bộ. |
@@ -192,7 +192,7 @@ Khi đang trong cuộc gọi 1-1 và thêm người bằng `inviteParticipant(..
 | `selectAudioDevice(_ device: MeetingAudioDevice)` / `setSpeakerEnabled(_ enabled: Bool)` | Chuyển thiết bị đầu ra âm thanh hoặc bật/tắt loa ngoài. |
 | `muteParticipant(identity: String, trackSid: String? = nil, kind: MuteTrackKind? = nil) async throws -> MuteParticipantResponse` | Tắt micro/camera của thành viên khác (dành cho chủ trì). |
 | `removeParticipant(identity: String, ban: Bool = false) async throws -> RemoveParticipantResponse` | Mời thành viên ra khỏi phiên (`ban: true` để chặn vào lại). |
-| `listKnocks() async throws -> [KnockRequest]` / `admitKnock(_ knockId: String)` / `rejectKnock(_ knockId: String)` | Lấy danh sách, duyệt hoặc từ chối người đang đợi ở phòng chờ. |
+| `listKnocks() async throws -> [KnockRequest]` / `admitKnock(_ knockId: String) async throws -> KnockActionResponse` / `rejectKnock(_ knockId: String) async throws -> KnockActionResponse` | Lấy danh sách, duyệt hoặc từ chối người đang đợi ở phòng chờ. |
 | `watchHostKnocks(pollInterval: TimeInterval = 5.0) -> @Sendable () -> Void` | Tự động theo dõi phòng chờ (trả về closure dừng theo dõi). |
 | `switchCaptionLanguage(_ lang: String) async` / `getVisibleCaptions(lang: String? = nil) -> [RawCaptionSegment]` | Chuyển ngôn ngữ phụ đề và lấy danh sách câu phụ đề đang hiển thị. |
 | `disconnect() async` | Rời phiên hiện tại (hoặc dùng `VBotPhone.sharedInstance.leaveMeeting()`). |
@@ -248,8 +248,7 @@ struct CustomCallView: View {
                 .font(.headline)
 
             if let groupRoom = session.meetingRoom {
-                Text("Đang tham gia: \(groupRoom.remoteParticipants.count) người khác")
-                    .font(.subheadline)
+                CustomGroupParticipantsLabel(groupRoom: groupRoom)
             }
 
             if session.state == .ringing {
@@ -283,6 +282,16 @@ struct CustomCallView: View {
             return "Cuộc gọi nhóm"
         }
         return session.callerName ?? "Cuộc gọi"
+    }
+}
+
+@available(iOS 15.0, *)
+private struct CustomGroupParticipantsLabel: View {
+    @ObservedObject var groupRoom: MeetingRoom
+
+    var body: some View {
+        Text("Đang tham gia: \(groupRoom.remoteParticipants.count) người khác")
+            .font(.subheadline)
     }
 }
 ```

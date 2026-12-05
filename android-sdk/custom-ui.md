@@ -214,7 +214,7 @@ Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông bá
 | `isConnected` | `StateFlow<Boolean>` | Đã kết nối hoàn tất vào phiên hay chưa. |
 | `isGuest`, `isHost` | `StateFlow<Boolean>` | Phân biệt khách mời / người chủ trì phiên họp. |
 | `isChatMuted` | `StateFlow<Boolean>` | Trạng thái khóa/mở nhắn tin của phiên. |
-| `waitingRoomStatus` | `StateFlow<WaitingRoomStatus>` | Trạng thái phòng chờ (`IDLE`, `KNOCKING`, `ADMITTED`, `REJECTED`, `TIMEOUT`). |
+| `waitingRoomStatus` | `StateFlow<WaitingRoomStatus>` | Trạng thái phòng chờ (`IDLE`, `KNOCKING`, `ADMITTED`, `REJECTED`, `TIMEOUT`, `CANCELLED`, `ERROR`). |
 | `remoteParticipants` | `StateFlow<List<MeetingParticipantInfo>>` | Danh sách thành viên từ xa (`id`, `identity`, `name`, `isLocal`, `isSpeaking`, `isMicEnabled`, `isCameraEnabled`, `isScreenShareEnabled`). |
 | `activeSpeakers` | `StateFlow<List<MeetingParticipantInfo>>` | Danh sách thành viên đang phát biểu. |
 | `localConnectionQuality` | `StateFlow<VBotConnectionQuality>` | Chất lượng kết nối cục bộ. |
@@ -235,11 +235,11 @@ Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông bá
 | `fun availableAudioRoutes(): List<AudioRouteInfo>` / `fun selectedAudioRoute(): AudioRouteInfo?` | Đọc nhanh danh sách và tuyến âm thanh đang phát. |
 | `fun selectAudioRoute(route: AudioRouteInfo)` / `fun setSpeakerEnabled(enabled: Boolean)` | Chuyển tuyến âm thanh hoặc bật/tắt loa ngoài. |
 | `suspend fun setScreenShareEnabled(enabled: Boolean, mediaProjectionPermissionResultData: Intent? = null)` | Bật/tắt chia sẻ màn hình. |
-| `suspend fun muteParticipant(identity: String, trackSid: String? = null, kind: MuteTrackKind? = null)` | Tắt micro/camera của thành viên khác (dành cho chủ trì). |
-| `suspend fun removeParticipant(identity: String, ban: Boolean = false)` | Mời thành viên ra khỏi phiên (tùy chọn `ban = true` để chặn vào lại). |
-| `suspend fun listKnocks(): List<KnockRequest>` / `admitKnock(knockId)` / `rejectKnock(knockId)` | Lấy danh sách, chấp nhận hoặc từ chối người đang đợi ở phòng chờ. |
+| `suspend fun muteParticipant(identity: String, trackSid: String? = null, kind: MuteTrackKind? = null): MuteParticipantResponse` | Tắt micro/camera của thành viên khác (dành cho chủ trì). |
+| `suspend fun removeParticipant(identity: String, ban: Boolean = false): RemoveParticipantResponse` | Mời thành viên ra khỏi phiên (tùy chọn `ban = true` để chặn vào lại). |
+| `suspend fun listKnocks(): List<KnockRequest>` / `suspend fun admitKnock(knockId: String): KnockActionResponse` / `suspend fun rejectKnock(knockId: String): KnockActionResponse` | Lấy danh sách, chấp nhận hoặc từ chối người đang đợi ở phòng chờ. |
 | `fun watchHostKnocks(pollIntervalMillis: Long = 5_000L): () -> Unit` | Theo dõi tự động danh sách phòng chờ (trả về hàm dừng theo dõi). |
-| `suspend fun switchCaptionLanguage(lang: String)` / `fun getVisibleCaptions(lang: String? = null)` | Chuyển ngôn ngữ phụ đề và lấy các dòng phụ đề đang hiển thị. |
+| `suspend fun switchCaptionLanguage(lang: String)` / `fun getVisibleCaptions(lang: String? = null): List<RawCaptionSegment>` | Chuyển ngôn ngữ phụ đề và lấy các dòng phụ đề đang hiển thị. |
 | `suspend fun disconnect()` | Rời phiên hiện tại (hoặc dùng `client.leaveMeeting()`). |
 | `suspend fun endMeeting(): MessageResponse` | Kết thúc phiên cho tất cả mọi người (hoặc dùng `client.endMeetingForAll()`). |
 | `fun addObserver(handler: (MeetingRoomEvent) -> Unit): () -> Unit` | Đăng ký lắng nghe sự kiện `MeetingRoomEvent`. |
@@ -249,9 +249,6 @@ Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông bá
 ::: code-group
 
 ```kotlin [Kotlin + Jetpack Compose]
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
@@ -265,6 +262,7 @@ import com.vpmedia.sdkvbot.meet.VBotPhoneMeet
 import kotlinx.coroutines.launch
 import vn.vbot.meet.core.call.CallSession
 import vn.vbot.meet.core.call.CallState as MeetCallState
+import vn.vbot.meet.core.meeting.MeetingRoom
 
 @Composable
 fun CustomCallHost(client: VBotClient) {
@@ -276,7 +274,23 @@ fun CustomCallHost(client: VBotClient) {
 
     when {
         callSession != null -> CustomCallOverlay(session = callSession!!)
-        meetingRoom != null -> CustomMeetingBadge(roomName = meetingRoom!!.roomName.collectAsState().value)
+        meetingRoom != null -> CustomMeetingBadge(room = meetingRoom!!)
+    }
+}
+
+@Composable
+private fun CustomMeetingBadge(room: MeetingRoom) {
+    val scope = rememberCoroutineScope()
+    val roomName by room.roomName.collectAsState()
+    val meetingId by room.meetingId.collectAsState()
+    val peers by room.remoteParticipants.collectAsState()
+
+    Column {
+        Text("Đang trong phòng họp: ${roomName ?: meetingId}")
+        Text("Thành viên từ xa: ${peers.size}")
+        Button(onClick = { scope.launch { room.disconnect() } }) {
+            Text("Rời phòng họp")
+        }
     }
 }
 

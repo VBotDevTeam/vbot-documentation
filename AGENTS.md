@@ -58,11 +58,13 @@ vbot-documentation/
 │   ├── call-transaction.md   # Lịch sử cuộc gọi, đếm cuộc gọi
 │   └── autocall.md           # Tạo chiến dịch gọi tự động (campaign)
 │
-├── web/                      # 📖 Mục "Web" — 3 file
+├── web/                      # 📖 Mục "Web" — 4 file trên sidebar (kèm web-phone.md ngoài sidebar)
 │   ├── web-sdk.md            # JavaScript SDK: kết nối, gọi, nhận cuộc gọi, DTMF
-│   ├── web-phone.md          # Web Plugin: nhúng bàn phím quay số (VBotWebCall)
-│   └── web-quick-dial-widget.md  # Quick Dial Widget: Web Component, Headless mode,
-│                              #    Turnstile, theme tokens, sự kiện, mã lỗi
+│   ├── changelog.md          # Lịch sử phiên bản Web SDK
+│   ├── backend-provisioning.md # Cấu hình Backend cho Web SDK (cấp quyền, nạp tiền, JWT)
+│   ├── web-quick-dial-widget.md  # Quick Dial Widget: Web Component, Headless mode,
+│   │                         #    Turnstile, theme tokens, sự kiện, mã lỗi
+│   └── web-phone.md          # Web Plugin: nhúng bàn phím quay số (VBotWebCall, ngoài sidebar)
 │
 ├── android-sdk/              # 📖 Mục "Android SDK" — 6 file (`1.1.5` ổn định; `2.0.0` Dự kiến/Beta)
 │   ├── changelog.md          # Lịch sử phiên bản SDK
@@ -78,6 +80,9 @@ vbot-documentation/
 │   ├── push-notification.md  # Push notification (VoIP Push + APNs)
 │   ├── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C
 │   └── custom-ui.md          # Layer 2 Custom UI (`VBotPhone.sharedInstance.customUI`)
+│
+├── flutter-sdk/              # 📖 Mục "Flutter SDK" — 1 file (nhánh `1.x` Native Bridge)
+│   └── huong-dan-tich-hop.md # Tích hợp Flutter Android/iOS qua MethodChannel/EventChannel
 │
 ├── index.md                  # 🏠 Trang chủ (VitePress Home layout)
 ├── package.json              # Scripts: docs:dev, docs:build, docs:preview
@@ -111,8 +116,10 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 | File                       | Nội dung                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------- |
 | `web-sdk.md`               | JS SDK: `VBotClient`, connect, invite, events, DTMF, I/O                            |
-| `web-phone.md`             | Web Plugin: nhúng `<script>` VBotWebCall                                            |
+| `changelog.md`             | Lịch sử phiên bản Web SDK                                                           |
+| `backend-provisioning.md`  | Cấu hình Backend cho Web SDK (cấp quyền, nạp tiền, JWT)                             |
 | `web-quick-dial-widget.md` | Web Component `<vbot-quick-dial-widget>`: Popover + Headless mode, Turnstile, theme |
+| `web-phone.md`             | Web Plugin: nhúng `<script>` VBotWebCall *(ngoài sidebar)*                          |
 
 ### 4.3. Android SDK (`android-sdk/`)
 

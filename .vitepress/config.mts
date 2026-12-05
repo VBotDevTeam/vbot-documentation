@@ -91,6 +91,7 @@ function getSidebar(version: 'v2' | 'v3') {
         { text: "Push Notification", link: "/android-sdk/push-notification" },
         { text: "Khởi tạo SDK", link: "/android-sdk/khoi-tao-sdk" },
         { text: "Hướng dẫn sử dụng", link: "/android-sdk/huong-dan-su-dung" },
+        { text: "Tùy biến giao diện (Custom UI)", link: "/android-sdk/custom-ui" },
       ],
     },
     {
@@ -101,6 +102,7 @@ function getSidebar(version: 'v2' | 'v3') {
         { text: "Push Notification", link: "/ios-sdk/push-notification" },
         { text: "Cấu hình SDK", link: "/ios-sdk/cau-hinh-sdk" },
         { text: "Hướng dẫn sử dụng", link: "/ios-sdk/huong-dan-su-dung" },
+        { text: "Tùy biến giao diện (Custom UI)", link: "/ios-sdk/custom-ui" },
       ],
     },
     {

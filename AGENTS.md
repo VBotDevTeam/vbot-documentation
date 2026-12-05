@@ -64,18 +64,20 @@ vbot-documentation/
 │   └── web-quick-dial-widget.md  # Quick Dial Widget: Web Component, Headless mode,
 │                              #    Turnstile, theme tokens, sự kiện, mã lỗi
 │
-├── android-sdk/              # 📖 Mục "Android SDK" — 5 file (`1.1.5` ổn định; `2.0.0` Dự kiến/Beta)
+├── android-sdk/              # 📖 Mục "Android SDK" — 6 file (`1.1.5` ổn định; `2.0.0` Dự kiến/Beta)
 │   ├── changelog.md          # Lịch sử phiên bản SDK
 │   ├── cau-hinh-sdk.md       # Cấu hình Gradle (`VBotPhoneSDKAndroid-Public` / `-Meet`) + ProGuard
 │   ├── push-notification.md  # Push notification (FCM hợp nhất)
-│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK (Zero-Config SSO)
-│   └── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & VBotEndCallReason
+│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK
+│   ├── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & VBotEndCallReason
+│   └── custom-ui.md          # Layer 2 Custom UI (`VBotPhoneMeet.from(client)`)
 │
-├── ios-sdk/                  # 📖 Mục "iOS SDK" — 4 file (`1.1.11` ổn định; `2.0.0` Dự kiến/Beta)
+├── ios-sdk/                  # 📖 Mục "iOS SDK" — 5 file (`1.1.11` ổn định; `2.0.0` Dự kiến/Beta)
 │   ├── changelog.md          # Lịch sử phiên bản SDK
-│   ├── cau-hinh-sdk.md       # Cấu hình SwiftPM & CocoaPods (`VBotPhone-iOS-Public` / `-Public`)
-│   ├── push-notification.md  # Push notification (PushKit VoIP + APNs)
-│   └── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C
+│   ├── cau-hinh-sdk.md       # Cấu hình SwiftPM & CocoaPods (`VBotPhoneSDK` / `VBotPhoneMeetSDK`)
+│   ├── push-notification.md  # Push notification (VoIP Push + APNs)
+│   ├── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C
+│   └── custom-ui.md          # Layer 2 Custom UI (`VBotPhone.sharedInstance.customUI`)
 │
 ├── index.md                  # 🏠 Trang chủ (VitePress Home layout)
 ├── package.json              # Scripts: docs:dev, docs:build, docs:preview
@@ -122,8 +124,9 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 | `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.5` → `1.0.x`)                           |
 | `cau-hinh-sdk.md`      | Cấu hình Gradle + Maven repos + ProGuard                                        |
 | `push-notification.md` | Push notification (FCM hợp nhất `updatePushToken` / `handlePushNotification`)   |
-| `khoi-tao-sdk.md`      | Quyền (`RECORD_AUDIO`, `CAMERA`) & khởi tạo SDK (Zero-Config SSO)               |
+| `khoi-tao-sdk.md`      | Quyền (`RECORD_AUDIO`, `CAMERA`) & khởi tạo SDK                               |
 | `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & `VBotEndCallReason`         |
+| `custom-ui.md`         | Layer 2 Custom UI (`VBotPhoneMeet`, `CallSession`, `MeetingRoom`)               |
 
 ### 4.4. iOS SDK (`ios-sdk/`)
 
@@ -134,8 +137,11 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 | ---------------------- | --------------------------------------------------------------- |
 | `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.11` → `1.1.x`)          |
 | `cau-hinh-sdk.md`      | SwiftPM & CocoaPods setup + hướng dẫn lấy token                 |
-| `push-notification.md` | Push notification (PushKit VoIP + APNs)                         |
+| `push-notification.md` | Push notification (VoIP Push + APNs)                            |
 | `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C |
+| `custom-ui.md`         | Layer 2 Custom UI (`customUI`, `CallSession`, `MeetingRoom`)    |
+
+> **Quy tắc bảo mật thuật ngữ & Whitelist Layer 2 (Custom UI):** Tài liệu chỉ công khai các API phiên gọi/phòng họp thuộc whitelist Layer 2 (`VBotPhoneMeet`, `customUI`, `CallSession`, `MeetingRoom` với trạng thái phiên, âm thanh/video cục bộ, danh sách người tham gia, chat, phụ đề, phòng chờ). Tuyệt đối không đưa tên công nghệ truyền tải/nhà cung cấp hạ tầng, tên thành phần gọi hệ thống hay thuộc tính/phương thức nội bộ vào các trang `android-sdk/`, `ios-sdk/`, `index.md` và `AGENTS.md`. Khi mở rộng cuộc gọi 1-1, chỉ sử dụng ngữ cảnh **Cuộc gọi nhóm**, không dùng ngữ cảnh phòng họp.
 
 ---
 
@@ -220,8 +226,8 @@ Sidebar được định nghĩa trong `.vitepress/config.mts`, gồm 5 section:
 
 1. **Open API** (V2 / V3, collapsed: false)
 2. **Web** — 4 items
-3. **Android SDK** — 5 items
-4. **iOS SDK** — 4 items
+3. **Android SDK** — 6 items
+4. **iOS SDK** — 5 items
 5. **Flutter SDK** — 1 item
 
 Mỗi section có `collapsed: false` (luôn mở).

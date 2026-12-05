@@ -37,5 +37,5 @@ features:
     details: "Hướng dẫn cấu hình, push notification, gọi thoại tổng đài và gọi video/nhóm/phòng họp trên Android."
   - icon: 🍎
     title: iOS SDK
-    details: "Hướng dẫn cấu hình SwiftPM/CocoaPods, PushKit/APNs và tích hợp gọi tổng đài, video, phòng họp trên iOS."
+    details: "Hướng dẫn cấu hình SwiftPM/CocoaPods, VoIP Push/APNs và tích hợp gọi tổng đài, video, phòng họp trên iOS."
 ---

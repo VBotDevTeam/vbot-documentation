@@ -91,7 +91,6 @@ function getSidebar(version: 'v2' | 'v3') {
         { text: "Push Notification", link: "/android-sdk/push-notification" },
         { text: "Khởi tạo SDK", link: "/android-sdk/khoi-tao-sdk" },
         { text: "Hướng dẫn sử dụng", link: "/android-sdk/huong-dan-su-dung" },
-        { text: "Tùy biến giao diện (Custom UI)", link: "/android-sdk/custom-ui" },
       ],
     },
     {
@@ -102,7 +101,6 @@ function getSidebar(version: 'v2' | 'v3') {
         { text: "Push Notification", link: "/ios-sdk/push-notification" },
         { text: "Cấu hình SDK", link: "/ios-sdk/cau-hinh-sdk" },
         { text: "Hướng dẫn sử dụng", link: "/ios-sdk/huong-dan-su-dung" },
-        { text: "Tùy biến giao diện (Custom UI)", link: "/ios-sdk/custom-ui" },
       ],
     },
     {
@@ -110,6 +108,75 @@ function getSidebar(version: 'v2' | 'v3') {
       collapsed: false,
       items: [
         { text: "Hướng dẫn tích hợp", link: "/flutter-sdk/huong-dan-tich-hop" },
+      ],
+    },
+    {
+      text: "SDK v2.0 Beta (Staging)",
+      collapsed: true,
+      items: [
+        { text: "Tổng quan & Bắt đầu nhanh", link: "/v2-beta/gioi-thieu" },
+        { text: "Web SDK Beta", link: "/v2-beta/web-sdk/bat-dau-nhanh" },
+        { text: "Android SDK v2.0 Beta", link: "/v2-beta/android-sdk/cau-hinh-sdk" },
+        { text: "iOS SDK v2.0 Beta", link: "/v2-beta/ios-sdk/cau-hinh-sdk" },
+      ],
+    },
+  ];
+}
+
+function getBetaSidebar() {
+  return [
+    {
+      text: "SDK v2.0 Beta (Staging)",
+      collapsed: false,
+      items: [
+        { text: "Tổng quan & Bắt đầu nhanh", link: "/v2-beta/gioi-thieu" },
+      ],
+    },
+    {
+      text: "Web SDK Beta",
+      collapsed: false,
+      items: [
+        { text: "Bắt đầu nhanh & CDN", link: "/v2-beta/web-sdk/bat-dau-nhanh" },
+        { text: "Tích hợp npm", link: "/v2-beta/web-sdk/tich-hop-npm" },
+        { text: "Thông báo đẩy", link: "/v2-beta/web-sdk/thong-bao-day" },
+        { text: "Tham chiếu API", link: "/v2-beta/web-sdk/tham-chieu-api" },
+      ],
+    },
+    {
+      text: "Android SDK v2.0 Beta",
+      collapsed: false,
+      items: [
+        { text: "Cài đặt", link: "/v2-beta/android-sdk/cau-hinh-sdk" },
+        { text: "Khởi tạo & Kết nối", link: "/v2-beta/android-sdk/khoi-tao-sdk" },
+        { text: "Cuộc gọi", link: "/v2-beta/android-sdk/cuoc-goi" },
+        { text: "Phòng họp trực tuyến", link: "/v2-beta/android-sdk/phong-hop" },
+        { text: "Thông báo đẩy", link: "/v2-beta/android-sdk/push-notification" },
+        { text: "Tùy biến giao diện", link: "/v2-beta/android-sdk/custom-ui" },
+        { text: "Mã lỗi & Enum", link: "/v2-beta/android-sdk/ma-loi" },
+        { text: "Nâng cấp & Changelog", link: "/v2-beta/android-sdk/changelog" },
+      ],
+    },
+    {
+      text: "iOS SDK v2.0 Beta",
+      collapsed: false,
+      items: [
+        { text: "Cài đặt", link: "/v2-beta/ios-sdk/cau-hinh-sdk" },
+        { text: "Khởi tạo & Kết nối", link: "/v2-beta/ios-sdk/khoi-tao-sdk" },
+        { text: "Cuộc gọi", link: "/v2-beta/ios-sdk/cuoc-goi" },
+        { text: "Phòng họp trực tuyến", link: "/v2-beta/ios-sdk/phong-hop" },
+        { text: "Thông báo đẩy", link: "/v2-beta/ios-sdk/push-notification" },
+        { text: "Tùy biến giao diện", link: "/v2-beta/ios-sdk/custom-ui" },
+        { text: "Mã lỗi & Enum", link: "/v2-beta/ios-sdk/ma-loi" },
+        { text: "Nâng cấp & Changelog", link: "/v2-beta/ios-sdk/changelog" },
+      ],
+    },
+    {
+      text: "Tài liệu Ổn định (Production)",
+      collapsed: true,
+      items: [
+        { text: "Web SDK (1.x)", link: "/web/web-sdk" },
+        { text: "Android SDK (1.x)", link: "/android-sdk/cau-hinh-sdk" },
+        { text: "iOS SDK (1.x)", link: "/ios-sdk/cau-hinh-sdk" },
       ],
     },
   ];
@@ -135,9 +202,11 @@ export default defineConfig({
     },
     nav: [
       { text: "Trang chủ", link: "/" },
+      { text: "SDK v2.0 Beta (Staging)", link: "/v2-beta/gioi-thieu" },
     ],
 
     sidebar: {
+      '/v2-beta/': getBetaSidebar(),
       '/open-api/v2/': getSidebar('v2'),
       '/open-api/v3/': getSidebar('v3'),
       '/': getSidebar('v3')

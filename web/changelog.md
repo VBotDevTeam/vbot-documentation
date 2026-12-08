@@ -14,7 +14,7 @@ _Ngày phát hành: 10/10/2026_
 
 - **Thứ tự sự kiện cuộc gọi thất bại**: Đảm bảo `vbot:onCallFailed` luôn kích hoạt trước `vbot:onCallEnded`; bổ sung `callData` vào payload sự kiện.
 - **Mở rộng `CallData`**: Bổ sung các trường `status`, `endReason`, `endedBy`, `code` và `errorMessage`.
-- **Đồng bộ mã kết thúc cuộc gọi**: Chuẩn hóa danh mục `endReason` và phân loại `endedBy` đồng bộ với hệ sinh thái iOS & Android.
+- **Cập nhật mã kết thúc cuộc gọi**: Bổ sung danh mục `endReason` và phân loại `endedBy` cho dữ liệu cuộc gọi.
 - **Điều khiển giao diện**: Bổ sung phương thức `widget.showCallUI()` và `widget.dismissCallUI()`.
 
 ::: tip Cập nhật script bundle CDN
@@ -99,9 +99,9 @@ _Ngày phát hành: 25/09/2026_
 ### Tính năng mới & Cải tiến
 
 - **Thông báo Cuộc gọi nhỡ (Missed Call)**: Bổ sung nhận diện và hiển thị thông báo cuộc gọi nhỡ kèm số điện thoại thuê bao gọi đến (`Cuộc gọi nhỡ từ thuê bao {số điện thoại}`).
-- **Chuẩn hóa luồng sự kiện**:
-  - Khi cuộc gọi đến bị người gọi hủy (`remote Canceled`) hoặc hết thời gian chờ (`No Answer` / `Expires`), SDK phát thông báo qua sự kiện `vbot:onInfo` và chuyển về `vbot:onCallEnded`, không phát `vbot:onCallFailed` để tránh nhầm lẫn với lỗi hạ tầng kết nối.
-  - Sửa lỗi trạng thái cuộc gọi bị nhảy sai sang `dialing` khi nhận `progress(local)` từ cuộc gọi đến.
+- **Cập nhật luồng sự kiện cuộc gọi đến**:
+  - Khi cuộc gọi đến bị người gọi hủy hoặc hết thời gian chờ, SDK phát thông báo qua sự kiện `vbot:onInfo` và chuyển về `vbot:onCallEnded` (không phát `vbot:onCallFailed`).
+  - Sửa lỗi trạng thái cuộc gọi bị chuyển nhầm sang `dialing` khi có cuộc gọi đến.
 
 ::: tip Cập nhật script bundle CDN
 

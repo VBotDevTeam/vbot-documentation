@@ -66,20 +66,25 @@ vbot-documentation/
 │   │                         #    Turnstile, theme tokens, sự kiện, mã lỗi
 │   └── web-phone.md          # Web Plugin: nhúng bàn phím quay số (VBotWebCall, ngoài sidebar)
 │
-├── android-sdk/              # 📖 Mục "Android SDK" — 6 file (`1.1.5` ổn định; `2.0.0` Dự kiến/Beta)
-│   ├── changelog.md          # Lịch sử phiên bản SDK
-│   ├── cau-hinh-sdk.md       # Cấu hình Gradle (`VBotPhoneSDKAndroid-Public` / `-Meet`) + ProGuard
-│   ├── push-notification.md  # Push notification (FCM hợp nhất)
-│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK
-│   ├── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & VBotEndCallReason
-│   └── custom-ui.md          # Layer 2 Custom UI (`VBotPhoneMeet.from(client)`)
+├── android-sdk/              # 📖 Mục "Android SDK" (Production `1.x` — 5 file)
+│   ├── changelog.md          # Lịch sử phiên bản SDK 1.x
+│   ├── cau-hinh-sdk.md       # Cấu hình Gradle 1.x
+│   ├── push-notification.md  # Push notification 1.x
+│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK 1.x
+│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng 1.x
 │
-├── ios-sdk/                  # 📖 Mục "iOS SDK" — 5 file (`1.1.11` ổn định; `2.0.0` Dự kiến/Beta)
-│   ├── changelog.md          # Lịch sử phiên bản SDK
-│   ├── cau-hinh-sdk.md       # Cấu hình SwiftPM & CocoaPods (`VBotPhoneSDK` / `VBotPhoneMeetSDK`)
-│   ├── push-notification.md  # Push notification (VoIP Push + APNs)
-│   ├── huong-dan-su-dung.md  # Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C
-│   └── custom-ui.md          # Layer 2 Custom UI (`VBotPhone.sharedInstance.customUI`)
+├── ios-sdk/                  # 📖 Mục "iOS SDK" (Production `1.x` — 4 file)
+│   ├── changelog.md          # Lịch sử phiên bản SDK 1.x
+│   ├── cau-hinh-sdk.md       # Cấu hình CocoaPods 1.x
+│   ├── push-notification.md  # Push notification 1.x
+│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng 1.x
+│
+├── v2-beta/                  # 🧪 Route riêng "SDK v2.0 Beta (Staging)"
+│   ├── gioi-thieu.md         # Tổng quan Beta & cấu hình Staging-only
+│   ├── web-sdk/              # Web Meet & Group Call SDK (@vbot-meet/*)
+│   │   └── huong-dan-tich-hop.md
+│   ├── android-sdk/          # Android SDK v2.0.0 Beta (6 file)
+│   └── ios-sdk/              # iOS SDK v2.0.0 Beta (5 file)
 │
 ├── flutter-sdk/              # 📖 Mục "Flutter SDK" — 1 file (nhánh `1.x` Native Bridge)
 │   └── huong-dan-tich-hop.md # Tích hợp Flutter Android/iOS qua MethodChannel/EventChannel
@@ -121,34 +126,46 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 | `web-quick-dial-widget.md` | Web Component `<vbot-quick-dial-widget>`: Popover + Headless mode, Turnstile, theme |
 | `web-phone.md`             | Web Plugin: nhúng `<script>` VBotWebCall *(ngoài sidebar)*                          |
 
-### 4.3. Android SDK (`android-sdk/`)
+### 4.3. Android SDK (`android-sdk/` & `v2-beta/android-sdk/`)
 
-- **Ổn định hiện tại:** `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:1.1.5` (Maven tĩnh `raw.githubusercontent.com`)
-- **Dự kiến / Beta (`v2.0.0`):** `VBotPhoneSDKAndroid-Public:2.0.0` (chỉ thoại, `minSdk 23`) và `VBotPhoneSDKAndroid-Meet:2.0.0` (trọn bộ thoại tổng đài + gọi video, cuộc gọi nhóm, phòng họp, `minSdk 24`)
+- **Ổn định trên Production (`android-sdk/`):** `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:1.1.5`
+- **Beta trên Staging (`v2-beta/android-sdk/`):** `VBotPhoneSDKAndroid-Public:2.0.0` (chỉ thoại, `minSdk 23`) và `VBotPhoneSDKAndroid-Meet:2.0.0` (trọn bộ thoại tổng đài + gọi video, cuộc gọi nhóm, phòng họp, `minSdk 24`)
 
-| File                   | Nội dung                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.5` → `1.0.x`)                           |
-| `cau-hinh-sdk.md`      | Cấu hình Gradle + Maven repos + ProGuard                                        |
-| `push-notification.md` | Push notification (FCM hợp nhất `updatePushToken` / `handlePushNotification`)   |
-| `khoi-tao-sdk.md`      | Quyền (`RECORD_AUDIO`, `CAMERA`) & khởi tạo SDK                               |
-| `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & `VBotEndCallReason`         |
-| `custom-ui.md`         | Layer 2 Custom UI (`VBotPhoneMeet`, `CallSession`, `MeetingRoom`)               |
+| File (`v2-beta/android-sdk/`) | Nội dung                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `cau-hinh-sdk.md`            | Cài đặt Gradle + Maven repos + ProGuard                                               |
+| `khoi-tao-sdk.md`            | Quyền (`RECORD_AUDIO`, `CAMERA`) & khởi tạo SDK (`VBotEnvironment.STAGING`)           |
+| `cuoc-goi.md`                | Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `ClientListener`             |
+| `phong-hop.md`               | Phòng họp trực tuyến (`createMeeting`, `joinMeeting`, `joinAsGuest`)                  |
+| `push-notification.md`       | Push notification (FCM hợp nhất `updatePushToken` / `handlePushNotification`)         |
+| `custom-ui.md`               | Tùy biến giao diện (`VBotPhoneMeet`, `CallSession`, `MeetingRoom`)                    |
+| `ma-loi.md`                  | Enum trạng thái, `VBotError`/`VBotException` & 55 mã kết thúc `VBotEndCallReason`     |
+| `changelog.md`               | Nâng cấp & lịch sử phiên bản (`v2.0.0` Beta → `1.1.5` → `1.0.x`)                      |
 
-### 4.4. iOS SDK (`ios-sdk/`)
+### 4.4. iOS SDK (`ios-sdk/` & `v2-beta/ios-sdk/`)
 
-- **Ổn định hiện tại:** `VBotPhoneSDKiOS-Public 1.1.11` (CocoaPods, iOS 13.5+)
-- **Dự kiến / Beta (`v2.0.0`):** `VBotPhone-iOS-Public` qua SwiftPM (`VBotPhoneSDK` / `VBotPhoneMeetSDK`) & CocoaPods (`VBotPhoneSDK` / `VBotPhoneSDK/Meet`, iOS 14.0+, Meet 15.0+)
+- **Ổn định trên Production (`ios-sdk/`):** `VBotPhoneSDKiOS-Public 1.1.11` (CocoaPods, iOS 13.5+)
+- **Beta trên Staging (`v2-beta/ios-sdk/`):** `VBotPhone-iOS-Public` qua SwiftPM (`VBotPhoneSDK` / `VBotPhoneMeetSDK`) & CocoaPods (`VBotPhoneSDK` / `VBotPhoneSDK/Meet`, iOS 14.0+, Meet 15.0+)
 
-| File                   | Nội dung                                                        |
-| ---------------------- | --------------------------------------------------------------- |
-| `changelog.md`         | Lịch sử phiên bản (`v2.0.0` Beta → `1.1.11` → `1.1.x`)          |
-| `cau-hinh-sdk.md`      | SwiftPM & CocoaPods setup + hướng dẫn lấy token                 |
-| `push-notification.md` | Push notification (VoIP Push + APNs)                            |
-| `huong-dan-su-dung.md` | Hướng dẫn gọi tổng đài, gọi video/nhóm, phòng họp & Objective-C |
-| `custom-ui.md`         | Layer 2 Custom UI (`customUI`, `CallSession`, `MeetingRoom`)    |
+| File (`v2-beta/ios-sdk/`) | Nội dung                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `cau-hinh-sdk.md`         | SwiftPM & CocoaPods setup + hướng dẫn lấy token                                       |
+| `khoi-tao-sdk.md`         | Cấu hình Xcode, `VBotConfig`, `setup`, `connect`, VoIP/APNs & lịch sử cuộc gọi iOS    |
+| `cuoc-goi.md`             | Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `VBotPhoneDelegate`          |
+| `phong-hop.md`            | Phòng họp trực tuyến (`createMeeting`, `joinMeeting`, `joinAsGuest`) & Objective-C    |
+| `push-notification.md`    | Push notification (VoIP Push + APNs)                                                  |
+| `custom-ui.md`            | Tùy biến giao diện (`customUI`, `CallSession`, `MeetingRoom`)                         |
+| `ma-loi.md`               | Enum trạng thái, domain lỗi `"VBot"` & 55 mã kết thúc `VBotEndCallReason`             |
+| `changelog.md`            | Nâng cấp & lịch sử phiên bản (`v2.0.0` Beta → `1.1.11` → `1.1.x`)                     |
 
-> **Quy tắc bảo mật thuật ngữ & Whitelist Layer 2 (Custom UI):** Tài liệu chỉ công khai các API phiên gọi/phòng họp thuộc whitelist Layer 2 (`VBotPhoneMeet`, `customUI`, `CallSession`, `MeetingRoom` với trạng thái phiên, âm thanh/video cục bộ, danh sách người tham gia, chat, phụ đề, phòng chờ). Tuyệt đối không đưa tên công nghệ truyền tải/nhà cung cấp hạ tầng, tên thành phần gọi hệ thống hay thuộc tính/phương thức nội bộ vào các trang `android-sdk/`, `ios-sdk/`, `index.md` và `AGENTS.md`. Khi mở rộng cuộc gọi 1-1, chỉ sử dụng ngữ cảnh **Cuộc gọi nhóm**, không dùng ngữ cảnh phòng họp.
+### 4.5. Web SDK Beta (`v2-beta/web-sdk/`)
+
+- **`bat-dau-nhanh.md`:** Tích hợp nhanh qua CDN ES module (`0.1.1`) trên Staging (`https://meet-sandbox.vbot.vn`).
+- **`tich-hop-npm.md`:** Cài đặt `@vbot-meet/core`, `@vbot-meet/ui`, `@vbot-meet/ui/react` và tùy biến theme.
+- **`thong-bao-day.md`:** Cấu hình Web Push + Service Worker (`vbot-push-sw.js` / `@vbot-meet/core/sw`) & `consumeLaunchCallAction`.
+- **`tham-chieu-api.md`:** Tham chiếu đầy đủ `VBotMeetClient`, `CallManager`, `CallSession`, `MeetingRoom`, Web Components & mã lỗi.
+
+> **Quy tắc bảo mật thuật ngữ & Whitelist Layer 2 (Custom UI):** Tài liệu chỉ công khai các API phiên gọi/phòng họp thuộc whitelist Layer 2 (`VBotPhoneMeet`, `customUI`, `CallSession`, `MeetingRoom` với trạng thái phiên, âm thanh/video cục bộ, danh sách người tham gia, chat, phụ đề, phòng chờ). Tuyệt đối không đưa tên công nghệ truyền tải/nhà cung cấp hạ tầng, tên thành phần gọi hệ thống hay thuộc tính/phương thức nội bộ vào các trang `android-sdk/`, `ios-sdk/`, `v2-beta/`, `index.md` và `AGENTS.md`. Khi mở rộng cuộc gọi 1-1, chỉ sử dụng ngữ cảnh **Cuộc gọi nhóm**, không dùng ngữ cảnh phòng họp.
 
 ---
 
@@ -229,15 +246,10 @@ Mỗi API endpoint được tổ chức theo pattern:
 
 ## 8. Cấu hình Sidebar (Navigation)
 
-Sidebar được định nghĩa trong `.vitepress/config.mts`, gồm 5 section:
+Sidebar được định nghĩa trong `.vitepress/config.mts`, tách riêng route Production ổn định và `/v2-beta/`:
 
-1. **Open API** (V2 / V3, collapsed: false)
-2. **Web** — 4 items
-3. **Android SDK** — 6 items
-4. **iOS SDK** — 5 items
-5. **Flutter SDK** — 1 item
-
-Mỗi section có `collapsed: false` (luôn mở).
+- **Route mặc định (`/`):** Open API (V2 / V3), Web (4 items), Android SDK 1.x (5 items), iOS SDK 1.x (4 items), Flutter SDK (1 item), và nhóm `SDK v2.0 Beta (Staging)` (`collapsed: true`).
+- **Route Beta (`/v2-beta/`):** Sidebar riêng (`getBetaSidebar()`) gồm Tổng quan & Bắt đầu nhanh, Web SDK Beta (4 items), Android SDK v2.0 Beta (8 items), iOS SDK v2.0 Beta (8 items) và link quay lại tài liệu Production.
 
 ---
 

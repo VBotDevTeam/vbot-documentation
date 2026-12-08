@@ -4,11 +4,7 @@ outline: deep
 
 # Hướng dẫn tích hợp Flutter
 
-Hướng dẫn tích hợp VBot SDK vào ứng dụng Flutter thông qua giao thức Native Bridge (MethodChannel và EventChannel) cho cả Android và iOS.
-
-::: info Phạm vi phiên bản SDK trong bản tài liệu này
-Hướng dẫn tích hợp Flutter bên dưới hiện tiếp tục áp dụng theo nhánh **SDK `1.x`** (`VBotPhoneSDKAndroid-Public:1.0.12` và `VBotPhoneSDKiOS-Public 1.1.7`) cho cuộc gọi thoại tổng đài qua Native Bridge. Tài liệu cho SDK hợp nhất **v2.0.0** hiện khả dụng tại mục [Android SDK](/android-sdk/cau-hinh-sdk) và [iOS SDK](/ios-sdk/cau-hinh-sdk).
-:::
+Hướng dẫn tích hợp VBot SDK vào ứng dụng Flutter thông qua giao thức Native Bridge (MethodChannel và EventChannel) sử dụng phiên bản SDK mới nhất cho cả Android và iOS.
 
 ::: info Kiến trúc tích hợp
 Ứng dụng Flutter sẽ giao tiếp với Native SDK thông qua:

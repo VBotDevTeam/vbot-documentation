@@ -2,26 +2,28 @@
 outline: deep
 ---
 
-# Tùy biến giao diện (Custom UI)
+# Tùy biến giao diện
 
-Hướng dẫn tắt toàn bộ màn hình mặc định của VBot SDK để ứng dụng tự xây dựng giao diện (headless Custom UI) trên Android, kết hợp **Layer 1** (`VBotClient`) cho cuộc gọi tổng đài và **Layer 2** (`VBotPhoneMeet.from(client)`) cho gọi 1-1, Cuộc gọi nhóm và Phòng họp.
+> **Beta · Staging:** Áp dụng cho Android SDK `2.0.0` trên môi trường `VBotEnvironment.STAGING`. Tắt giao diện mặc định để ứng dụng tự xây dựng UI bằng Compose hoặc XML.
+
+Hướng dẫn tắt toàn bộ màn hình mặc định của VBot SDK để ứng dụng tự xây dựng giao diện (Custom UI) trên Android, kết hợp `VBotClient` cho cuộc gọi tổng đài và `VBotPhoneMeet.from(client)` cho gọi 1-1, Cuộc gọi nhóm và Phòng họp.
 
 ::: info Phiên bản áp dụng
-Tài liệu này áp dụng cho `v2.0.0` với module `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`). Nếu chỉ tích hợp thoại tổng đài với `VBotPhoneSDKAndroid-Public:2.0.0`, ứng dụng sử dụng hoàn toàn **Layer 1** (`VBotClient` + `ClientListener`) mà không cần thêm module Layer 2.
+Tài liệu này áp dụng cho `v2.0.0` với module `com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0` (`minSdk 24`). Nếu chỉ tích hợp thoại tổng đài với `VBotPhoneSDKAndroid-Public:2.0.0`, ứng dụng chỉ cần dùng `VBotClient` + `ClientListener`.
 :::
 
-## 1. Phân tách Layer 1 và Layer 2 khi bật Custom UI
+## 1. Phân tách API khi bật Custom UI
 
 Khi bật Custom UI, SDK vẫn xử lý toàn bộ vòng đời kết nối, âm thanh, video và thông báo đẩy cuộc gọi đến, nhưng **không tự mở bất kỳ màn hình UI nào của thư viện**:
 
 | Luồng nghiệp vụ | API điều khiển & quan sát chính | Hành vi khi bật Custom UI |
 | --- | --- | --- |
-| **Cuộc gọi tổng đài (Hotline)** | **Layer 1:** `VBotClient` + `ClientListener` (`onIncomingCall`, `onCallState`) | **Không tạo `CallSession` ở Layer 2.** Toàn bộ cuộc gọi tổng đài được nhận và điều khiển trực tiếp qua `VBotClient` (`answerCall`, `declineCall`, `endCall`, `setMuted`, `setSpeakerEnabled`, `sendDTMF`, `getDuration`, `callerName`). `openActiveCallUI(...)` trả về `false`. |
-| **Gọi 1-1 / Cuộc gọi nhóm** | **Layer 1 + Layer 2:** `VBotPhoneMeet.from(client)` → `CallSession` (và `MeetingRoom` khi chuyển sang Cuộc gọi nhóm) | SDK vẫn hiển thị thông báo cuộc gọi đến ở thanh trạng thái (tắt `fullScreenIntent`), bỏ qua màn hình đến/trong cuộc gọi của thư viện và phát `CallSession` qua `incomingCallSessionFlow` / `activeCallSessionFlow`. |
-| **Phòng họp (Meeting)** | **Layer 1 + Layer 2:** `VBotPhoneMeet.from(client)` → `MeetingRoom` | Bỏ qua màn hình chuẩn bị (PreJoin) và màn hình phòng họp mặc định. Nếu gọi `createMeeting` với `showPreJoin = true` khi đang tắt UI, SDK tự bỏ qua bước PreJoin và trả `roomCode` ngay. |
+| **Cuộc gọi tổng đài (Hotline)** | `VBotClient` + `ClientListener` (`onIncomingCall`, `onCallState`) | **Không tạo `CallSession`.** Toàn bộ cuộc gọi tổng đài được nhận và điều khiển trực tiếp qua `VBotClient` (`answerCall`, `declineCall`, `endCall`, `setMuted`, `setSpeakerEnabled`, `sendDTMF`, `getDuration`, `callerName`). `openActiveCallUI(...)` trả về `false`. |
+| **Gọi 1-1 / Cuộc gọi nhóm** | `VBotPhoneMeet.from(client)` → `CallSession` (và `MeetingRoom` khi chuyển sang Cuộc gọi nhóm) | SDK vẫn hiển thị thông báo cuộc gọi đến ở thanh trạng thái (tắt `fullScreenIntent`), bỏ qua màn hình đến/trong cuộc gọi của thư viện và phát `CallSession` qua `incomingCallSessionFlow` / `activeCallSessionFlow`. |
+| **Phòng họp (Meeting)** | `VBotPhoneMeet.from(client)` → `MeetingRoom` | Bỏ qua màn hình chuẩn bị (PreJoin) và màn hình phòng họp mặc định. Nếu gọi `createMeeting` với `showPreJoin = true` khi đang tắt UI, SDK tự bỏ qua bước PreJoin và trả `roomCode` ngay. |
 
-::: tip Đồng bộ hai chiều giữa Layer 1 và Layer 2
-Bạn vẫn có thể gọi các hàm điều khiển ở Layer 1 (`answerCall()`, `declineCall()`, `endCall()`, `setMuted()`, `setSpeakerEnabled()`, `leaveMeeting()`, `endMeetingForAll()`). SDK tự định tuyến xuống phiên đang hoạt động và đồng bộ trạng thái với `CallSession` / `MeetingRoom`, đồng thời vẫn kích hoạt callback trên `ClientListener`.
+::: tip Đồng bộ hai chiều giữa `VBotClient` và `CallSession` / `MeetingRoom`
+Bạn vẫn có thể gọi các hàm điều khiển trên `VBotClient` (`answerCall()`, `declineCall()`, `endCall()`, `setMuted()`, `setSpeakerEnabled()`, `leaveMeeting()`, `endMeetingForAll()`). SDK tự đồng bộ xuống phiên đang hoạt động trên `CallSession` / `MeetingRoom`, đồng thời vẫn kích hoạt callback trên `ClientListener`.
 :::
 
 ## 2. Kích hoạt chế độ Custom UI
@@ -36,7 +38,7 @@ Bạn có thể tắt giao diện mặc định ở mức **toàn cục** khi kh
 
 ```kotlin [Kotlin]
 val config = VBotConfig(
-    environment = VBotEnvironment.PRODUCTION,
+    environment = VBotEnvironment.STAGING,
     customBaseUrl = null,
     enableMeet = true,
     useCustomUI = true
@@ -50,7 +52,7 @@ if (!client.isSetup()) {
 
 ```java [Java]
 VBotConfig config = new VBotConfig(
-        VBotEnvironment.PRODUCTION,
+        VBotEnvironment.STAGING,
         null, // customBaseUrl
         true, // enableMeet
         true  // useCustomUI
@@ -126,23 +128,23 @@ override fun onNewIntent(intent: Intent) {
 
 Sau khi người dùng bấm nút nghe trên thông báo hoặc từ giao diện tự dựng gọi `session.accept()` (hoặc `client.answerCall()`), ứng dụng chỉ cần quan sát `VBotPhoneMeet.from(client)` để cập nhật UI tương ứng.
 
-## 4. Truy cập Layer 2 qua `VBotPhoneMeet`
+## 4. Truy cập phiên gọi & phòng họp qua `VBotPhoneMeet`
 
 Import facade `com.vpmedia.sdkvbot.meet.VBotPhoneMeet` từ module `VBotPhoneSDKAndroid-Meet`. Luôn kiểm tra `VBotPhoneMeet.isSupported(client)` (hoặc `client.isMeetAvailable()`) trước khi truy xuất trong trường hợp ứng dụng có cấu hình tắt tính năng gọi video/phòng họp:
 
 | Thành phần (`VBotPhoneMeet`) | Kiểu dữ liệu | Mô tả |
 | --- | --- | --- |
-| `VBotPhoneMeet.isSupported(client)` | `Boolean` | Kiểm tra `VBotClient` đã có sẵn module Layer 2 và đã kết nối thành công tính năng gọi 1-1/nhóm & phòng họp. |
-| `VBotPhoneMeet.from(client)` | `VBotPhoneMeet` | Trả về facade Layer 2 gắn với instance `VBotClient` hiện tại. |
+| `VBotPhoneMeet.isSupported(client)` | `Boolean` | Kiểm tra `VBotClient` đã có sẵn module Meet và đã kết nối thành công tính năng gọi 1-1/nhóm & phòng họp. |
+| `VBotPhoneMeet.from(client)` | `VBotPhoneMeet` | Trả về facade `VBotPhoneMeet` gắn với instance `VBotClient` hiện tại. |
 | `activeCallSession` | `CallSession?` | Phiên gọi 1-1 / Cuộc gọi nhóm đang hoạt động tại thời điểm hiện tại. |
 | `activeCallSessionFlow` | `StateFlow<CallSession?>` | Luồng trạng thái phát khi có phiên gọi mới, thay đổi hoặc kết thúc (`null`). |
 | `incomingCallSessionFlow` | `SharedFlow<CallSession>` | Luồng sự kiện phát ngay khi có cuộc gọi 1-1 hoặc lời mời Cuộc gọi nhóm đến đang đổ chuông. |
-| `activeMeetingRoom` | `MeetingRoom?` | Phiên **Phòng họp** độc lập đang hoạt động (chỉ áp dụng cho `createMeeting`, `joinMeeting`, `joinAsGuest`). Với **Cuộc gọi nhóm** sau khi nâng cấp từ gọi 1-1, hãy đọc `activeCallSession?.meetingRoom`. |
+| `activeMeetingRoom` | `MeetingRoom?` | Phiên **Phòng họp** độc lập đang hoạt động (chỉ áp dụng cho `createMeeting`, `joinMeeting`, `joinAsGuest`). Với **Cuộc gọi nhóm** sau khi thêm người từ gọi 1-1, hãy đọc `activeCallSession?.meetingRoom`. |
 | `activeMeetingRoomFlow` | `StateFlow<MeetingRoom?>` | Luồng trạng thái phát khi tham gia hoặc rời một **Phòng họp** độc lập (`createMeeting`, `joinMeeting`, `joinAsGuest`). |
-| `meetClient` | `VBotMeetClient?` | Client Layer 2 ở cấp phiên làm việc (trả về `null` nếu chưa kết nối). |
+| `meetClient` | `VBotMeetClient?` | Client phiên gọi/phòng họp ở cấp phiên đăng nhập (trả về `null` nếu chưa kết nối). |
 
-::: warning Tránh trùng tên `CallState` giữa Layer 1 và Layer 2
-Layer 1 định nghĩa `com.vpmedia.sdkvbot.en.CallState` (cho cuộc gọi tổng đài trên `ClientListener.onCallState`), trong khi Layer 2 định nghĩa `vn.vbot.meet.core.call.CallState` (cho `CallSession.state`). Khi import cả hai trong cùng một file Kotlin, hãy đặt alias:
+::: warning Tránh trùng tên `CallState`
+`com.vpmedia.sdkvbot.en.CallState` dùng cho cuộc gọi tổng đài trên `ClientListener.onCallState`, trong khi `vn.vbot.meet.core.call.CallState` dùng cho `CallSession.state`. Khi import cả hai trong cùng một file Kotlin, hãy đặt alias:
 
 ```kotlin
 import com.vpmedia.sdkvbot.en.CallState as HotlineCallState
@@ -153,6 +155,17 @@ import vn.vbot.meet.core.call.CallState as MeetCallState
 ## 5. Tham chiếu `CallSession` (Gọi 1-1 & Cuộc gọi nhóm)
 
 `vn.vbot.meet.core.call.CallSession` quản lý toàn bộ trạng thái và thao tác cho cuộc gọi 1-1 cũng như quá trình thêm người sang **Cuộc gọi nhóm**.
+
+### Vòng đời trạng thái phiên gọi (`CallState`)
+
+```text
+IDLE ──▶ CALLING / DIALING (gọi đi) ──▶ CONNECTING ──▶ CONNECTED ──▶ ENDED
+ │                                                      │    ▲
+ └──▶ RINGING (cuộc gọi đến) ───────────────────────────┘    │
+                                                         RECONNECTING
+  Khi mời thêm người trong cuộc gọi 1-1:
+  CONNECTED ──▶ UPGRADING ("Đang chuyển sang cuộc gọi nhóm...") ──▶ ESCALATED ──▶ ENDED
+```
 
 ### Thuộc tính & `StateFlow` công khai
 
@@ -173,7 +186,7 @@ import vn.vbot.meet.core.call.CallState as MeetCallState
 | `isFrontCamera` | `StateFlow<Boolean>` | `true` nếu đang dùng camera trước. |
 | `isSpeakerEnabled` | `StateFlow<Boolean>` | `true` nếu đang phát ra loa ngoài. |
 | `isScreenShareEnabled` | `StateFlow<Boolean>` | Trạng thái chia sẻ màn hình (chỉ khả dụng khi đã sang Cuộc gọi nhóm). |
-| `shouldPresentGroupCallUi` | `StateFlow<Boolean>` | Mặc định là `true` ngay từ đầu phiên gọi (chỉ chuyển về `false` nếu phiên vẫn giữ trải nghiệm gọi 1-1). Luôn kiểm tra đồng thời với `state == CallState.ESCALATED` (hoặc `meetingRoom != null`) khi hiển thị giao diện **Cuộc gọi nhóm**, và với `state == CallState.UPGRADING` khi hiển thị `"Đang chuyển sang cuộc gọi nhóm..."`. |
+| `shouldPresentGroupCallUi` | `StateFlow<Boolean>` | Mặc định là `true` khi hiển thị giao diện Cuộc gọi nhóm (chỉ `false` khi vẫn ở chế độ gọi 1-1). Luôn kiểm tra đồng thời với `state == CallState.ESCALATED` (hoặc `meetingRoom != null`) khi hiển thị giao diện **Cuộc gọi nhóm**, và với `state == CallState.UPGRADING` khi hiển thị `"Đang chuyển sang cuộc gọi nhóm..."`. |
 | `meetingRoom` | `StateFlow<MeetingRoom?>` | Khác `null` khi cuộc gọi đã chuyển sang Cuộc gọi nhóm để đọc danh sách thành viên (`remoteParticipants`) và thao tác nhóm. |
 | `callStartedAtMillis` | `StateFlow<Long?>` | Mốc thời gian bắt đầu kết nối (ms) để hiển thị bộ đếm thời lượng. |
 | `error` | `StateFlow<VBotMeetException?>` | Lỗi gần nhất của phiên gọi (nếu có). |
@@ -196,7 +209,7 @@ import vn.vbot.meet.core.call.CallState as MeetCallState
 | `fun inviteParticipant(userId: String? = null, externalUserId: String? = null)` | Mời thêm người vào cuộc gọi hiện tại (tự động chuyển sang **Cuộc gọi nhóm**). |
 | `fun addObserver(handler: (CallSessionEvent) -> Unit): () -> Unit` | Đăng ký lắng nghe sự kiện và trả về hàm hủy đăng ký. |
 
-::: info Chuyển tiếp liền mạch sang Cuộc gọi nhóm
+::: info Xử lý khi mời thêm người vào cuộc gọi 1-1
 Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông báo đối phương vừa mời thêm người), `CallSession.state` lần lượt chuyển qua `UPGRADING` → `ESCALATED`, `shouldPresentGroupCallUi` mang giá trị `true` và `meetingRoom` có giá trị khác `null`. Trong giao diện tự dựng, hãy giữ thống nhất ngữ cảnh **Cuộc gọi nhóm** (`"Cuộc gọi nhóm"`, `"Đang chuyển sang cuộc gọi nhóm..."`, `"Trong cuộc gọi"`, `"Rời cuộc gọi"`, `"Kết thúc cuộc gọi"`) và không hiển thị thuật ngữ phòng họp ở luồng này.
 :::
 
@@ -208,7 +221,7 @@ Khi đang gọi 1-1 và gọi `inviteParticipant(...)` (hoặc nhận thông bá
 
 | Thành phần | Kiểu dữ liệu | Ý nghĩa |
 | --- | --- | --- |
-| `meetingId`, `roomName` | `StateFlow<String>`, `StateFlow<String?>` | Mã định danh cuộc họp và tên phòng nội bộ. |
+| `meetingId`, `roomName` | `StateFlow<String>`, `StateFlow<String?>` | Mã định danh và mã/tên phòng của cuộc họp. |
 | `meeting` | `Meeting?` | Thông tin chi tiết phiên họp hiện tại (từ `state.value.meeting`). |
 | `identity`, `displayName` | `StateFlow<String?>` | Định danh và tên hiển thị của bản thân trong phiên. |
 | `isConnected` | `StateFlow<Boolean>` | Đã kết nối hoàn tất vào phiên hay chưa. |
@@ -338,7 +351,7 @@ private fun CustomCallOverlay(session: CallSession) {
 }
 ```
 
-```java [Java (Đọc trạng thái & điều khiển qua Layer 1)]
+```java [Java (Đọc trạng thái & điều khiển qua VBotClient)]
 import com.vpmedia.sdkvbot.client.VBotClient;
 import com.vpmedia.sdkvbot.meet.VBotPhoneMeet;
 import vn.vbot.meet.core.call.CallSession;
@@ -371,6 +384,8 @@ if (VBotPhoneMeet.isSupported(client)) {
 
 ## Tài liệu liên quan
 
-- [Cấu hình SDK](/android-sdk/cau-hinh-sdk) — Khai báo `VBotPhoneSDKAndroid-Meet:2.0.0` trong Gradle
-- [Push Notification](/android-sdk/push-notification) — Cấu hình FCM để nhận cuộc gọi đến khi tắt UI mặc định
-- [Hướng dẫn sử dụng](/android-sdk/huong-dan-su-dung) — API Layer 1 (`VBotClient`, `ClientListener`) cho tổng đài, gọi 1-1 và phòng họp
+- [Cài đặt SDK](/v2-beta/android-sdk/cau-hinh-sdk) — Khai báo `VBotPhoneSDKAndroid-Meet:2.0.0` trong Gradle
+- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) — API `VBotClient` & `ClientListener` cho cuộc gọi tổng đài, 1-1 và Cuộc gọi nhóm
+- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) — API `createMeeting`, `joinMeeting` và `joinAsGuest`
+- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) — Cấu hình FCM để nhận cuộc gọi đến khi tắt UI mặc định
+- [Mã lỗi & Enum](/v2-beta/android-sdk/ma-loi) — Danh sách mã lỗi và trạng thái phiên gọi

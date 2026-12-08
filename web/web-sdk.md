@@ -345,14 +345,14 @@ widget.addEventListener("vbot:onDial", async (event) => {
 | `'callee'` | Người nhận | Người nhận cuộc gọi bấm từ chối hoặc chủ động gác máy. |
 | `'server'` | Máy chủ VBot | Tổng đài VBot chủ động ngắt cuộc gọi (hết số dư, gói cước hết hạn, chặn cuộc gọi...). |
 | `'carrier'` | Nhà mạng viễn thông | Nhà mạng di động/cố định từ chối kết nối (thuê bao không liên lạc được, nhà mạng không hỗ trợ hướng gọi...). |
-| `'system'` | Hệ thống Client SDK | SDK nội bộ phát hiện sự cố (hết thời gian chờ - timeout, lỗi micro, lỗi phiên WebRTC...). |
+| `'system'` | Hệ thống Client SDK | Hệ thống phát hiện sự cố trên thiết bị người dùng (hết thời gian chờ, lỗi micro, gián đoạn kết nối...). |
 | `'unknown'` | Không xác định | Không đủ dữ liệu để xác định chính xác phía kết thúc. |
 
 #### Danh mục mã lý do
 
 | Mã lý do (`endReason`) | Mã SIP (`code`) | Phía kết thúc điển hình (`endedBy`) | Ý nghĩa & Mô tả chi tiết |
 | :--- | :--- | :--- | :--- |
-| `normal` | `200` | `caller` / `callee` | Cuộc gọi hoàn thành và kết thúc bình thường (BYE / OK). |
+| `normal` | `200` | `caller` / `callee` | Cuộc gọi hoàn thành và kết thúc bình thường. |
 | `busy` | `486` | `callee` | Thuê bao bận, đang trong cuộc gọi khác hoặc bấm bận. |
 | `caller_canceled` | `487` | `caller` | Người gọi chủ động dập máy/hủy gọi trước khi người nhận bắt máy. |
 | `decline` | `603` | `callee` | Người nhận chủ động bấm từ chối cuộc gọi đến. |
@@ -368,7 +368,7 @@ widget.addEventListener("vbot:onDial", async (event) => {
 | `insufficient_balance` | `402` | `server` | Tài khoản hoặc nhánh gọi không đủ số dư để thực hiện cuộc gọi. |
 | `package_expired` | `403` | `server` | Gói cước dịch vụ tổng đài VBot đã hết hạn. |
 | `project_expired` | `403` | `server` | Dự án tổng đài đã hết hạn hoặc tạm dừng hoạt động. |
-| `unauthenticated` | `401` / `403` | `server` | Xác thực cuộc gọi thất bại, token hoặc thông tin SIP không hợp lệ. |
+| `unauthenticated` | `401` / `403` | `server` | Xác thực cuộc gọi thất bại, token hoặc thông tin xác thực không hợp lệ. |
 | `member_not_activated` | `403` | `server` | Tài khoản thành viên chưa được kích hoạt trên hệ thống VBot. |
 | `member_not_in_project` | `403` | `server` | Thành viên không thuộc dự án tổng đài này. |
 | `user_not_in_group` | `403` | `server` | Người dùng không thuộc nhóm cuộc gọi được cấu hình. |
@@ -377,10 +377,10 @@ widget.addEventListener("vbot:onDial", async (event) => {
 | `call_interval_not_allowed` | `403` | `server` | Khoảng cách giữa các cuộc gọi không được phép (gọi liên tiếp quá nhanh). |
 | `incorrect_information` | `400` | `server` | Thông tin cuộc gọi hoặc cú pháp số điện thoại không hợp lệ. |
 | `invalid_parameter` | `488` | `server` | Tham số yêu cầu thiết lập cuộc gọi không hợp lệ. |
-| `connection_error` | `500` / `503` | `system` / `server` | Lỗi kết nối truyền thông WebRTC / ICE / DTLS hoặc máy chủ quá tải. |
+| `connection_error` | `500` / `503` | `system` / `server` | Lỗi kết nối cuộc gọi hoặc máy chủ đang quá tải. |
 | `transmission_error` | `500` | `system` / `carrier` | Lỗi truyền dẫn gói tin media hoặc sự cố hạ tầng viễn thông. |
 | `microphone_permission_denied` | `0` | `system` | Người dùng từ chối cấp quyền truy cập Microphone trên trình duyệt. |
-| `network_error` | `0` | `system` | Mất kết nối Internet hoặc rớt kết nối WebSocket tới máy chủ tổng đài. |
+| `network_error` | `0` | `system` | Mất kết nối Internet hoặc gián đoạn kết nối tới máy chủ tổng đài. |
 | `unknown_error` | `0` | `unknown` | Lỗi khác không xác định. |
 
 ---

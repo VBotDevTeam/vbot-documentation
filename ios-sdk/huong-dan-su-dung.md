@@ -57,7 +57,7 @@ VBotPhone.sharedInstance.startOutgoingCall(
 
 | Tham số | Bắt buộc | Mô tả |
 | --- | --- | --- |
-| `displayName` | Có | Tên người nhận hiển thị trên CallKit |
+| `displayName` | Có | Tên người nhận hiển thị trên màn hình cuộc gọi hệ thống iOS |
 | `number` | Có | Số điện thoại cần gọi |
 | `hotline` | Có | Số hotline sử dụng để gọi ra |
 | `externalCallId` | Không | Mã cuộc gọi từ hệ thống bên ngoài dùng để đối soát dữ liệu |

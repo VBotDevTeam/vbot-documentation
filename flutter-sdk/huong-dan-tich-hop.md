@@ -240,7 +240,7 @@ import PushKit
         let config = VBotConfig(
             supportPopupCall: false,
             includesCallsInRecents: true,
-            iconTemplateImageData: UIImage(named: "callkit-icon")?.pngData(),
+            iconTemplateImageData: UIImage(named: "call-icon")?.pngData(),
             environment: .production
         )
         

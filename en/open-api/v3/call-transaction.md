@@ -109,7 +109,7 @@ If a numeric filter parameter is passed as `-1`, it is treated as **ignoring tha
       "callee_info": {
         "member_no": "MEM_002",
         "number": "0123456789",
-        "name": "Khách Hàng",
+        "name": "Customer",
         "channel": "PSTN",
         "type": "Phone",
         "telco_code": "VTL"
@@ -288,7 +288,7 @@ Get the detailed list of call legs for a call by `group_id`.
       "callee_info": {
         "member_no": "MEM_002",
         "number": "0123456789",
-        "name": "Khách Hàng",
+        "name": "Customer",
         "channel": "PSTN",
         "type": "Phone",
         "telco_code": "VTL"

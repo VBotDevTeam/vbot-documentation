@@ -6,7 +6,7 @@ import CopyPageButton from './CopyPageButton.vue'
 import { resolveOpenApiVersionPath } from '../i18n/route-map'
 
 const { Layout } = DefaultTheme
-const { lang, localeIndex, site } = useData()
+const { lang, localeIndex, site, page } = useData()
 const route = useRoute()
 const router = useRouter()
 
@@ -16,7 +16,7 @@ const isEnglish = computed(() => {
 
 // Check if we are on an OpenAPI page
 const isOpenApi = computed(() => {
-  return route.path.includes('/open-api/')
+  return !page.value?.isNotFound && route.path.includes('/open-api/')
 })
 
 // Detect current version ('v2' or 'v3')

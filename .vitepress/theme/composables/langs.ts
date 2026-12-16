@@ -49,7 +49,9 @@ export function useLangs({
   const localeLinks = computed<LocaleLink[]>(() => {
     const locales = site.value.locales || {}
     const shouldResolveCorresponding =
-      theme.value?.i18nRouting !== false && correspondingLink
+      !page.value?.isNotFound &&
+      theme.value?.i18nRouting !== false &&
+      correspondingLink
 
     return Object.entries(locales).flatMap(([key, value]) => {
       if (currentLang.value.label === value.label) {

@@ -32,8 +32,8 @@ Mở tệp `Info.plist` và thêm khóa yêu cầu quyền truy cập micro:
 | Tham số | Kiểu (Swift) | Mặc định | Mô tả |
 | --- | --- | --- | --- |
 | `supportPopupCall` | `Bool` | `false` | Cho phép hoặc từ chối hiển thị popup cuộc gọi của SDK |
-| `includesCallsInRecents` | `Bool` | `false` | Lưu lịch sử cuộc gọi vào ứng dụng Điện thoại của iOS qua CallKit |
-| `iconTemplateImageData` | `Data?` | `nil` | Ảnh icon hiển thị trên giao diện CallKit hệ thống |
+| `includesCallsInRecents` | `Bool` | `false` | Lưu lịch sử cuộc gọi vào Nhật ký gần đây của ứng dụng Điện thoại iOS |
+| `iconTemplateImageData` | `Data?` | `nil` | Ảnh biểu tượng hiển thị trên màn hình cuộc gọi hệ thống iOS |
 | `environment` | `VBotEnvironment` | `.production` | Môi trường kết nối API (`.production`, `.staging`, `.sandbox`) |
 | `customBaseUrl` | `String?` | `nil` | URL API tùy chỉnh để kết nối đến endpoint riêng (ghi đè `environment`) |
 
@@ -51,7 +51,7 @@ import VBotPhoneSDK
 let config = VBotConfig(
     supportPopupCall: false,
     includesCallsInRecents: true,
-    iconTemplateImageData: UIImage(named: "callkit-icon")?.pngData(),
+    iconTemplateImageData: UIImage(named: "call-icon")?.pngData(),
     environment: .production,
     customBaseUrl: nil
 )
@@ -86,7 +86,7 @@ VBotPhone.sharedInstance.disconnect { error in
 
 // 1. Khởi tạo SDK trong AppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"callkit-icon"]);
+    NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"call-icon"]);
 
     VBotConfig *config = [[VBotConfig alloc] initWithSupportPopupCall:NO
                                                includesCallsInRecents:YES

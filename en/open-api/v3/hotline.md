@@ -46,13 +46,13 @@ Get the list of all hotlines (switchboard numbers) in the project.
   "message": "Success",
   "data": [
     {
-      "hotline_name": "Hotline Bán Hàng",
+      "hotline_name": "Sales Hotline",
       "hotline_number": "0812345678",
       "hotline_code": "HL_SALES",
       "hotline_type": "HOTLINE"
     },
     {
-      "hotline_name": "Hotline Hỗ Trợ",
+      "hotline_name": "Support Hotline",
       "hotline_number": "0887654321",
       "hotline_code": "HL_SUPPORT",
       "hotline_type": "ALIAS"

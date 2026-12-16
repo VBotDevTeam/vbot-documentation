@@ -13,7 +13,7 @@ _Ngày phát hành: 07/10/2026_
 ### Sửa lỗi & Cải tiến
 
 - Sửa lỗi kết quả trả về `VBotEndCallReason`: Đảm bảo nhận đúng nguyên nhân kết thúc cuộc gọi.
-- Khắc phục lỗi hiển thị sai trạng thái đã kết nối trên CallKit khi cuộc gọi chưa được nghe máy.
+- Khắc phục lỗi hiển thị sai trạng thái đã kết nối trên màn hình cuộc gọi hệ thống iOS khi cuộc gọi chưa được nghe máy.
 
 ::: tip Cập nhật Podfile
 

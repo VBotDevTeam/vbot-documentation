@@ -371,7 +371,7 @@ Create calls to multiple phone numbers at once (legacy version).
 ```json
 {
   "error": 0,
-  "message": "Batch call campaign được tạo thành công",
+  "message": "Batch call campaign created successfully",
   "data": {
     "batch_id": "BATCH_20240110_001",
     "phone_count": 2,

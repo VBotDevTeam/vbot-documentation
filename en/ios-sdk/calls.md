@@ -57,7 +57,7 @@ VBotPhone.sharedInstance.startOutgoingCall(
 
 | Parameter | Required | Description |
 | --- | --- | --- |
-| `displayName` | Yes | Recipient name displayed on CallKit |
+| `displayName` | Yes | Recipient name displayed on the iOS system call screen |
 | `number` | Yes | Destination phone number to call |
 | `hotline` | Yes | Hotline number used to place the outbound call |
 | `externalCallId` | No | Call identifier from an external system used for data reconciliation |

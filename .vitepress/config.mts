@@ -383,6 +383,13 @@ export default defineConfig({
     ],
   ],
   base: "/vbot-documentation/",
+  srcExclude: [
+    "AGENTS.md",
+    "README.md",
+    "docs/**",
+    "api-examples.md",
+    "markdown-examples.md",
+  ],
   locales: {
     root: {
       label: "Tiếng Việt",

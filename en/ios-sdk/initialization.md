@@ -32,8 +32,8 @@ Open `Info.plist` and add the microphone usage description key:
 | Parameter | Type (Swift) | Default | Description |
 | --- | --- | --- | --- |
 | `supportPopupCall` | `Bool` | `false` | Enables or disables the SDK's built-in call popup UI |
-| `includesCallsInRecents` | `Bool` | `false` | Records calls in the native iOS Phone app Recents via CallKit |
-| `iconTemplateImageData` | `Data?` | `nil` | Icon image data displayed on the system CallKit UI |
+| `includesCallsInRecents` | `Bool` | `false` | Saves call history to the iOS Phone app's Recents list |
+| `iconTemplateImageData` | `Data?` | `nil` | Icon template image displayed on the iOS system call screen |
 | `environment` | `VBotEnvironment` | `.production` | API connection environment (`.production`, `.staging`, `.sandbox`) |
 | `customBaseUrl` | `String?` | `nil` | Custom API URL to connect to a dedicated endpoint (overrides `environment`) |
 
@@ -51,7 +51,7 @@ import VBotPhoneSDK
 let config = VBotConfig(
     supportPopupCall: false,
     includesCallsInRecents: true,
-    iconTemplateImageData: UIImage(named: "callkit-icon")?.pngData(),
+    iconTemplateImageData: UIImage(named: "call-icon")?.pngData(),
     environment: .production,
     customBaseUrl: nil
 )
@@ -86,7 +86,7 @@ VBotPhone.sharedInstance.disconnect { error in
 
 // 1. Initialize the SDK in AppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"callkit-icon"]);
+    NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"call-icon"]);
 
     VBotConfig *config = [[VBotConfig alloc] initWithSupportPopupCall:NO
                                                includesCallsInRecents:YES

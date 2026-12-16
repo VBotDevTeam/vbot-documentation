@@ -13,7 +13,7 @@ _Release date: October 7, 2026_
 ### Bug Fixes & Improvements
 
 - Fixed the `VBotEndCallReason` return value to ensure the accurate call end reason is delivered.
-- Fixed an issue where CallKit displayed an incorrect connected state before the call was actually answered.
+- Fixed an issue where the iOS system call screen displayed an incorrect connected state before the call was actually answered.
 
 ::: tip Update Podfile
 

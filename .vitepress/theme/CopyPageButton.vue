@@ -52,8 +52,32 @@ const isDoc = computed(() => {
 
 function cleanMarkdown(raw: string): string {
   // Loại bỏ YAML frontmatter để văn bản sạch hơn cho AI
-  const cleaned = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, '')
+  const cleaned = raw.replace(/^---\r?\n(?:[\s\S]*?\r?\n)?---\r?\n+/, '')
   return cleaned.trim()
+}
+
+async function writeToClipboard(text: string): Promise<void> {
+  if (navigator?.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+
+  // Fallback cho trình duyệt cũ hoặc môi trường không hỗ trợ clipboard API
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+  document.execCommand('copy')
+  document.body.removeChild(textarea)
+}
+
+function markCopied() {
+  copied.value = true
+  setTimeout(() => {
+    copied.value = false
+  }, 2500)
 }
 
 async function copyPageMarkdown() {
@@ -63,43 +87,22 @@ async function copyPageMarkdown() {
   try {
     const rawPath = `${site.value.base}${page.value.relativePath}`
     const response = await fetch(rawPath)
-    
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} when fetching ${rawPath}`)
     }
 
     const rawText = await response.text()
-    const content = cleanMarkdown(rawText)
-
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(content)
-    } else {
-      // Fallback cho trình duyệt cũ hoặc môi trường không hỗ trợ clipboard API
-      const textarea = document.createElement('textarea')
-      textarea.value = content
-      textarea.style.position = 'fixed'
-      textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
-      textarea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textarea)
-    }
-
-    copied.value = true
-    setTimeout(() => {
-      copied.value = false
-    }, 2500)
+    await writeToClipboard(cleanMarkdown(rawText))
+    markCopied()
   } catch (err) {
     console.warn(labels.value.fetchWarn, err)
     try {
       const docEl = document.querySelector('.vp-doc')
       const fallbackText = docEl ? (docEl as HTMLElement).innerText : ''
-      if (fallbackText && navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(fallbackText)
-        copied.value = true
-        setTimeout(() => {
-          copied.value = false
-        }, 2500)
+      if (fallbackText) {
+        await writeToClipboard(fallbackText)
+        markCopied()
       }
     } catch (fallbackErr) {
       console.error(labels.value.copyError, fallbackErr)

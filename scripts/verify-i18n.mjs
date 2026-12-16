@@ -44,7 +44,17 @@ const TECH_BLACKLIST = [
   { label: 'Soniox', regex: /\bsoniox\b/gi },
   { label: 'DeepL', regex: /\bdeepl\b/gi },
   { label: 'P2P WebRTC', regex: /\bp2p\s+webrtc\b/gi },
-  { label: 'WebRTC', regex: /\bwebrtc\b/gi },
+  {
+    label: 'WebRTC',
+    regex: /\b(?:[A-Za-z0-9_]*webrtc[A-Za-z0-9_]*|website_rtc)\b/gi,
+    // Open API webhook schemas retain the backend enum literal `Website_RTC` for `typeCaller`/`typeCallee`.
+    allowMatch: (relPath, lineText, matchIndex, matchedText) =>
+      (relPath === 'en/open-api/v2/webhooks.md' || relPath === 'en/open-api/v3/webhooks.md') &&
+      matchedText === 'Website_RTC' &&
+      matchIndex > 0 &&
+      lineText[matchIndex - 1] === '`' &&
+      lineText[matchIndex + matchedText.length] === '`',
+  },
   { label: 'SFU', regex: /\bsfu\b/gi },
   { label: 'ICE restart', regex: /\bice\s+restart\b/gi },
   { label: 'ICE', regex: /\bice\b/gi },
@@ -68,6 +78,17 @@ const TECH_BLACKLIST = [
       lineText[matchIndex - 1] === '.' &&
       (matchedText === 'videoTrack' || matchedText === 'audioTrack'),
   },
+  {
+    label: 'CallKit',
+    regex: /\b[A-Za-z0-9_]*callkit[A-Za-z0-9_]*\b/gi,
+    // Android/iOS 1.x retain the public SDK enum case `requestCallKitActionFailed` (code 2020) in error-codes.md.
+    allowMatch: (relPath, _lineText, _matchIndex, matchedText) =>
+      (relPath === 'en/android-sdk/error-codes.md' || relPath === 'en/ios-sdk/error-codes.md') &&
+      matchedText === 'requestCallKitActionFailed',
+  },
+  { label: 'ConnectionService', regex: /\b[A-Za-z0-9_]*connectionservice[A-Za-z0-9_]*\b/gi },
+  { label: 'TelecomManager', regex: /\b[A-Za-z0-9_]*telecommanager[A-Za-z0-9_]*\b/gi },
+  { label: 'InCallService', regex: /\b[A-Za-z0-9_]*incallservice[A-Za-z0-9_]*\b/gi },
 ];
 
 const CALLS_FORBIDDEN_PHRASES = [
@@ -488,11 +509,7 @@ export function resolveImageTarget(rawSrc, currentRelFile, rootDir) {
 
 export function checkVBotMeetTerms(relPath, rawContent) {
   const errors = [];
-  const shouldCheckTechBlacklist =
-    relPath === 'en/index.md' ||
-    relPath.startsWith('en/android-sdk/') ||
-    relPath.startsWith('en/ios-sdk/') ||
-    relPath.startsWith('en/v2-beta/');
+  const shouldCheckTechBlacklist = relPath.startsWith('en/');
 
   const isCallsDoc = CALLS_DOC_PATHS.has(relPath);
   if (!shouldCheckTechBlacklist && !isCallsDoc) {

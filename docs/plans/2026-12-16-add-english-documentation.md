@@ -439,15 +439,15 @@
 **Files:**
 - Verify: Toàn bộ workspace `.vitepress/`, `en/`, `scripts/verify-i18n.mjs`
 
-- [ ] **Step 1: Chạy toàn bộ kiểm tra tĩnh i18n**
+- [x] **Step 1: Chạy toàn bộ kiểm tra tĩnh i18n**
   - Run: `node scripts/verify-i18n.mjs` (hoặc `pnpm docs:verify`)
   - Expected: `85/85` VI ↔ EN parity PASS, `24/24` slug pairs bidirectional PASS, `0` broken links / `#anchors`, `0` forbidden VBot Meet terms, `0` stray Vietnamese strings.
 
-- [ ] **Step 2: Chạy production build VitePress (bắt mọi dead link)**
+- [x] **Step 2: Chạy production build VitePress (bắt mọi dead link)**
   - Run: `./node_modules/.bin/vitepress build` (hoặc `pnpm docs:build`)
   - Expected: `build complete` thành công, không có dead link; `.vitepress/dist/en/` chứa đủ HTML & `.md` đã được `buildEnd` sao chép.
 
-- [ ] **Step 3: Chạy preview & smoke test E2E đa màn hình**
+- [x] **Step 3: Chạy preview & smoke test E2E đa màn hình**
   - Run: `./node_modules/.bin/vitepress preview` và kiểm tra:
     1. Truy cập `/vbot-documentation/` và `/vbot-documentation/en/`: Hero, Nav, Language Switcher hiển thị đúng ngôn ngữ.
     2. Mở `/vbot-documentation/v2-beta/android-sdk/cuoc-goi.html` và `/vbot-documentation/ios-sdk/ma-loi.html`, bấm `English` ở Desktop (`>=1280px`), Tablet (`~1024px` menu extra) và Mobile (`~375px` drawer) → chuyển đúng sang `/vbot-documentation/en/v2-beta/android-sdk/calls.html` và `/vbot-documentation/en/ios-sdk/error-codes.html` (và chuyển ngược lại thành công).
@@ -455,4 +455,9 @@
     4. Mở ô Tìm kiếm (`LocalSearch`) trên `/en/` gõ `"Call Session"` → chỉ trả về kết quả tiếng Anh với nhãn modal tiếng Anh.
     5. Bấm nút `Copy Markdown` trên trang `/en/web/web-sdk.html` → hiển thị `Copied!` và nội dung clipboard là markdown tiếng Anh sạch frontmatter.
 
-- [ ] **Step 4: Cập nhật đánh dấu hoàn thành ở cuối file plan (`✅ PHASE X COMPLETE`)**
+- [x] **Step 4: Cập nhật đánh dấu hoàn thành ở cuối file plan (`✅ PHASE X COMPLETE`)**
+
+---
+
+✅ PHASE X COMPLETE
+

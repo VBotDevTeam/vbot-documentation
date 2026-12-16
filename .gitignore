@@ -6,3 +6,5 @@ node_modules
 
 # OS files
 .DS_Store
+
+.worktrees/

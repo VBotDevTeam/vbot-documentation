@@ -9,8 +9,8 @@
 | Nhóm tài nguyên | Số lượng file | Số lượt nhúng trong `en/` | Trạng thái xử lý |
 |---|---:|---:|---|
 | Sơ đồ luồng cần dịch / thiết kế lại (VI → EN) | 4 | 4 | **Cần làm mới** (Mermaid hoặc PNG tiếng Anh) |
-| Ảnh chụp VBot Portal & Quick Dial Widget (VI → EN) | 10 | 17 | **Cần chụp lại** từ giao diện tiếng Anh / kiểm tra lại |
-| Ảnh đã sẵn tiếng Anh (Firebase, Cloudflare, Xcode, Apple Dev) | 12 | 21 | **Giữ nguyên** — dùng lại trực tiếp |
+| Ảnh chụp VBot Portal & Quick Dial Widget (VI → EN) | 10 | 16 | **Cần chụp lại** từ giao diện tiếng Anh / kiểm tra lại |
+| Ảnh đã sẵn tiếng Anh (Firebase, Cloudflare, Xcode, Apple Dev) | 12 | 22 | **Giữ nguyên** — dùng lại trực tiếp |
 | Tài nguyên thương hiệu & Hero (`app-logo.png`, `icon-pages.svg`) | 2 | 1 (`en/index.md`) + config | **Giữ nguyên** — không có chữ cần dịch |
 | File không được trang nào nhúng (tổng cộng 5 file trong `public/`) | 5 | 0 | Không đưa vào phạm vi dịch (`Cauhinhsdk.png`, `sdk1.png`, v.v.) |
 | **Tổng file thực tế trong `public/`** *(không tính `.DS_Store`)* | **33** | **43** *(42 body + 1 hero)* | **14 file cần Việt → Anh hóa / 12 ảnh giữ nguyên** |

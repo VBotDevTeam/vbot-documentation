@@ -45,7 +45,7 @@ vbot-documentation/
 │   └── cache/               # Build cache (git-ignored)
 ├── docs/
 │   └── plans/
-│       └── english-assets-backlog.md # 🖼️ Backlog 14 ảnh VI → EN & kiểm kê 27 tài nguyên ảnh
+│       └── english-assets-backlog.md # 🖼️ Backlog 14 ảnh VI → EN & kiểm kê 33 file ảnh trong public/ (27 ảnh nhúng trong en/)
 ├── scripts/
 │   └── verify-i18n.mjs      # ✅ Script kiểm tra tự động parity 85 trang, link, anchor & thuật ngữ
 ├── public/                   # Static assets (images, icons, SVG)

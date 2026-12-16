@@ -62,10 +62,11 @@ const TECH_BLACKLIST = [
     label: 'Media/Audio/Video Track',
     regex: /\b(?:local|remote)?(?:audio|video|media)track\b|\b(?:local|remote)track\b|\b(?:audio|video|media)\s+track\b/gi,
     // <vbot-video-tile> exposes official DOM properties `.videoTrack` and `.audioTrack` in web-sdk/api-reference.md.
-    allowMatch: (relPath, lineText, matchIndex) =>
+    allowMatch: (relPath, lineText, matchIndex, matchedText) =>
       relPath === 'en/v2-beta/web-sdk/api-reference.md' &&
       matchIndex > 0 &&
-      lineText[matchIndex - 1] === '.',
+      lineText[matchIndex - 1] === '.' &&
+      (matchedText === 'videoTrack' || matchedText === 'audioTrack'),
   },
 ];
 
@@ -508,7 +509,7 @@ export function checkVBotMeetTerms(relPath, rawContent) {
         rule.regex.lastIndex = 0;
         let match;
         while ((match = rule.regex.exec(lineText)) !== null) {
-          if (rule.allowMatch && rule.allowMatch(relPath, lineText, match.index)) {
+          if (rule.allowMatch && rule.allowMatch(relPath, lineText, match.index, match[0])) {
             continue;
           }
           errors.push(

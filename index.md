@@ -18,7 +18,7 @@ hero:
       link: /android-sdk/cau-hinh-sdk.html
     - theme: alt
       text: iOS SDK
-      link: /ios-sdk/push-notification.html
+      link: /ios-sdk/cau-hinh-sdk.html
     - theme: alt
       text: SDK v2.0 Beta (Staging)
       link: /v2-beta/gioi-thieu.html

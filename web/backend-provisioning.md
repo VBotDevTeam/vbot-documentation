@@ -2,11 +2,11 @@
 outline: deep
 ---
 
-# Hướng dẫn Cấu hình Backend cho Web SDK
+# Hướng dẫn Cấu hình Backend cấp Token SDK
 
-Tài liệu này hướng dẫn chi tiết quy trình phát triển và tích hợp ở phía máy chủ (Backend) của Đối tác nhằm chuẩn bị dữ liệu, cấp quyền cuộc gọi, nạp tiền và sinh JWT Token an toàn cho **VBot Web SDK**.
+Tài liệu này hướng dẫn quy trình phát triển và tích hợp ở phía máy chủ (Backend) của Đối tác nhằm chuẩn bị dữ liệu, cấp quyền cuộc gọi, nạp tiền và sinh JWT Token an toàn cho các **VBot SDK** (Web, Android, iOS).
 
-Để thành viên (nhân viên) có thể đăng nhập SDK và thực hiện cuộc gọi thành công, hệ thống của bạn cần phối hợp xử lý một chuỗi API nghiệp vụ VBot dưới đây.
+Để thành viên (nhân viên) có thể đăng nhập SDK và thực hiện cuộc gọi thành công, hệ thống của bạn cần phối hợp xử lý chuỗi API nghiệp vụ VBot dưới đây.
 
 ---
 
@@ -23,29 +23,32 @@ Hệ thống lõi VBot yêu cầu tài khoản SDK muốn thực hiện cuộc g
 
 Quy trình chuẩn bị dữ liệu và cấp phát tài nguyên cho SDK gồm 4 bước chính:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Partner CRM/Backend
-    participant VBot Open API
-
-    Partner CRM/Backend->>VBot Open API: GET /api/hotline/getAll
-    Note over Partner CRM/Backend: Lấy danh sách hotline khả dụng của dự án
-
-    Partner CRM/Backend->>VBot Open API: POST /api/sdk/tokenSdk
-    Note over VBot Open API: Tự động khởi tạo tài khoản nếu chưa tồn tại<br/>và gán các hotline chỉ định
-    VBot Open API-->>Partner CRM/Backend: Trả về JWT Token SDK
-
-    Partner CRM/Backend->>VBot Open API: GET /api/member/getByMemberNo
-    Note over Partner CRM/Backend: Kiểm tra số dư & hotline thực tế của nhân viên
-
-    alt Số dư = 0
-        Partner CRM/Backend->>VBot Open API: POST /api/member/addMoney (Nạp tiền)
-    end
-
-    alt Chưa có hotline gán
-        Partner CRM/Backend->>VBot Open API: POST /api/hotline/member/add (Gán hotline)
-    end
+```text
+┌─────────────────────────┐               ┌────────────────────────┐
+│  Partner CRM / Backend  │               │     VBot Open API      │
+└────────────┬────────────┘               └───────────┬────────────┘
+             │                                        │
+             │  1. GET /api/hotline/getAll            │
+             │     (Lấy danh sách hotline khả dụng)   │
+             │ ──────────────────────────────────────►│
+             │                                        │
+             │  2. POST /api/sdk/tokenSdk             │
+             │     (Tạo tài khoản nếu chưa có & gán)  │
+             │ ──────────────────────────────────────►│
+             │  ◄─────── Trả về JWT Token SDK ────────│
+             │                                        │
+             │  3. GET /api/member/getByMemberNo      │
+             │     (Kiểm tra số dư & hotline hiện tại)│
+             │ ──────────────────────────────────────►│
+             │                                        │
+             │  4a. [Nếu số dư = 0]                   │
+             │      POST /api/member/addMoney         │
+             │ ──────────────────────────────────────►│
+             │                                        │
+             │  4b. [Nếu chưa có hotline gán]         │
+             │      POST /api/hotline/member/add      │
+             │ ──────────────────────────────────────►│
+             │                                        │
 ```
 
 ---

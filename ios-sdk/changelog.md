@@ -89,7 +89,7 @@ _Ngày phát hành: 06/07/2026_
 
 ::: tip Cập nhật Podfile
 
-```swift
+```ruby
 pod 'VBotPhoneSDKiOS-Public', '1.1.7'
 ```
 
@@ -110,7 +110,7 @@ _Ngày phát hành: 13/02/2026_
 
 ::: tip Cập nhật Podfile
 
-```swift
+```ruby
 pod 'VBotPhoneSDKiOS-Public', '1.1.6'
 ```
 

@@ -4,7 +4,7 @@ outline: deep
 
 # Khởi tạo & Kết nối
 
-> **Beta · Staging:** Áp dụng cho iOS SDK `2.0.0` trên môi trường `VBotEnvironment.staging`. Xem bản ổn định tại [iOS SDK (1.x)](/ios-sdk/huong-dan-su-dung).
+> **Beta · Staging:** Áp dụng cho iOS SDK `2.0.0` trên môi trường `VBotEnvironment.staging`. Xem bản ổn định tại [iOS SDK (1.x)](/ios-sdk/khoi-tao-sdk).
 
 Hướng dẫn cấu hình quyền Xcode, tham số `VBotConfig`, khởi tạo `VBotPhone.sharedInstance`, kết nối tài khoản, tiếp nhận push và gọi lại từ lịch sử iOS.
 

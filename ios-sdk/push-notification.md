@@ -2,129 +2,106 @@
 outline: deep
 ---
 
-# Cấu hình Push Notification
+# Thông báo đẩy (Push Notification)
 
-Hướng dẫn cấu hình nhận thông báo cuộc gọi đến cho VBot iOS SDK.
+Hướng dẫn thiết lập VoIP Push Notification để đánh thức ứng dụng và nhận cuộc gọi đến trên VBot iOS SDK (`1.x`).
 
-## Các bước thực hiện
+## Tổng quan các bước
 
-1. Bật VoIP trong dự án Xcode
+1. Bật VoIP và Push Notifications trong Xcode (chi tiết phần code tiếp nhận PushKit xem tại [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk)).
+2. Tạo chứng chỉ VoIP từ Apple Developer và xuất `cert.pem` / `key.pem`.
+3. Tải chứng chỉ lên trang quản trị VBot.vn.
 
-2. Tạo chứng chỉ VoIP
+## 1. Bật VoIP trong dự án Xcode
 
-3. Cập nhật thông tin lên VBot.vn
-
-## Bật VoIP trong dự án Xcode
-
-Chọn <span class="highlight-text"> Xcode Project </span> → <span class="highlight-text"> Capabilities</span>
-
-Chọn <span class="highlight-text"> Background Modes </span> và <span class="highlight-text"> Push Notifications </span>
-
-Ở <span class="highlight-text"> Background Modes </span>, tích chọn <span class="highlight-text"> Audio, AirPlay, and Picture in Picture </span> | <span class="highlight-text"> Voice over IP </span> | <span class="highlight-text"> Background Fetch </span> | <span class="highlight-text"> Remote Notifications </span>
+1. Chọn <span class="highlight-text">Xcode Project</span> → <span class="highlight-text">Signing & Capabilities</span>.
+2. Thêm <span class="highlight-text">Background Modes</span> và <span class="highlight-text">Push Notifications</span>.
+3. Ở **Background Modes**, tích chọn **Audio, AirPlay, and Picture in Picture** | **Voice over IP** | **Background Fetch** | **Remote Notifications**.
 
 ![ios1](/iOSSDK/ios1.png)
 
-Mở tệp info.plist và thêm key sau
+4. Mở tệp `Info.plist` và thêm khóa quyền micro:
 
-```XML
+```xml
 <key>NSMicrophoneUsageDescription</key>
 <string>Microphone access is necessary to be able to make calls.</string>
 ```
 
-## Tạo chứng chỉ VoIP
+## 2. Tạo chứng chỉ VoIP
 
-### Tạo tệp CSR
+### Bước A: Tạo tệp CSR
 
-Mở ứng dụng <span class="highlight-text"> Keychain Access </span> trên MacOS
-
-Từ menu chọn <span class="highlight-text"> Keychain Access </span> → <span class="highlight-text"> Certificate Assistant </span> -> <span class="highlight-text"> Request a Certificate From a Certificate Authority </span>
+1. Mở ứng dụng <span class="highlight-text">Keychain Access</span> trên macOS.
+2. Từ menu chọn <span class="highlight-text">Keychain Access</span> → <span class="highlight-text">Certificate Assistant</span> → <span class="highlight-text">Request a Certificate From a Certificate Authority</span>.
 
 ![ios2](/iOSSDK/ios2.png)
 
-Nhập tên tệp (vd: demo_sdk.certSignsRequest) → Chọn <span class="highlight-text"> Saved to disk </span> → <span class="highlight-text"> Save </span>
+3. Nhập tên tệp (ví dụ `demo_sdk.certSigningRequest`) → chọn <span class="highlight-text">Saved to disk</span> → <span class="highlight-text">Save</span>.
 
-### Tạo tệp Certificate
+### Bước B: Tạo và xuất tệp Certificate (`.pem`)
 
-Truy cập vào <span class="highlight-text"> Certificates, Identifiers & Profiles - Apple Developer </span> → <span class="highlight-text"> Create a New Certificate </span> → chọn <span class="highlight-text"> VoIP Services Certificate </span> → <span class="highlight-text"> Continue </span>
+1. Truy cập <span class="highlight-text">Certificates, Identifiers & Profiles - Apple Developer</span> → <span class="highlight-text">Create a New Certificate</span> → chọn <span class="highlight-text">VoIP Services Certificate</span> → <span class="highlight-text">Continue</span>.
 
 ![ios3](/iOSSDK/ios3.png)
 
-Chọn <span class="highlight-text"> ID ứng dụng </span> của dự án Xcode của bạn → <span class="highlight-text"> Continue </span>
+2. Chọn <span class="highlight-text">App ID</span> của dự án Xcode → <span class="highlight-text">Continue</span>.
 
 ![ios4](/iOSSDK/ios4.png)
 
-Tải lên tệp <span class="highlight-text"> CSR </span> được tạo từ <span class="highlight-text"> Keychain </span> → sau khi tải lên thành công chọn <span class="highlight-text"> Continue </span>
+3. Tải lên tệp **CSR** vừa tạo từ Keychain → chọn <span class="highlight-text">Continue</span>.
 
 ![ios5](/iOSSDK/ios5.png)
 
-Chọn <span class="highlight-text"> Download </span>
+4. Chọn <span class="highlight-text">Download</span>.
 
 ![ios6](/iOSSDK/ios6.png)
 
-Bấm mở tệp vừa download. <span class="highlight-text"> Certificate </span> sẽ được thêm vào <span class="highlight-text"> Keychain </span>
-
-Xuất chứng chỉ định dạng <span class="highlight-text"> .p12 </span> từ <span class="highlight-text"> Keychain </span>
+5. Mở tệp `.cer` vừa tải để thêm vào Keychain, sau đó xuất chứng chỉ dưới định dạng <span class="highlight-text">.p12</span> từ **Keychain Access**.
 
 ![ios7](/iOSSDK/ios7.png)
 
-Xuất 2 tệp <span class="highlight-text"> certificate key </span> và <span class="highlight-text"> private key </span> từ file <span class="highlight-text"> .p12 </span> bằng cách mở app <span class="highlight-text"> Terminal </span> và chạy command:
+6. Mở **Terminal** tại thư mục chứa tệp `.p12` (ví dụ `cred.p12`) và chạy hai lệnh sau để tách thành `cert.pem` và `key.pem`:
 
-```POWERSHELL
+```bash
+# Xuất tệp certificate key (cert.pem)
 openssl pkcs12 -in cred.p12 -nokeys -out cert.pem -nodes
-```
 
-<div class="note">
-<span class="highlight-text"> cert.pem </span> là tệp <span class="highlight-text"> certificate key </span> của bạn.
-</div>
-
-Tiếp tục chạy command sau:
-
-```POWERSHELL
+# Xuất tệp private key (key.pem)
 openssl pkcs12 -in cred.p12 -nocerts -out key.pem -nodes
 ```
 
-<div class="note">
-<span class="highlight-text"> key.pem </span> là tệp <span class="highlight-text"> private key </span> của bạn.
-</div>
-
-Mở 2 tệp vừa tạo bằng TextEditor, xóa bỏ mọi thông tin bên ngoài <span class="highlight-text"> -----BEGIN CERTIFICATE----- </span> và <span class="highlight-text"> -----END CERTIFICATE----- </span> cũng như <span class="highlight-text"> -----BEGIN RSA PRIVATE KEY----- </span> và <span class="highlight-text"> -----END RSA PRIVATE KEY----- </span>
+7. Mở `cert.pem` và `key.pem` bằng trình soạn thảo văn bản, xoá mọi dòng metadata nằm ngoài khối `-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----` và `-----BEGIN RSA PRIVATE KEY----- ... -----END RSA PRIVATE KEY-----`:
 
 **cert.pem**
 
-```JAVASCRIPT
+```text
 -----BEGIN CERTIFICATE-----
 ZXJ0aWZpY2F0aW9uIEF1dGhvcmrlgLb1tsHGn6pzNzANBgkqhkiG9w0BAQsFADB1
-MUQwQgYDVQQDDDtBcHBsZSBXb3JsZHdpZGUgRGV2ZWxvcGVyIFJlbGF0aW9ucyBD
-ZXJ0aWZpY2F0aW9uIEF1dGhvcml0eTELMAkGA1UECwwCRzQxEzARBgNVBAoMCkFw
-cGxlIEluYy4xCzAJBgNVBAYTAlVTMB4XDTI0MDEwMzAzMjUwMloXDTI1MDIwMTAz
-VWz47mDAB+sflO7UPZY75TTarBc0nQp1PwjhA/0y5n58R9B5oHZiK2GbG/0p3zor
-ixOkPiAkBi4VVTMB4XDTI0MDEwMzAzMjR8ImNyBIDb6aw4aK/3ncO2on0qwrRY2i
+...
 vo+A0PVuYKzbkqF6QK6mMqeIptAn8HM28R8ImNyBID=
 -----END CERTIFICATE-----
 ```
 
 **key.pem**
 
-```JAVASCRIPT
+```text
 -----BEGIN RSA PRIVATE KEY-----
 ZXJ0aWZpY2F0aW9uIEF1dGhvcmrlgLb1tsHGn6pzNzANBgkqhkiG9w0BAQsFADB1
-MUQwQgYDVQQDDDtBcHBsZSBXb3JsZHdpZGUgRGV2ZWxvcGVyIFJlbGF0aW9ucyBD
-ZXJ0aWZpY2F0aW9uIEF1dGhvcml0eTELMAkGA1UECwwCRzQxEzARBgNVBAoMCkFw
-cGxlIEluYy4xCzAJBgNVBAYTAlVTMB4XDTI0MDEwMzAzMjUwMloXDTI1MDIwMTAz
-VWz47mDAB+sflO7UPZY75TTarBc0nQp1PwjhA/0y5n58R9B5oHZiK2GbG/0p3zor
-ixOkPiAkBi4VVTMB4XDTI0MDEwMzAzMjR8ImNyBIDb6aw4aK/3ncO2on0qwrRY2i
+...
 vo+A0PVuYKzbkqF6QK6mMqeIptAn8HM28R8ImNyBID=
 -----END RSA PRIVATE KEY-----
 ```
 
-## Trên VBot.vn
+## 3. Khai báo chứng chỉ trên VBot.vn
 
-Truy cập vào website VBot và đăng nhập
-
-Chọn <span class="highlight-text"> Cài đặt nhóm</span> → <span class="highlight-text"> SDK Mobile Push </span> → <span class="highlight-text"> Thêm mới </span>
-
-Chọn như trong hình và dán thông tin trong 2 tệp vào
-
-Chọn <span class="highlight-text"> Lưu </span>
+1. Đăng nhập trang quản trị VBot.vn.
+2. Chọn <span class="highlight-text">Cài đặt nhóm</span> → <span class="highlight-text">SDK Mobile Push</span> → <span class="highlight-text">Thêm mới</span>.
+3. Chọn loại `APN Push Credential (iOS)`, nhập Bundle ID và dán nội dung từ `cert.pem` và `key.pem` như hình minh họa rồi chọn <span class="highlight-text">Lưu</span>.
 
 ![ios8](/iOSSDK/ios8.png)
+
+---
+
+**Xem thêm:**
+- [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk) — Cấu hình `PKPushRegistry` và truyền `pushkitToken` khi `connect`
+- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) — Gọi đi và lắng nghe sự kiện `VBotPhoneDelegate`

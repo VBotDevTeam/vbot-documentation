@@ -2,80 +2,58 @@
 outline: deep
 ---
 
-# Push Notification
+# Thông báo đẩy (Push Notification)
 
-VBot Android SDK sử dụng Google Firebase để nhận thông báo cuộc gọi đến.
+VBot Android SDK sử dụng Google Firebase Cloud Messaging (FCM) để đánh thức ứng dụng và nhận thông báo cuộc gọi đến.
 
-## Trên Firebase
+## 1. Cấu hình trên Firebase Console
 
-Tạo Project
-
-Thêm ứng dụng của bạn vào Project vừa tạo
-
-Tải file <span class="highlight-text"> google-services.json </span>
-
-Vào <span class="highlight-text"> Project Setting </span> -> <span class="highlight-text"> Service accounts </span> -> <span class="highlight-text"> Firebase Admin SDK </span>
-
-Trong màn hình hiện ra. Chọn <span class="highlight-text"> Java </span>
-
-Chọn <span class="highlight-text"> Generate new private key </span>
+1. Tạo Firebase Project mới (hoặc chọn Project hiện có) và thêm ứng dụng Android của bạn vào Project.
+2. Tải tệp `google-services.json` về máy.
+3. Vào <span class="highlight-text">Project Settings</span> → <span class="highlight-text">Service accounts</span> → <span class="highlight-text">Firebase Admin SDK</span>.
+4. Chọn <span class="highlight-text">Java</span>, sau đó bấm <span class="highlight-text">Generate new private key</span> để tải tệp JSON khóa dịch vụ.
 
 ![Push1](/Push-Notification/Push1.png)
 
-Mở file vừa tải về. Sao chép toàn bộ nội dung có trong file
+5. Mở tệp JSON vừa tải về và sao chép toàn bộ nội dung bên trong.
 
-## Trên Website VBot
+## 2. Khai báo chứng chỉ trên VBot.vn
 
-Dùng tài khoản Admin đăng nhập vào website [VBot.vn](https://vbot.vn)
-
-Truy cập vào <span class="highlight-text"> Cài đặt nhóm </span> -> <span class="highlight-text"> SDK Mobile Push </span>
-
-Chọn <span style="color: #22c55e;">+ Thêm mới</span>
+1. Đăng nhập tài khoản Admin tại [VBot.vn](https://vbot.vn).
+2. Truy cập <span class="highlight-text">Cài đặt nhóm</span> → <span class="highlight-text">SDK Mobile Push</span> → chọn <span style="color: #22c55e;">+ Thêm mới</span>.
 
 ![Push2](/Push-Notification/Push2.png)
 
-Nhập tên của app
-
-Chọn loại là <span class="highlight-text"> FCM Push Credential (Android)</span>
-
-Dán nội dung file vừa sao chép ở bước trên vào ô <span class="highlight-text"> KEY </span>
-
-Chọn <span class="highlight-text"> Lưu </span>
+3. Nhập tên ứng dụng, chọn loại <span class="highlight-text">FCM Push Credential (Android)</span>, dán toàn bộ nội dung JSON đã sao chép vào ô <span class="highlight-text">KEY</span> rồi bấm <span class="highlight-text">Lưu</span>.
 
 ![Push3](/Push-Notification/Push3.avif)
 
-## Trên Project App của bạn
+## 3. Cấu hình trong Project Android
 
-Thêm <span class="highlight-text"> google-services.json </span> vào thư mục <span class="highlight-text"> app </span>
+1. Đặt tệp `google-services.json` vào thư mục `app/`.
 
 ![Push4](/Push-Notification/Push4.png)
 
-Trong file <span class="highlight-text"> build.gradle(Module :app) </span>
-
-Ở mục <span class="highlight-text"> dependencies </span>, thêm 2 dòng sau:
+2. Trong tệp `build.gradle (Module :app)`, bổ sung dependencies và plugin:
 
 ```groovy
-implementation platform('com.google.firebase:firebase-bom:32.4.0')
-implementation 'com.google.firebase:firebase-messaging-ktx:23.3.1'
+plugins {
+    id 'com.google.gms.google-services'
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:32.4.0')
+    implementation 'com.google.firebase:firebase-messaging-ktx:23.3.1'
+}
 ```
 
-Ở mục <span class="highlight-text"> plugins </span>, thêm dòng sau:
+3. Trong tệp `build.gradle (Project)`, đảm bảo đã khai báo plugin `com.google.gms.google-services`.
 
-```groovy
-id 'com.google.gms.google-services'
-```
+## 4. Nhận & xử lý payload cuộc gọi đến
 
-Trong file <span class="highlight-text"> build.gradle(Project) </span>, ở mục <span class="highlight-text"> plugins </span>, thêm dòng sau:
+VBot SDK **không** tự khai báo `FirebaseMessagingService`. Ứng dụng của bạn tự quản lý service và chuyển payload cuộc gọi vào `notificationCall(map)`, giúp SDK chạy song song an toàn với thông báo nghiệp vụ có sẵn mà không tranh chấp `MESSAGING_EVENT`.
 
-```groovy
-id 'com.google.gms.google-services'
-```
-
-## Nhận cuộc gọi đến
-
-VBot SDK **không** tự khai `FirebaseMessagingService`. App của bạn sở hữu service và tự route payload noticall vào SDK qua `notificationCall(map)`. Nhờ vậy SDK **cùng tồn tại** được với `firebase_messaging` / notification nghiệp vụ sẵn có của bạn, không tranh chấp `MESSAGING_EVENT`.
-
-Trong file <span class="highlight-text"> manifests </span>, ở thẻ <span class="highlight-text"> application </span>, khai service của **chính app bạn**:
+1. Khai báo service của ứng dụng trong `AndroidManifest.xml`:
 
 ```xml
 <service
@@ -88,16 +66,16 @@ Trong file <span class="highlight-text"> manifests </span>, ở thẻ <span clas
 </service>
 ```
 
-Tạo class đón thông báo, khi nhận data message noticall thì chuyển nguyên `HashMap<String,String>` payload sang SDK:
+2. Chuyển `HashMap<String, String>` chứa payload cuộc gọi sang SDK trong `onMessageReceived`:
 
 ```kotlin
 class FirebaseService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
-        // Lưu token; truyền vào connect() ở lần kết nối kế tiếp
+        // Lưu FCM token để truyền vào client.connect(token, tokenFirebase)
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        val map = HashMap(remoteMessage.data) // cần chứa key "transId" và "offCall"
+        val map = HashMap(remoteMessage.data) // Cần chứa key "transId" và "offCall"
         VBotClient(applicationContext).apply {
             if (!isSetup()) setup(VBotConfig(VBotEnvironment.PRODUCTION))
             notificationCall(map)
@@ -106,10 +84,16 @@ class FirebaseService : FirebaseMessagingService() {
 }
 ```
 
-`notificationCall(map)` xử lý:
-- `offCall == "0"`: hiển thị thông báo cuộc gọi đến và chuẩn bị kết nối. Nếu không thiết lập được trong **20 giây** → `onCallEnded(IncomingCallTimeout)`.
-- `offCall != "0"`: cuộc gọi đã bị huỷ từ xa → huỷ chuẩn bị, gỡ notification.
+Cơ chế xử lý của `notificationCall(map)`:
+- **`offCall == "0"`**: Hiển thị thông báo cuộc gọi đến và chuẩn bị kết nối. Nếu không thiết lập được trong **20 giây** → phát `onCallEnded(IncomingCallTimeout)`.
+- **`offCall != "0"`**: Cuộc gọi đã bị hủy từ phía người gọi → hủy chuẩn bị và gỡ thông báo.
 
-::: tip Nếu app đã dùng firebase_messaging (Flutter)
-Nếu bạn đã có service xử lý notification nghiệp vụ, chỉ cần trong `onMessageReceived` phân loại: message noticall (có `transId`/`offCall`) thì route sang `notificationCall(map)`, còn lại xử lý như cũ. Android chỉ cho một service nhận `MESSAGING_EVENT` — dùng service sẵn có của bạn, không khai thêm service riêng cho VBot.
+::: tip Nếu app đã dùng `firebase_messaging` (Flutter)
+Nếu dự án đã có service xử lý thông báo nghiệp vụ, trong `onMessageReceived` hãy phân loại theo key `transId`/`offCall`: thông báo cuộc gọi thì chuyển sang `notificationCall(map)`, các thông báo khác giữ nguyên luồng cũ. Android chỉ cho phép một service nhận `MESSAGING_EVENT` — không khai báo thêm service riêng cho VBot.
 :::
+
+---
+
+**Xem thêm:**
+- [Cuộc gọi](/android-sdk/huong-dan-su-dung) — Thao tác nghe (`answerCall`), từ chối (`declineIncomingCall`) và lắng nghe sự kiện
+- [Mã lỗi & Enum](/android-sdk/ma-loi) — Tra cứu lý do kết thúc cuộc gọi

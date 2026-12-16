@@ -1,3 +1,7 @@
+---
+outline: deep
+---
+
 # VBot Quick Dial Widget
 
 **Web Component nhúng tổng đài VBot vào mọi website**
@@ -27,7 +31,7 @@ Các lớp bảo mật tích hợp sẵn bao gồm Cloudflare Turnstile, kiểm 
 - **Bước 1:** Truy cập vào [https://dash.cloudflare.com/](https://dash.cloudflare.com/) chọn Turnstile
 - **Bước 2:** Chọn **Add widget**
 
-![Cloudflare Dashboard](/public/WebQuickDialWidget/Picture1.png)
+![Cloudflare Dashboard](/WebQuickDialWidget/Picture1.png)
 
 ### 2.2. Add Hostname
 
@@ -41,7 +45,7 @@ Các lớp bảo mật tích hợp sẵn bao gồm Cloudflare Turnstile, kiểm 
 
 - **Bước 4:** Chọn Add để lưu
 
-![Add Hostname](/public/WebQuickDialWidget/Picture2.png)
+![Add Hostname](/WebQuickDialWidget/Picture2.png)
 
 ### 2.3. Copy Site Key và Secret Key
 
@@ -49,7 +53,7 @@ Sao chép 2 mã là **Site Key** và **Secret Key**
 
 Hai mã này sẽ dùng để cấu hình widget trên website **VBot Console**
 
-![Copy Site Key và Secret Key](/public/WebQuickDialWidget/Picture3.png)
+![Copy Site Key và Secret Key](/WebQuickDialWidget/Picture3.png)
 
 ## 3. Cách tích hợp widget vào website
 
@@ -207,7 +211,7 @@ Giải thích thuộc tính:
 ></script>
 <script type="module">
   customElements.whenDefined("vbot-quick-dial-widget").then(async () => {
-    const widget = document.querySelector("#vbot-brain");
+    const widget = document.querySelector("vbot-quick-dial-widget");
     const callBtn = document.querySelector("#call");
     const endBtn = document.querySelector("#end");
     const phoneInput = document.querySelector("#phone");
@@ -306,7 +310,7 @@ Giải thích thuộc tính:
 
 | Tên sự kiện                                                              | event.detail                                                | Khi nào                                          |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------ |
-| `vbot:onConnecting` / `onConnected` / `onDisconnected`                   | -                                                           | Trạng thái SK.                                   |
+| `vbot:onConnecting` / `onConnected` / `onDisconnected`                   | -                                                           | Trạng thái kết nối.                              |
 | `vbot:onUserConnected` / `onUserDisconnected` / `onUserConnectionFailed` | `{ error?: any }`                                           | Kết nối thành công/thất bại                      |
 | `vbot:onCallProgress` / `onCallAccepted` / `onCallEnded`                 | -                                                           | Đổ chuông / trả lời / kết thúc                   |
 | `vbot:onCallFailed`                                                      | `{ cause: { code?: string; message?: string; raw?: any } }` | Cuộc gọi thất bại (busy/rejected/timeout/mic...) |
@@ -332,8 +336,8 @@ Giải thích thuộc tính:
 
 ## 8. Giao diện
 
-![Giao diện nút gọi](/public/WebQuickDialWidget/Picture4.png)
+![Giao diện nút gọi](/WebQuickDialWidget/Picture4.png)
 
-![Giao diện nhập số điện thoại](/public/WebQuickDialWidget/Picture5.png)
+![Giao diện nhập số điện thoại](/WebQuickDialWidget/Picture5.png)
 
-![Giao diện đang gọi](/public/WebQuickDialWidget/Picture6.png)
+![Giao diện đang gọi](/WebQuickDialWidget/Picture6.png)

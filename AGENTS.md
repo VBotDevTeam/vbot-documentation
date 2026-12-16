@@ -58,33 +58,37 @@ vbot-documentation/
 │   ├── call-transaction.md   # Lịch sử cuộc gọi, đếm cuộc gọi
 │   └── autocall.md           # Tạo chiến dịch gọi tự động (campaign)
 │
-├── web/                      # 📖 Mục "Web" — 4 file trên sidebar (kèm web-phone.md ngoài sidebar)
-│   ├── web-sdk.md            # JavaScript SDK: kết nối, gọi, nhận cuộc gọi, DTMF
-│   ├── changelog.md          # Lịch sử phiên bản Web SDK
-│   ├── backend-provisioning.md # Cấu hình Backend cho Web SDK (cấp quyền, nạp tiền, JWT)
+├── web/                      # 📖 Mục "Web" — 6 file trên sidebar (kèm web-phone.md ngoài sidebar)
+│   ├── web-sdk.md            # Bắt đầu nhanh & Cấu hình (<vbot-widget>)
+│   ├── web-sdk-reference.md  # Tham chiếu API, Custom Events, CallData & mã lý do
+│   ├── web-sdk-frameworks.md # Chế độ Headless, CSS Variables, Next.js/React/Vue & TS
+│   ├── backend-provisioning.md # Cấu hình Backend cấp Token SDK (dùng cho Web, Android, iOS)
 │   ├── web-quick-dial-widget.md  # Quick Dial Widget: Web Component, Headless mode,
 │   │                         #    Turnstile, theme tokens, sự kiện, mã lỗi
+│   ├── changelog.md          # Lịch sử phiên bản Web SDK
 │   └── web-phone.md          # Web Plugin: nhúng bàn phím quay số (VBotWebCall, ngoài sidebar)
 │
-├── android-sdk/              # 📖 Mục "Android SDK" (Production `1.x` — 5 file)
-│   ├── changelog.md          # Lịch sử phiên bản SDK 1.x
-│   ├── cau-hinh-sdk.md       # Cấu hình Gradle 1.x
-│   ├── push-notification.md  # Push notification 1.x
-│   ├── khoi-tao-sdk.md       # Quyền & khởi tạo SDK 1.x
-│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng 1.x
+├── android-sdk/              # 📖 Mục "Android SDK" (Production `1.x` — 6 file)
+│   ├── cau-hinh-sdk.md       # Cài đặt Gradle & lấy Token SDK
+│   ├── khoi-tao-sdk.md       # Quyền, VBotConfig, khởi tạo & kết nối 1.x
+│   ├── huong-dan-su-dung.md  # Cuộc gọi & sự kiện ClientListener 1.x
+│   ├── push-notification.md  # Thông báo đẩy (FCM) 1.x
+│   ├── ma-loi.md             # Enum trạng thái, VBotEndCallReason & VBotError 1.x
+│   └── changelog.md          # Lịch sử phiên bản SDK 1.x
 │
-├── ios-sdk/                  # 📖 Mục "iOS SDK" (Production `1.x` — 4 file)
-│   ├── changelog.md          # Lịch sử phiên bản SDK 1.x
-│   ├── cau-hinh-sdk.md       # Cấu hình CocoaPods 1.x
-│   ├── push-notification.md  # Push notification 1.x
-│   └── huong-dan-su-dung.md  # Hướng dẫn sử dụng 1.x
+├── ios-sdk/                  # 📖 Mục "iOS SDK" (Production `1.x` — 6 file)
+│   ├── cau-hinh-sdk.md       # Cài đặt CocoaPods & lấy Token SDK
+│   ├── khoi-tao-sdk.md       # Cấu hình Xcode, VBotConfig, connect, PushKit & lịch sử gọi iOS
+│   ├── huong-dan-su-dung.md  # Cuộc gọi & VBotPhoneDelegate (Swift | Objective-C)
+│   ├── push-notification.md  # Thông báo đẩy (VoIP Push) 1.x
+│   ├── ma-loi.md             # Enum trạng thái, VBotEndCallReason & NSError 1.x
+│   └── changelog.md          # Lịch sử phiên bản SDK 1.x
 │
 ├── v2-beta/                  # 🧪 Route riêng "SDK v2.0 Beta (Staging)"
 │   ├── gioi-thieu.md         # Tổng quan Beta & cấu hình Staging-only
-│   ├── web-sdk/              # Web Meet & Group Call SDK (@vbot-meet/*)
-│   │   └── huong-dan-tich-hop.md
-│   ├── android-sdk/          # Android SDK v2.0.0 Beta (6 file)
-│   └── ios-sdk/              # iOS SDK v2.0.0 Beta (5 file)
+│   ├── web-sdk/              # Web Meet & Group Call SDK (@vbot-meet/* — 4 file)
+│   ├── android-sdk/          # Android SDK v2.0.0 Beta (8 file)
+│   └── ios-sdk/              # iOS SDK v2.0.0 Beta (8 file)
 │
 ├── flutter-sdk/              # 📖 Mục "Flutter SDK" — 1 file (nhánh `1.x` Native Bridge)
 │   └── huong-dan-tich-hop.md # Tích hợp Flutter Android/iOS qua MethodChannel/EventChannel
@@ -120,10 +124,12 @@ Tài liệu REST API cho backend integration. Tất cả sử dụng Bearer toke
 
 | File                       | Nội dung                                                                            |
 | -------------------------- | ----------------------------------------------------------------------------------- |
-| `web-sdk.md`               | JS SDK: `VBotClient`, connect, invite, events, DTMF, I/O                            |
-| `changelog.md`             | Lịch sử phiên bản Web SDK                                                           |
-| `backend-provisioning.md`  | Cấu hình Backend cho Web SDK (cấp quyền, nạp tiền, JWT)                             |
+| `web-sdk.md`               | Bắt đầu nhanh & cấu hình `<vbot-widget>`                                            |
+| `web-sdk-reference.md`     | Tham chiếu phương thức, sự kiện, `CallData` & 30 mã kết thúc cuộc gọi               |
+| `web-sdk-frameworks.md`    | Chế độ Headless, CSS Variables, tích hợp Next.js, React Portal, Vue & TypeScript    |
+| `backend-provisioning.md`  | Cấu hình Backend cấp Token SDK (cấp quyền, nạp tiền, JWT cho Web, Android, iOS)     |
 | `web-quick-dial-widget.md` | Web Component `<vbot-quick-dial-widget>`: Popover + Headless mode, Turnstile, theme |
+| `changelog.md`             | Lịch sử phiên bản Web SDK                                                           |
 | `web-phone.md`             | Web Plugin: nhúng `<script>` VBotWebCall *(ngoài sidebar)*                          |
 
 ### 4.3. Android SDK (`android-sdk/` & `v2-beta/android-sdk/`)
@@ -248,7 +254,7 @@ Mỗi API endpoint được tổ chức theo pattern:
 
 Sidebar được định nghĩa trong `.vitepress/config.mts`, tách riêng route Production ổn định và `/v2-beta/`:
 
-- **Route mặc định (`/`):** Open API (V2 / V3), Web (4 items), Android SDK 1.x (5 items), iOS SDK 1.x (4 items), Flutter SDK (1 item), và nhóm `SDK v2.0 Beta (Staging)` (`collapsed: true`).
+- **Route mặc định (`/`):** Open API (V2 / V3), Web (6 items), Android SDK 1.x (6 items), iOS SDK 1.x (6 items), Flutter SDK (1 item), và nhóm `SDK v2.0 Beta (Staging)` (`collapsed: true`).
 - **Route Beta (`/v2-beta/`):** Sidebar riêng (`getBetaSidebar()`) gồm Tổng quan & Bắt đầu nhanh, Web SDK Beta (4 items), Android SDK v2.0 Beta (8 items), iOS SDK v2.0 Beta (8 items) và link quay lại tài liệu Production.
 
 ---

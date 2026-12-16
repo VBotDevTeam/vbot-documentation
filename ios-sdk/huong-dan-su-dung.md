@@ -2,291 +2,107 @@
 outline: deep
 ---
 
-# Hướng dẫn sử dụng
+# Cuộc gọi
 
-Hướng dẫn sử dụng VBot iOS SDK.
+Hướng dẫn lấy danh sách hotline, thực hiện cuộc gọi đi, điều khiển trong cuộc gọi và lắng nghe sự kiện `VBotPhoneDelegate` (hỗ trợ cả **Swift** và **Objective-C**) trên VBot iOS SDK (`1.x`).
 
-## Cấu hình dự án
+> Nếu bạn chưa thiết lập Xcode, `VBotConfig`, `connect` và `PKPushRegistry`, xem trước tại [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk).
 
-### Bật Voip trong dự án Xcode
-
-Chọn **Xcode Project → Capabilities**
-
-Thêm **Background Modes** và **Push Notifications**
-
-Ở **Background Modes,** Bật **Audio, AirPlay, and Picture in Picture |** **Voice over IP | Background Fetch | Remote Notifications**
-
-Mở tệp **info.plist** và thêm key sau
+## 1. Lấy danh sách Hotline
 
 ```swift
-<key>NSMicrophoneUsageDescription</key>
-<string>Microphone access is necessary to be able to make calls.</string>
-```
-
-Lưu ý:
-
-Khi khởi chạy dự án mà Xcode trả về lỗi
-
-“Sandbox: rsync.samba (13105) deny(1) file-write-create”
-
-Thực hiện chỉnh sửa sau:
-
-Trong **Build Settings**, tìm **User Script Sandboxing**: Chọn **No**
-
-## Sử dụng SDK
-
-### AppDelegate.swift
-
-#### Khởi tạo
-
-Trong hàm **application didFinishLaunchingWithOptions**, gọi hàm khởi tạo VBotPhone và khởi tạo voipRegistry:
-
-```swift
-// Khởi tạo đầy đủ với các cấu hình tùy chọn
-let config = VBotConfig(
-    supportPopupCall: false,            // Mặc định: false. Cho phép hiển thị popup cuộc gọi.
-    includesCallsInRecents: true,       // Mặc định: false. Cho phép lưu lịch sử cuộc gọi vào nhật ký cuộc gọi hệ thống qua CallKit.
-    iconTemplateImageData: UIImage(named: "callkit-icon")?.pngData(), // Ảnh icon hiển thị trên giao diện CallKit.
-    environment: .production,           // Môi trường API. Mặc định là .production.
-    customBaseUrl: nil                  // URL API tùy chỉnh nếu muốn cấu hình thủ công (ghi đè cấu hình môi trường).
-)
-
-VBotPhone.sharedInstance.setup(with: config)
-
-voipRegistry = PKPushRegistry(queue: .main)
-voipRegistry!.desiredPushTypes = [.voIP]
-voipRegistry!.delegate = self
-```
-
-Trong đó:
-
-- **supportPopupCall**: Cho phép hoặc từ chối hiển thị popup cuộc gọi của SDK.
-- **includesCallsInRecents**: Hiển thị lịch sử cuộc gọi trong app Điện thoại của iOS.
-- **iconTemplateImageData**: Icon được hiển thị trong màn hình cuộc gọi CallKit.
-- **environment**: Chỉ định môi trường kết nối API.
-- **customBaseUrl**: Đường dẫn API URL tùy chọn nếu bạn muốn kết nối trực tiếp đến endpoint riêng. Ghi đè cấu hình từ `environment`.
-
-#### iOS History Call handle
-
-Nếu trong VBotConfig có set **includesCallsInRecents** là true thì trong app Phone của iOS sẽ hiển thị lịch sử cuộc gọi.
-
-Khi khách hàng tap vào 1 lịch sử cuộc gọi, app sẽ mở ra.
-Hãy dùng code sau để handle
-
-```swift
-import Intents
-
-func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
-
-        switch userActivity.activityType {
-        case "INStartAudioCallIntent":
-            return handleStartCallIntent(
-                INStartAudioCallIntent.self,
-                userActivity: userActivity,
-                contacts: \.contacts,
-            )
-
-        case "INStartCallIntent":
-            if #available(iOS 13.0, *) {
-                return handleStartCallIntent(
-                    INStartCallIntent.self,
-                    userActivity: userActivity,
-                    contacts: \.contacts,
-                )
-            } else {
-                return false
-            }
-
-        default:
-            return false
-        }
-    }
-
-private func handleStartCallIntent<T: INIntent>(
-        _ intentType: T.Type,
-        userActivity: NSUserActivity,
-        contacts: KeyPath<T, [INPerson]?>,
-    ) -> Bool {
-        let intent = userActivity.interaction?.intent
-
-        guard let intent = intent as? T else {
-            return false
-        }
-
-        if let person =  intent[keyPath: contacts]?.first {
-            let displayName = person.displayName
-
-            let result = VBotPhone.sharedInstance.getCallIntentFromUserActivity(displayName)
-            // result này chứa name và number của người gọi. Từ đây app có thể dùng hàm startOutgoingCall để thực hiện cuộc gọi đi
-        }
-
-        return true
-    }
-```
-
-#### Cuộc gọi đến
-
-Thêm hàm lắng nghe sự kiện của PushKit (Thông báo cuộc gọi) và AppDelegate
-
-```swift
-import PushKit
-
-extension AppDelegate: PKPushRegistryDelegate {
-    nonisolated func pushRegistry(_ registry: PKPushRegistry, didUpdate pushCredentials: PKPushCredentials, for type: PKPushType) {
-
-            guard let token = registry.pushToken(for: .voIP) else {
-                // Không lấy được token
-                return
-            }
-
-            let pushToken = token.map { String(format: "%.2hhx", $0) }.joined()
-
-            // Lưu token này lại, dùng khi connect account
-            // savePushToken(pushToken)
-
-
-    }
-
-    nonisolated func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingPushWith payload: PKPushPayload, for type: PKPushType, completion: @escaping () -> Void) {
-
-        // Nếu payload có loại là .voIP thì gọi hàm startIncomingCall để khởi tạo cuộc gọi
-        if type == .voIP {
-            VBotPhone.sharedInstance.startIncomingCall(
-                payload: payload,
-                completion: completion
-            )
-
-        } else {
-            completion()
-        }
-
-    }
-
-}
-
-```
-
-### Connect SDK
-
-```SWIFT
-VBotPhone.sharedInstance.connect(token: token, pushkitToken: pushKitToken) { displayName, error in
-	if let error = error as NSError? {
-		// login error
-		return
-	}
-    // login successful
-}
-```
-
-<!-- | SIP                                 | endedBy   |
-| ----------------------------------- | --------- |
-| 400–402, 405–408, 412–413, 416, 500 | `server`  |
-| 403, 409, 411, 486, 603             | `callee`  |
-| 404, 410, 414, 480, 502             | `carrier` |
-| 415                                 | `system`  |
-| 487                                 | `caller`  | -->
-
-Trong đó:
-
-- **token**: Token SDK của tài khoản VBot <br>
-- **pushkitToken**: Pushkit token đã lưu từ bước trước <br>
-- **error**: Lỗi trả về khi đăng nhập không thành công
-
-### Disconnect SDK
-
-```SWIFT
-VBotPhone.sharedInstance.disconnect { error in
-	if let error = error as NSError? {
-		// logout error
-		return
-	}
-	 // logout error
-}
-```
-
-### Lấy danh sách hotline
-
-```SWIFT
 VBotPhone.sharedInstance.getHotlines { hotlines, error in
-	if error != nil {
-		// get hotline error
-		return
-	}
-	// get hotline successful
+    if error != nil {
+        // Lấy danh sách hotline thất bại
+        return
+    }
+    // Lấy danh sách hotline thành công
 }
 ```
 
-### Gọi đi
+## 2. Thực hiện cuộc gọi đi (`startOutgoingCall`)
 
-```swift
+::: code-group
+
+```swift [Swift]
 VBotPhone.sharedInstance.startOutgoingCall(
     displayName: "Nguyễn Văn A",
     number: "0901234567",
     hotline: "1900xxxx",
-    externalCallId: "ext-call-123"  // Mã định danh cuộc gọi từ hệ thống ngoài (Tùy chọn)
+    externalCallId: "extcall123" // Mã định danh cuộc gọi từ hệ thống ngoài (Tuỳ chọn)
 ) { success, error in
     if success {
         // Bắt đầu cuộc gọi đi thành công
     } else {
-        // Lỗi khởi tạo cuộc gọi đi (lỗi nằm trong biến error)
+        // Lỗi khởi tạo cuộc gọi đi (kiểm tra error)
     }
 }
 ```
 
-Trong đó:
-
-- **displayName**: Tên người nhận hiển thị trên CallKit.
-- **number**: Số điện thoại cần gọi.
-- **hotline**: Số hotline sử dụng.
-- **externalCallId** _(tùy chọn)_: Mã cuộc gọi từ hệ thống bên ngoài, dùng để liên kết dữ liệu cuộc gọi.
-
-  <div class="note">
-  <strong>Giá trị <code>externalCallId</code> phải thỏa các điều kiện sau:</strong>
-  <ul>
-    <li>Độ dài tối đa: <strong>32 ký tự</strong>.</li>
-    <li>Ký tự hợp lệ: chữ thường (<code>a</code>–<code>z</code>) và chữ số (<code>0</code>–<code>9</code>).</li>
-    <li><strong>Không</strong> chứa ký tự đặc biệt, chữ in hoa hoặc khoảng trắng.</li>
-  </ul>
-  </div>
-
-### Gác máy
-
-```SWIFT
-// Tắt call
-VBotPhone.sharedInstance.endCall { error in
-	if let error = error as NSError? {
-		return
-	}
-}
+```objc [Objective-C]
+[[VBotPhone sharedInstance] startOutgoingCallWithDisplayName:@"Nguyễn Văn A"
+                                                      number:@"0901234567"
+                                                     hotline:@"1900xxxx"
+                                              externalCallId:@"extcall123" // nil nếu không sử dụng
+                                                  completion:^(BOOL success, NSError * _Nullable error) {
+    if (success) {
+        NSLog(@"Gọi đi thành công");
+    } else {
+        NSLog(@"Gọi đi thất bại với lỗi: %@", error.localizedDescription);
+    }
+}];
 ```
 
-### Các hành động khác trong cuộc gọi
+:::
 
-```SWIFT
-// Bật tắt mic
+| Tham số | Bắt buộc | Mô tả |
+| --- | --- | --- |
+| `displayName` | Có | Tên người nhận hiển thị trên CallKit |
+| `number` | Có | Số điện thoại cần gọi |
+| `hotline` | Có | Số hotline sử dụng để gọi ra |
+| `externalCallId` | Không | Mã cuộc gọi từ hệ thống bên ngoài dùng để đối soát dữ liệu |
+
+<div class="note">
+<strong>Giá trị <code>externalCallId</code> phải thỏa các điều kiện sau:</strong>
+<ul>
+  <li>Độ dài tối đa: <strong>32 ký tự</strong>.</li>
+  <li>Ký tự hợp lệ: chữ thường (<code>a</code>–<code>z</code>) và chữ số (<code>0</code>–<code>9</code>).</li>
+  <li><strong>Không</strong> chứa ký tự đặc biệt, chữ in hoa hoặc khoảng trắng.</li>
+</ul>
+</div>
+
+## 3. Thao tác trong cuộc gọi
+
+```swift
+// Kết thúc cuộc gọi
+VBotPhone.sharedInstance.endCall { error in
+    if let error = error as NSError? {
+        return
+    }
+}
+
+// Bật / Tắt microphone
 VBotPhone.sharedInstance.muteCall()
 
-// Bật tắt loa ngoài
+// Bật / Tắt loa ngoài
 VBotPhone.sharedInstance.onOffSpeaker()
 ```
 
-## Lắng nghe các sự kiện (Delegate)
+## 4. Lắng nghe các sự kiện (`VBotPhoneDelegate`)
 
-Đăng ký nhận các sự kiện cuộc gọi:
+Đăng ký đối tượng lắng nghe sự kiện qua `addDelegate(_:)` và hủy đăng ký qua `removeDelegate(_:)` khi giải phóng màn hình:
 
-```swift
-// Đăng ký nhận delegate
+::: code-group
+
+```swift [Swift]
+// Đăng ký delegate
 VBotPhone.sharedInstance.addDelegate(self)
 
-// Hủy đăng ký nhận delegate
+// Hủy đăng ký delegate
 deinit {
     VBotPhone.sharedInstance.removeDelegate(self)
 }
-```
 
-Các delegate method được cung cấp bởi `VBotPhoneDelegate`:
-
-```swift
 protocol VBotPhoneDelegate {
     // Trạng thái cuộc gọi thay đổi
     func callStateChanged(state: VBotCallState)
@@ -294,10 +110,10 @@ protocol VBotPhoneDelegate {
     // Cuộc gọi đi đã bắt đầu
     func callStarted()
 
-    // Cuộc gọi đến được chấp nhận (Khi user chọn chấp nhận cuộc gọi)
+    // Cuộc gọi đến được chấp nhận (khi user chọn nghe máy)
     func callAccepted()
 
-    // Cuộc gọi kết thúc, đi kèm nguyên nhân và bên kết thúc cuộc gọi
+    // Cuộc gọi kết thúc kèm nguyên nhân và bên kết thúc cuộc gọi
     func callEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty)
 
     // Trạng thái quyền truy cập microphone
@@ -306,187 +122,21 @@ protocol VBotPhoneDelegate {
     // Trạng thái tắt/mở âm microphone thay đổi
     func callMuteStateDidChange(muted: Bool)
 
-    // Nhận externalCallId (chỉ gọi 1 lần duy nhất khi bắt đầu cuộc gọi có chứa ID này, nếu không nil hoặc không rỗng)
+    // Nhận externalCallId (gọi 1 lần khi bắt đầu cuộc gọi có chứa ID này)
     func didReceiveExternalCallId(_ externalCallId: String)
 
-    // Yêu cầu hiển thị giao diện cuộc gọi
+    // Yêu cầu hiển thị / quay lại / ẩn giao diện cuộc gọi
     func showCallVC()
-
-    // Yêu cầu quay lại giao diện cuộc gọi
     func returnToCallVC()
-
-    // Yêu cầu ẩn giao diện cuộc gọi
     func hideCallVC()
 
-    // Mất kết nối mạng
+    // Mất kết nối mạng / kết nối mạng thay đổi
     func networkIsUnreachable()
-
-    // Kết nối mạng thay đổi
     func internetConnectionChanged()
 }
 ```
 
----
-
-## Xem thêm
-
-### VBotEndCallReason
-
-Enum nguyên nhân kết thúc cuộc gọi, nhận qua `callEnded(reason:endedBy:)`. Kiểu `Int` (`@objc`), truy cập giá trị số qua `reason.rawValue`, tên ổn định qua `reason.key` và mô tả qua `reason.description`. `endedBy` là `VBotCallEndParty` (`caller`, `callee`, `system`, `server`, `carrier`, `unknown`). Callback cũ `callEnded(reason:)` vẫn tương thích ngược.
-
-::: warning Lưu ý
-
-- **Cuộc gọi nội bộ VBot:** `VBotEndCallReason` do VBot trực tiếp sinh ra và phản ánh chính xác trạng thái thực tế.
-- **Các cuộc gọi thông thường:** Hệ thống chỉ tiếp nhận và truyền tải lại mã do nhà mạng trả về. Hệ thống không nắm được hành động thực tế của người dùng.
-- **Đối với trường hợp "Người nhận bật chế độ không làm phiền trên điện thoại":** Cả VBot lẫn nhà mạng đều không thể xác định được trạng thái này để trả về mã phản hồi chính xác. Các dev cần lưu ý khi thiết kế logic xử lý ngoại lệ hoặc hiển thị thông báo phía client.
-
-:::
-
-```swift
-func callEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
-    switch reason {
-    case .normaly:
-        // Cuộc gọi kết thúc bình thường
-        break
-    case .busy, .decline, .temporarilyUnavailable:
-        // Đầu bên kia không nhận cuộc gọi
-        break
-    default:
-        print("Cuộc gọi kết thúc: \(reason.key), bởi \(endedBy.key)")
-    }
-}
-```
-
-| Case                           | rawValue | Ý nghĩa                                             |
-| ------------------------------ | -------- | --------------------------------------------------- |
-| `normaly`                      | 1000     | Cuộc gọi kết thúc bình thường                       |
-| `busy`                         | 1001     | Máy bận                                             |
-| `timeOut`                      | 1004     | Hết thời gian chờ kết nối                           |
-| `noPushToken`                  | 1018     | Chưa đăng ký push notification                      |
-| `notReadyForStartCall`         | 2002     | Chưa sẵn sàng để gọi đi / khởi tạo không thành công |
-| `invalidPhoneNumber`           | 2004     | Số điện thoại không hợp lệ                          |
-| `noDataFromServer`             | 2005     | Không có dữ liệu từ máy chủ                         |
-| `endCallBeforeServerStartCall` | 2006     | Cuộc gọi kết thúc khi chưa kết nối                  |
-| `noCallCreated`                | 2007     | Lỗi khi khởi tạo cuộc gọi                           |
-| `dataInvalid`                  | 2008     | Dữ liệu không hợp lệ                                |
-| `noVBotUser`                   | 2009     | Không tìm thấy thông tin tài khoản                  |
-| `authenticatedFailed`          | 2010     | Xác thực thất bại                                   |
-| `anotherCallInProgress`        | 2011     | Đang có cuộc gọi khác                               |
-| `decline`                      | 2013     | Từ chối cuộc gọi                                    |
-| `temporarilyUnavailable`       | 2014     | Không liên lạc được                                 |
-| `reportNewIncomingCallFailed`  | 2016     | Không thể tiếp nhận cuộc gọi đến                    |
-| `alertDataNotFound`            | 2017     | Dữ liệu thông báo không hợp lệ                      |
-| `setupEndpointFailed`          | 2019     | Khởi tạo dịch vụ gọi thất bại                       |
-| `requestCallKitActionFailed`   | 2020     | Thực thi hành động cuộc gọi thất bại                |
-| `noAccount`                    | 2022     | Tài khoản chưa được cấu hình                        |
-| `incomingCallTimeout`          | 2023     | Cuộc gọi đến hết thời gian chờ                      |
-| `incorrectInformation`         | 2024     | Thông tin không chính xác                           |
-| `unauthenticated`              | 2025     | Chưa xác thực                                       |
-| `insufficientBalance`          | 2026     | Số dư không đủ                                      |
-| `recipientBlocksCalls`         | 2027     | Người nhận chặn cuộc gọi                            |
-| `destinationNotFound`          | 2028     | Không tìm thấy số đích                              |
-| `callIntervalNotAllowed`       | 2029     | Không được phép gọi trong khung giờ này             |
-| `memberNotActivated`           | 2030     | Thành viên chưa kích hoạt                           |
-| `memberNotInProject`           | 2031     | Thành viên không thuộc dự án                        |
-| `doNotDisturb`                 | 2032     | Không làm phiền                                     |
-| `destinationGone`              | 2033     | Số đích không còn tồn tại                           |
-| `recipientAbsent`              | 2034     | Người nhận vắng mặt                                 |
-| `packageExpired`               | 2035     | Gói cước đã hết hạn                                 |
-| `hotlineTelcoNotSupported`     | 2036     | Hotline không hỗ trợ nhà mạng                       |
-| `telcoNotFound`                | 2037     | Không tìm thấy nhà mạng                             |
-| `invalidParameter`             | 2038     | Tham số không hợp lệ                                |
-| `projectExpired`               | 2039     | Dự án đã hết hạn                                    |
-| `callerCanceled`               | 2040     | Người gọi đã hủy                                    |
-| `connectionError`              | 2041     | Lỗi kết nối                                         |
-| `transmissionError`            | 2042     | Lỗi đường truyền                                    |
-| `unknownError`                 | 9996     | Lỗi chưa xác định                                   |
-| `microphonePermissionDenied`   | 9999     | Chưa cấp quyền microphone                           |
-
-#### Bảng tổng hợp trạng thái do Nhà mạng viễn thông trả về
-
-| Case                     | rawValue |      endedBy      | Ý nghĩa                       |
-| :----------------------- | :------: | :---------------: | :---------------------------- |
-| `destinationNotFound`    |   2028   |    `nhà mạng`     | Không tìm thấy số đích        |
-| `destinationGone`        |   2033   |    `nhà mạng`     | Số đích không còn tồn tại     |
-| `temporarilyUnavailable` |   2014   |    `nhà mạng`     | Không liên lạc được           |
-| `transmissionError`      |   2042   |    `nhà mạng`     | Lỗi đường truyền              |
-| `busy`                   |   1001   |     `callee`      | Máy bận                       |
-| `decline`                |   2013   |     `callee`      | Từ chối cuộc gọi              |
-| `recipientAbsent`        |   2034   |     `callee`      | Người nhận vắng mặt           |
-| `recipientBlocksCalls`   |   2027   |     `callee`      | Người nhận chặn cuộc gọi      |
-| `normaly`                |   1000   | `caller`/`callee` | Cuộc gọi kết thúc bình thường |
-
-Bảng mã trên cũng dùng cho lỗi trả về từ các hàm SDK: lỗi là `NSError` với `code` trùng `rawValue` tương ứng.
-
-```swift
-VBotPhone.sharedInstance.startOutgoingCall(
-    displayName: "Nguyễn Văn A",
-    number: "0901234567",
-    hotline: "1900xxxx"
-) { success, error in
-    guard let error = error else { return }
-
-    if error.code == VBotEndCallReason.anotherCallInProgress.rawValue {
-        // Đang có cuộc gọi khác
-    }
-    print("Gọi đi thất bại: \(error.localizedDescription)")
-}
-```
-
-::: tip Đối chiếu với Android SDK
-Android SDK dùng enum `VBotEndCallReason` với **tên case và mã số giống hoàn toàn** bảng trên, nên logic xử lý mã lỗi dùng chung được cho cả hai nền tảng.
-:::
-
----
-
-## Sử dụng với Objective-C
-
-SDK tương thích hoàn toàn để sử dụng từ dự án Objective-C.
-
-### 1. Import Module
-
-Import module trong tệp `.m` hoặc `.mm` của bạn:
-
-```objc
-@import VBotPhoneSDK;
-```
-
-### 2. Khởi tạo SDK trong AppDelegate
-
-```objc
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    NSData *iconData = UIImagePNGRepresentation([UIImage imageNamed:@"callkit-icon"]);
-
-    VBotConfig *config = [[VBotConfig alloc] initWithSupportPopupCall:NO
-                                               includesCallsInRecents:YES
-                                                iconTemplateImageData:iconData
-                                                          environment:VBotEnvironmentProduction
-                                                        customBaseUrl:nil];
-
-    [[VBotPhone sharedInstance] setupWith:config];
-    return YES;
-}
-```
-
-### 3. Thực hiện cuộc gọi đi (Outgoing Call)
-
-```objc
-[[VBotPhone sharedInstance] startOutgoingCallWithDisplayName:@"Nguyễn Văn A"
-                                                      number:@"0901234567"
-                                                     hotline:@"1900xxxx"
-                                              externalCallId:@"ext-call-123" // nil nếu không sử dụng
-                                                  completion:^(BOOL success, NSError * _Nullable error) {
-        if (success) {
-            NSLog(@"Gọi đi thành công");
-        } else {
-            NSLog(@"Gọi đi thất bại với lỗi: %@", error.localizedDescription);
-        }
-    }];
-```
-
-#### 4. Nhận sự kiện cuộc gọi qua Delegate
-
-```objc
+```objc [Objective-C]
 @interface ViewController () <VBotPhoneDelegate>
 @end
 
@@ -526,3 +176,12 @@ Import module trong tệp `.m` hoặc `.mm` của bạn:
 
 @end
 ```
+
+:::
+
+---
+
+**Xem thêm:**
+- [Mã lỗi & Enum](/ios-sdk/ma-loi) — Danh sách đầy đủ `VBotEndCallReason`, trạng thái nhà mạng và xử lý `NSError`
+- [Thông báo đẩy](/ios-sdk/push-notification) — Tạo chứng chỉ VoIP và cấu hình nhận cuộc gọi đến
+- [Changelog](/ios-sdk/changelog) — Lịch sử các phiên bản `1.x`

@@ -11,7 +11,33 @@ const props = withDefaults(
   }
 )
 
-const { page, frontmatter, site } = useData()
+const { page, frontmatter, site, lang, localeIndex } = useData()
+
+const isEnglish = computed(() => localeIndex.value === 'en' || lang.value.startsWith('en'))
+
+const labels = computed(() =>
+  isEnglish.value
+    ? {
+        copy: 'Copy Markdown',
+        copied: 'Copied!',
+        tooltip: 'Copy full page as Markdown',
+        tooltipCopied: 'Copied content to Clipboard!',
+        ariaCopy: 'Copy full page as Markdown',
+        ariaCopied: 'Copied Markdown',
+        fetchWarn: '[CopyPageButton] Failed to fetch raw markdown, using DOM text fallback:',
+        copyError: '[CopyPageButton] Copy failed:'
+      }
+    : {
+        copy: 'Sao chép Markdown',
+        copied: 'Đã sao chép!',
+        tooltip: 'Sao chép toàn bộ trang dạng Markdown',
+        tooltipCopied: 'Đã sao chép nội dung vào Clipboard!',
+        ariaCopy: 'Sao chép toàn bộ trang dạng Markdown',
+        ariaCopied: 'Đã sao chép Markdown',
+        fetchWarn: '[CopyPageButton] Không thể tải raw markdown, dùng fallback DOM text:',
+        copyError: '[CopyPageButton] Lỗi sao chép:'
+      }
+)
 
 const copied = ref(false)
 const loading = ref(false)
@@ -25,8 +51,8 @@ const isDoc = computed(() => {
 })
 
 function cleanMarkdown(raw: string): string {
-  // Loại bỏ frontmatter chỉ chứa 'outline: deep' của VitePress để văn bản sạch hơn cho AI
-  let cleaned = raw.replace(/^---\r?\noutline:\s*deep\r?\n---\r?\n+/, '')
+  // Loại bỏ YAML frontmatter để văn bản sạch hơn cho AI
+  const cleaned = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, '')
   return cleaned.trim()
 }
 
@@ -64,7 +90,7 @@ async function copyPageMarkdown() {
       copied.value = false
     }, 2500)
   } catch (err) {
-    console.warn('[CopyPageButton] Không thể tải raw markdown, dùng fallback DOM text:', err)
+    console.warn(labels.value.fetchWarn, err)
     try {
       const docEl = document.querySelector('.vp-doc')
       const fallbackText = docEl ? (docEl as HTMLElement).innerText : ''
@@ -76,7 +102,7 @@ async function copyPageMarkdown() {
         }, 2500)
       }
     } catch (fallbackErr) {
-      console.error('[CopyPageButton] Lỗi sao chép:', fallbackErr)
+      console.error(labels.value.copyError, fallbackErr)
     }
   } finally {
     loading.value = false
@@ -91,8 +117,8 @@ async function copyPageMarkdown() {
       class="copy-page-btn"
       :class="{ 'is-copied': copied, 'is-loading': loading }"
       @click="copyPageMarkdown"
-      :title="copied ? 'Đã sao chép nội dung vào Clipboard!' : 'Sao chép toàn bộ trang dạng Markdown'"
-      :aria-label="copied ? 'Đã sao chép Markdown' : 'Sao chép toàn bộ trang dạng Markdown'"
+      :title="copied ? labels.tooltipCopied : labels.tooltip"
+      :aria-label="copied ? labels.ariaCopied : labels.ariaCopy"
     >
       <!-- Loading Spinner -->
       <svg
@@ -137,7 +163,7 @@ async function copyPageMarkdown() {
       </svg>
 
       <span class="btn-label">
-        {{ copied ? 'Đã sao chép!' : 'Sao chép Markdown' }}
+        {{ copied ? labels.copied : labels.copy }}
       </span>
     </button>
   </div>

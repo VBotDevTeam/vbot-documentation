@@ -1,12 +1,18 @@
 <script setup>
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vitepress'
+import { useData, useRoute, useRouter, withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import CopyPageButton from './CopyPageButton.vue'
+import { resolveOpenApiVersionPath } from '../i18n/route-map'
 
 const { Layout } = DefaultTheme
+const { lang, localeIndex, site } = useData()
 const route = useRoute()
 const router = useRouter()
+
+const isEnglish = computed(() => {
+  return localeIndex.value === 'en' || lang.value.startsWith('en')
+})
 
 // Check if we are on an OpenAPI page
 const isOpenApi = computed(() => {
@@ -22,20 +28,21 @@ const currentVersion = computed(() => {
 
 const changeVersion = (event) => {
   const version = event.target.value
-  const currentPath = route.path
-  
-  // Replace version in path
-  let newPath = currentPath
-  if (currentPath.includes('/open-api/v2/')) {
-    newPath = currentPath.replace('/open-api/v2/', `/open-api/${version}/`)
-  } else if (currentPath.includes('/open-api/v3/')) {
-    newPath = currentPath.replace('/open-api/v3/', `/open-api/${version}/`)
-  } else {
-    newPath = `/open-api/${version}/introduction`
+  const base = site.value.base || '/'
+  let currentPath = route.path
+
+  if (base !== '/' && currentPath.startsWith(base)) {
+    currentPath = '/' + currentPath.slice(base.length)
   }
-  
-  // Route to the new version path
-  router.go(newPath)
+
+  const target = resolveOpenApiVersionPath(
+    currentPath,
+    version,
+    localeIndex.value,
+    !!site.value.cleanUrls
+  )
+
+  router.go(withBase(target))
 }
 </script>
 
@@ -43,8 +50,14 @@ const changeVersion = (event) => {
   <Layout>
     <template #sidebar-nav-before>
       <div v-if="isOpenApi" class="version-select-container">
-        <select id="version-select" :value="currentVersion" @change="changeVersion" class="version-select">
-          <option value="v3">v3 (Latest)</option>
+        <select
+          id="version-select"
+          :value="currentVersion"
+          :aria-label="isEnglish ? 'Open API Version' : 'Phiên bản Open API'"
+          @change="changeVersion"
+          class="version-select"
+        >
+          <option value="v3">{{ isEnglish ? 'v3 (Latest)' : 'v3 (Mới nhất)' }}</option>
           <option value="v2">v2</option>
         </select>
       </div>

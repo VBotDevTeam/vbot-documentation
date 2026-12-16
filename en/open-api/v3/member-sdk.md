@@ -125,7 +125,7 @@ This API endpoint helps your partner backend automatically obtain a JWT token fo
 
 **Header**
 
-| Parameter | Value  | Description                       |
+| Parameter | Type   | Description                       |
 | --------- | ------ | --------------------------------- |
 | X-API-Key | String | Partner API Key (Token Open API)  |
 

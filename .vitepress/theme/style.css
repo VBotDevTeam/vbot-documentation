@@ -49,8 +49,8 @@
   --vp-custom-block-tip-code-bg: var(--vp-c-tip-soft);
 
   /* Important Blocks (Technical Sky-Blue — overrides default VitePress purple) */
-  --vp-c-important-1: #0284c7;
-  --vp-c-important-2: #0369a1;
+  --vp-c-important-1: #0369a1;
+  --vp-c-important-2: #0284c7;
   --vp-c-important-3: #0ea5e9;
   --vp-c-important-soft: rgba(2, 132, 199, 0.1);
 
@@ -291,19 +291,19 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffffff;
-  background: #16a34a;
+  background: #15803d;
 }
 
 .api-method.method-get {
-  background: #0284c7;
+  background: #0369a1;
 }
 
 .api-method.method-post {
-  background: #16a34a;
+  background: #15803d;
 }
 
 .api-method.method-put {
-  background: #d97706;
+  background: #b45309;
 }
 
 .api-method.method-delete {

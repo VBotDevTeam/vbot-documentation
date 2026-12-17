@@ -174,6 +174,20 @@
   font-weight: 600;
 }
 
+/* Expose Language Switcher & Appearance Toggle on medium-wide desktops (900px–1279px)
+   instead of collapsing them into the "..." (VPNavBarExtra) overflow menu. */
+@media (min-width: 900px) {
+  .VPNavBar .content-body .VPNavBarTranslations,
+  .VPNavBar .content-body .VPNavBarAppearance {
+    display: flex;
+    align-items: center;
+  }
+
+  .VPNavBar .content-body .VPNavBarExtra {
+    display: none;
+  }
+}
+
 #VPSidebarNav .VPSidebarItem.is-active > .item > .link > .text {
   color: var(--vp-c-brand-1);
   font-weight: 600;

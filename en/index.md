@@ -3,15 +3,15 @@
 layout: home
 
 hero:
-  name: "VBot AI Contact Center!"
+  name: "VBot Developer Docs"
   text:
-  tagline: A multi-functional AI contact center solution for comprehensive digital transformation.
+  tagline: REST APIs, real-time webhooks, and cross-platform SDKs for enterprise communications.
   actions:
     - theme: brand
       text: Open API v3
       link: /en/open-api/v3/introduction.html
     - theme: alt
-      text: SDK v2.0 Beta (Staging)
+      text: SDK v2.0 Beta
       link: /en/v2-beta/overview.html
 
   image:

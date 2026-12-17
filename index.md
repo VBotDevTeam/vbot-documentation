@@ -3,15 +3,15 @@
 layout: home
 
 hero:
-  name: "VBot tổng đài AI đa tính năng!"
+  name: "Tài liệu tích hợp VBot"
   text:
-  tagline: Giải pháp tổng đài AI đa chức năng giúp doanh nghiệp chuyển đổi số một cách toàn diện.
+  tagline: REST API, Webhooks và SDK đa nền tảng cho hệ thống liên lạc doanh nghiệp.
   actions:
     - theme: brand
       text: Open API v3
       link: /open-api/v3/introduction.html
     - theme: alt
-      text: SDK v2.0 Beta (Staging)
+      text: SDK v2.0 Beta
       link: /v2-beta/gioi-thieu.html
 
   image:

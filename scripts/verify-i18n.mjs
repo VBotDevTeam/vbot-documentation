@@ -16,7 +16,6 @@ import {
 } from '../.vitepress/i18n/route-map.ts';
 import {
   HOME_PRODUCT_TRACKS,
-  HOME_VERSION_MATRIX,
   getSidebarCrossLinks,
 } from '../.vitepress/i18n/hub-config.ts';
 
@@ -1871,7 +1870,7 @@ export function verifyProductVersioningAndHub(
     }
   }
 
-  // 4. Validate hub-config.ts (HOME_VERSION_MATRIX, HOME_PRODUCT_TRACKS, getSidebarCrossLinks)
+  // 4. Validate hub-config.ts (HOME_PRODUCT_TRACKS + versionLinks, getSidebarCrossLinks)
   const validateHubLinkPair = (viLink, enLink, label) => {
     if (typeof viLink !== 'string' || typeof enLink !== 'string') {
       errors.push(`[Check 1] ${label} must define both viLink and enLink strings.`);
@@ -1923,27 +1922,6 @@ export function verifyProductVersioningAndHub(
     }
   };
 
-  if (!Array.isArray(HOME_VERSION_MATRIX) || HOME_VERSION_MATRIX.length === 0) {
-    errors.push('[Check 1] HOME_VERSION_MATRIX must be a non-empty array.');
-  } else {
-    HOME_VERSION_MATRIX.forEach((item, idx) => {
-      const label = `hub-config.HOME_VERSION_MATRIX[${idx}]`;
-      if (!PRODUCT_CONTEXTS[item?.productId]) {
-        errors.push(`[Check 1] ${label}.productId "${item?.productId}" is invalid.`);
-      }
-      if (!VALID_VERSION_TONES.has(item?.tone)) {
-        errors.push(`[Check 1] ${label}.tone "${item?.tone}" is invalid.`);
-      }
-      checkVietnameseTextHygiene(`${label}.title.vi`, item?.title?.vi, errors);
-      checkEnglishTextHygiene(`${label}.title.en`, item?.title?.en, errors);
-      checkVietnameseTextHygiene(`${label}.subtitle.vi`, item?.subtitle?.vi, errors);
-      checkEnglishTextHygiene(`${label}.subtitle.en`, item?.subtitle?.en, errors);
-      checkVietnameseTextHygiene(`${label}.badge.vi`, item?.badge?.vi, errors);
-      checkEnglishTextHygiene(`${label}.badge.en`, item?.badge?.en, errors);
-      validateHubLinkPair(item?.viLink, item?.enLink, label);
-    });
-  }
-
   if (!Array.isArray(HOME_PRODUCT_TRACKS) || HOME_PRODUCT_TRACKS.length === 0) {
     errors.push('[Check 1] HOME_PRODUCT_TRACKS must be a non-empty array.');
   } else {
@@ -1963,14 +1941,22 @@ export function verifyProductVersioningAndHub(
         checkEnglishTextHygiene(`${cardLabel}.title.en`, card?.title?.en, errors);
         checkVietnameseTextHygiene(`${cardLabel}.description.vi`, card?.description?.vi, errors);
         checkEnglishTextHygiene(`${cardLabel}.description.en`, card?.description?.en, errors);
-        if (card?.badge) {
-          checkVietnameseTextHygiene(`${cardLabel}.badge.vi`, card.badge.vi, errors);
-          checkEnglishTextHygiene(`${cardLabel}.badge.en`, card.badge.en, errors);
-        }
-        if (card?.tone !== undefined && !VALID_VERSION_TONES.has(card.tone)) {
-          errors.push(`[Check 1] ${cardLabel}.tone "${card.tone}" is invalid.`);
-        }
         validateHubLinkPair(card?.viLink, card?.enLink, cardLabel);
+        if (card?.versionLinks !== undefined) {
+          if (!Array.isArray(card.versionLinks) || card.versionLinks.length === 0) {
+            errors.push(`[Check 1] ${cardLabel}.versionLinks must be a non-empty array when present.`);
+          } else {
+            card.versionLinks.forEach((ver, vIdx) => {
+              const verLabel = `${cardLabel}.versionLinks[${vIdx}]`;
+              checkVietnameseTextHygiene(`${verLabel}.label.vi`, ver?.label?.vi, errors);
+              checkEnglishTextHygiene(`${verLabel}.label.en`, ver?.label?.en, errors);
+              if (ver?.tone !== undefined && !VALID_VERSION_TONES.has(ver.tone)) {
+                errors.push(`[Check 1] ${verLabel}.tone "${ver.tone}" is invalid.`);
+              }
+              validateHubLinkPair(ver?.viLink, ver?.enLink, verLabel);
+            });
+          }
+        }
       });
     });
   }

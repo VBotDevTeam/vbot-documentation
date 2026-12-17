@@ -35,7 +35,7 @@ vbot-documentation/
 │   ├── config.mts           # ⚙️  Cấu hình VitePress (Google Fonts, locales root/en, Top Nav dropdowns, 13 cặp multi-sidebars + /web/web-phone, search, resolveId)
 │   ├── i18n/
 │   │   ├── route-map.ts     # 🌐 Ánh xạ VI ↔ EN (24 cặp đổi slug), 7 trang ngoài phạm vi, Open API v2/v3 & Version Registry (PRODUCT_CONTEXTS 8 contexts, resolveProductContext, resolveProductVersionPath)
-│   │   └── hub-config.ts    # 🧭 Single Source of Truth cho HomeDeveloperHub & SidebarFooterLinks (HOME_VERSION_MATRIX, HOME_PRODUCT_TRACKS, getSidebarCrossLinks)
+│   │   └── hub-config.ts    # 🧭 Single Source of Truth cho HomeDeveloperHub & SidebarFooterLinks (HOME_PRODUCT_TRACKS + versionLinks, getSidebarCrossLinks)
 │   ├── theme/
 │   │   ├── composables/
 │   │   │   └── langs.ts     # 🌐 Override useLangs() hỗ trợ chuyển ngôn ngữ theo route-map
@@ -43,7 +43,7 @@ vbot-documentation/
 │   │   │   ├── SidebarVersionSwitcher.vue # 🔀 Custom Popover Kiểu A (N versions) ở #sidebar-nav-before (thẻ tĩnh khi 1 version)
 │   │   │   ├── DocContextHeader.vue       # 🏷️  Breadcrumb ngữ cảnh + status pill + CopyPageButton mobile ở #doc-before
 │   │   │   ├── SidebarFooterLinks.vue     # 🔗 Liên kết chéo dùng chung ở #sidebar-nav-after (tách khỏi VPDocFooter Prev/Next)
-│   │   │   └── HomeDeveloperHub.vue       # 🏠 VBot Developer Hub (Ma trận Phiên bản + 3 Dải sản phẩm) ở #home-features-before
+│   │   │   └── HomeDeveloperHub.vue       # 🏠 VBot Developer Hub (2 dải sản phẩm B2B & link phiên bản gọn) ở #home-features-before
 │   │   ├── MyLayout.vue     # 🧩 Layout chính: tích hợp 4 component mới & CopyPageButton mode="aside"
 │   │   ├── CopyPageButton.vue # 📋 Nút sao chép Markdown song ngữ (VI/EN)
 │   │   ├── index.ts         # Theme entry — extends DefaultTheme
@@ -205,7 +205,7 @@ Tài liệu REST API cho backend integration, chia thành hai phiên bản `open
   - `resolveLocalePath()` & `resolveOpenApiVersionPath()`: Chuẩn hoá path (kể cả khi có base `/vbot-documentation/`), giữ đúng locale hiện tại khi đổi Open API `v2` ↔ `v3` và fallback trang độc quyền `v3` (`action-timeline`, `call-session`, `campaign-sdk-member`) về `introduction`, hoặc trang độc quyền `v2` (`customer-group`, `customer-status`, `customer-type`) về `customers`.
   - `PRODUCT_CONTEXTS`, `resolveProductContext()`, `resolveProductVersionPath()`: Registry gồm **8 `ProductId`** (`open-api`, `android-sdk`, `ios-sdk`, `web-sdk`, `flutter-sdk`, `v2-beta-overview`, `shared-provisioning`, `widgets`), nhận diện đúng sản phẩm + phiên bản đang đọc trên cả VI và EN, và ánh xạ chuyển đổi N phiên bản hai chiều (`open-api` `v3` ↔ `v2`, `android-sdk`/`ios-sdk`/`web-sdk` `1.x` ↔ `2.0-beta`, fallback an toàn với trang độc quyền, trả về path không kèm `/vbot-documentation/`).
 - **Dữ liệu Hub & Liên kết chéo khai báo (`.vitepress/i18n/hub-config.ts`):**
-  - Khai báo tập trung `HOME_VERSION_MATRIX` (4 dòng trạng thái phiên bản), `HOME_PRODUCT_TRACKS` (3 dải sản phẩm), và `getSidebarCrossLinks(productId)` cho `HomeDeveloperHub.vue` và `SidebarFooterLinks.vue`. Mọi URL đều được `scripts/verify-i18n.mjs` kiểm chứng tự động 100% file `.md` tồn tại và đối xứng VI ↔ EN.
+  - Khai báo tập trung `HOME_PRODUCT_TRACKS` (2 dải sản phẩm B2B: `Backend & Tích hợp Hệ thống` và `Client SDKs`, gắn thẳng `versionLinks` ngay trên thẻ) và `getSidebarCrossLinks(productId)` cho `HomeDeveloperHub.vue` và `SidebarFooterLinks.vue`. Mọi URL đều được `scripts/verify-i18n.mjs` kiểm chứng tự động 100% file `.md` tồn tại và đối xứng VI ↔ EN.
 - **Đồng bộ nút đổi ngôn ngữ (`.vitepress/theme/composables/langs.ts`):**
   - Override `useLangs()` của VitePress và nối qua Vite plugin `resolveId` (`vbot-custom-langs`) trong `.vitepress/config.mts`, giúp nút đổi ngôn ngữ trên Desktop (`VPNavBarTranslations`), Tablet (`VPNavBarExtra`) và Mobile (`VPNavScreenTranslations`) chuyển chính xác giữa các cặp slug khác tên.
 - **UI & Tìm kiếm song ngữ (`.vitepress/theme/`):**
@@ -213,7 +213,7 @@ Tài liệu REST API cho backend integration, chia thành hai phiên bản `open
     - `SidebarVersionSwitcher.vue` (`#sidebar-nav-before`): Custom Popover **Kiểu A** hỗ trợ N phiên bản cho `open-api`, `android-sdk`, `ios-sdk`, `web-sdk` (hỗ trợ bàn phím `Escape`/Arrow, đóng khi click ngoài, cuộn dọc khi nhiều phiên bản); tự chuyển sang thẻ tĩnh `.vbot-ctx-card` cho các ngữ cảnh 1 phiên bản (`flutter-sdk`, `v2-beta-overview`, `shared-provisioning`, `widgets`) và ẩn trên trang chủ/404/fallback.
     - `DocContextHeader.vue` (`#doc-before`): Hiển thị Breadcrumb (`category / name`) + Status Pill đồng bộ màu bên trái và `<CopyPageButton mode="top" />` bên phải (trên trang fallback ngoài sidebar vẫn giữ nút Copy ở mobile/tablet).
     - `SidebarFooterLinks.vue` (`#sidebar-nav-after`): Render liên kết dùng chung (`Backend Token Provisioning`, `Quick Switch Platform`) tách biệt khỏi `VPDocFooter` Prev/Next.
-    - `HomeDeveloperHub.vue` (`#home-features-before`): Render Ma trận Phiên bản và 3 Dải sản phẩm trên `index.md` & `en/index.md`.
+    - `HomeDeveloperHub.vue` (`#home-features-before`): Render 2 dải sản phẩm B2B tinh gọn với đường dẫn thẳng phiên bản ngay tại đáy thẻ trên `index.md` & `en/index.md`.
   - `.vitepress/theme/CopyPageButton.vue`: Hỗ trợ nhãn VI/EN theo `localeIndex`/`lang`, tải file `.md` gốc (được hook `buildEnd` trong `.vitepress/config.mts` copy vào `.vitepress/dist/`).
   - `search.options.locales`: Cấu hình local search tách riêng cho `root` (tiếng Việt) và `en` (tiếng Anh).
 - **Backlog hình ảnh:** Theo dõi tại `docs/plans/english-assets-backlog.md` (14 ảnh cần Việt → Anh hóa, 12 ảnh giữ nguyên).
@@ -297,7 +297,7 @@ Mỗi API endpoint được tổ chức theo pattern:
 - **Bảng màu VBot Emerald (Light & Dark):** Định nghĩa đầy đủ `--vp-c-brand-1/2/3/soft` (`#15803d`/`#19b24f`/`#16a34a` ở Light; `#4ade80`/`#22c55e`/`#16a34a` ở Dark), `--vp-button-brand-*`, `--vp-c-tip-*`, và ghi đè `--vp-c-important-*` sang tông xanh dương kỹ thuật (`#0284c7` / `#38bdf8`) — loại bỏ hoàn toàn sắc indigo/tím mặc định của VitePress.
 - **Typography & Layout:** `--vp-font-family-base` dùng `Be Vietnam Pro` + `Inter`, `--vp-font-family-mono` dùng `JetBrains Mono` (nạp từ Google Fonts trong `.vitepress/config.mts`); `--vp-layout-max-width: 1520px`, `.VPDoc.has-aside .content-container` mở rộng `max-width: 860px` ở màn hình `>=1280px`.
 - **Status Pills & Docs Polish:** Bộ utility pill chuẩn hoá (`.vbot-pill--stable`, `.vbot-pill--beta`, `.vbot-pill--legacy`, `.vbot-pill--archived`), `.api-container` (border nhấn theo `.method-get`/`.method-post`/`.method-put`/`.method-delete`, `overflow-x: auto`, xuống dòng an toàn trên mobile), `.vp-doc table`, `.highlight-text`, `.note`.
-- **Homepage Hero & Developer Hub:** Gradient xanh ngọc → xanh dương kỹ thuật (`--vp-home-hero-name-background`, `--vp-home-hero-image-background-image`), kết hợp 2 Hero CTA (`Open API v3`, `SDK v2.0 Beta (Staging)`) và `HomeDeveloperHub.vue` ở `#home-features-before` (không dùng khối `features:` lặp trong `index.md` / `en/index.md`).
+- **Homepage Hero & Developer Hub:** Gradient xanh ngọc → xanh dương kỹ thuật (`--vp-home-hero-name-background`, `--vp-home-hero-image-background-image`), kết hợp 2 Hero CTA (`Open API v3`, `SDK v2.0 Beta`) và `HomeDeveloperHub.vue` ở `#home-features-before` (không dùng khối `features:` lặp trong `index.md` / `en/index.md`).
 
 ---
 

@@ -8,6 +8,10 @@ Tài liệu này hướng dẫn quy trình phát triển và tích hợp ở ph�
 
 Để thành viên (nhân viên) có thể đăng nhập SDK và thực hiện cuộc gọi thành công, hệ thống của bạn cần phối hợp xử lý chuỗi API nghiệp vụ VBot dưới đây.
 
+::: tip Dành cho Web SDK v2.0 Beta (Staging)
+Quy trình `POST /api/sdk/tokenSdk` bên dưới áp dụng cho **SDK 1.x (Production)** và **Mobile SDK v2.0 Beta**. Nếu bạn đang tích hợp **Web SDK v2.0 Beta (`@vbot-meet/*`)** trên Staging, vui lòng xem hướng dẫn cấp `accessToken` qua endpoint `POST /api/v1/sdk/token` tại [Bắt đầu nhanh & CDN — Web SDK Beta](/v2-beta/web-sdk/bat-dau-nhanh).
+:::
+
 ---
 
 ## Điều kiện bắt buộc để gọi điện thành công

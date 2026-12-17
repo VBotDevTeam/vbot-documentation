@@ -92,10 +92,12 @@ async function selectVersion(versionId: string) {
 }
 
 async function onTriggerKeydown(event: KeyboardEvent) {
-  if (event.key === 'ArrowDown' && !isOpen.value) {
+  if (event.key === 'ArrowDown') {
     event.preventDefault()
-    isOpen.value = true
-    await nextTick()
+    if (!isOpen.value) {
+      isOpen.value = true
+      await nextTick()
+    }
     const firstOption = menuRef.value?.querySelector<HTMLButtonElement>('button[role="option"]')
     firstOption?.focus()
   }
@@ -148,12 +150,13 @@ watch(
 )
 
 onMounted(() => {
-  document.addEventListener('click', handleDocumentClick)
+  // Capture phase ensures clicks inside VitePress VPSidebar (@click.stop) also close the popover.
+  document.addEventListener('click', handleDocumentClick, true)
   document.addEventListener('keydown', handleDocumentKeydown)
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('click', handleDocumentClick, true)
   document.removeEventListener('keydown', handleDocumentKeydown)
 })
 </script>

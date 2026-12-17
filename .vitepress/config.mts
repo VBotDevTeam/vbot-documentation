@@ -36,15 +36,19 @@ const VI_SIDEBAR_TEXT = {
   campaignCustomField: "Trường tùy chỉnh",
   campaignTemplate: "Kịch bản gọi",
   campaignCdr: "Lịch sử gọi",
-  webGroup: "Web",
+  webSdk: "Web SDK",
   webQuickStart: "Bắt đầu nhanh & Cấu hình",
   webReference: "Tham chiếu API & Mã lỗi",
   webFrameworks: "Headless, Theme & Framework",
+  provisioningGroup: "Backend Provisioning",
   backendProvisioning: "Cấu hình Backend (Token)",
+  widgetsGroup: "Widgets",
   quickDialWidget: "Quick Dial Widget",
   androidSdk: "Android SDK",
   iosSdk: "iOS SDK",
   flutterSdk: "Flutter SDK",
+  openApiGroup: "Open API",
+  clientSdksGroup: "Client SDKs",
   installation: "Cài đặt",
   initialization: "Khởi tạo & Kết nối",
   calls: "Cuộc gọi",
@@ -53,16 +57,19 @@ const VI_SIDEBAR_TEXT = {
   integrationGuide: "Hướng dẫn tích hợp",
   v2Beta: "SDK v2.0 Beta (Staging)",
   overviewQuickStart: "Tổng quan & Bắt đầu nhanh",
+  betaPlatformsGroup: "Nền tảng SDK Beta",
   webSdkBeta: "Web SDK Beta",
   androidSdkBeta: "Android SDK v2.0 Beta",
   iosSdkBeta: "iOS SDK v2.0 Beta",
+  betaGettingStarted: "Bắt đầu",
+  betaFeatures: "Tính năng",
+  betaReference: "Tham chiếu",
   webBetaQuickStart: "Bắt đầu nhanh & CDN",
   webBetaNpm: "Tích hợp npm",
   apiReference: "Tham chiếu API",
   onlineMeetings: "Phòng họp trực tuyến",
   customUi: "Tùy biến giao diện",
   upgradeChangelog: "Nâng cấp & Changelog",
-  stableDocs: "Tài liệu Ổn định (Production)",
   webSdk1x: "Web SDK (1.x)",
   androidSdk1x: "Android SDK (1.x)",
   iosSdk1x: "iOS SDK (1.x)",
@@ -100,15 +107,19 @@ const EN_SIDEBAR_TEXT: Record<keyof typeof VI_SIDEBAR_TEXT, string> = {
   campaignCustomField: "Custom Fields",
   campaignTemplate: "Call Templates",
   campaignCdr: "Call Logs",
-  webGroup: "Web",
+  webSdk: "Web SDK",
   webQuickStart: "Quick Start & Configuration",
   webReference: "API Reference & Error Codes",
   webFrameworks: "Headless, Theme & Frameworks",
+  provisioningGroup: "Backend Provisioning",
   backendProvisioning: "Backend Provisioning (Token)",
+  widgetsGroup: "Widgets",
   quickDialWidget: "Quick Dial Widget",
   androidSdk: "Android SDK",
   iosSdk: "iOS SDK",
   flutterSdk: "Flutter SDK",
+  openApiGroup: "Open API",
+  clientSdksGroup: "Client SDKs",
   installation: "Installation",
   initialization: "Initialization & Connection",
   calls: "Calls",
@@ -117,16 +128,19 @@ const EN_SIDEBAR_TEXT: Record<keyof typeof VI_SIDEBAR_TEXT, string> = {
   integrationGuide: "Integration Guide",
   v2Beta: "SDK v2.0 Beta (Staging)",
   overviewQuickStart: "Overview & Quick Start",
+  betaPlatformsGroup: "Beta SDK Platforms",
   webSdkBeta: "Web SDK Beta",
   androidSdkBeta: "Android SDK v2.0 Beta",
   iosSdkBeta: "iOS SDK v2.0 Beta",
+  betaGettingStarted: "Getting Started",
+  betaFeatures: "Features",
+  betaReference: "Reference",
   webBetaQuickStart: "Quick Start & CDN",
   webBetaNpm: "npm Integration",
   apiReference: "API Reference",
   onlineMeetings: "Online Meetings",
   customUi: "Custom UI",
   upgradeChangelog: "Upgrade & Changelog",
-  stableDocs: "Stable Documentation (Production)",
   webSdk1x: "Web SDK (1.x)",
   androidSdk1x: "Android SDK (1.x)",
   iosSdk1x: "iOS SDK (1.x)",
@@ -135,6 +149,39 @@ const EN_SIDEBAR_TEXT: Record<keyof typeof VI_SIDEBAR_TEXT, string> = {
 const SIDEBAR_TEXT = {
   vi: VI_SIDEBAR_TEXT,
   en: EN_SIDEBAR_TEXT,
+} as const;
+
+const VI_NAV_TEXT = {
+  openApi: "Open API",
+  openApiV3: "Open API v3 (Mới nhất)",
+  openApiV2: "Open API v2 (Cũ)",
+  sdks: "SDKs",
+  webSdk: "Web SDK",
+  androidSdk: "Android SDK",
+  iosSdk: "iOS SDK",
+  flutterSdk: "Flutter SDK",
+  v2BetaOverview: "Tổng quan v2.0 Beta",
+  backendProvisioning: "Cấp SDK Token (Backend)",
+  widgets: "Widgets",
+} as const;
+
+const EN_NAV_TEXT: Record<keyof typeof VI_NAV_TEXT, string> = {
+  openApi: "Open API",
+  openApiV3: "Open API v3 (Latest)",
+  openApiV2: "Open API v2 (Legacy)",
+  sdks: "SDKs",
+  webSdk: "Web SDK",
+  androidSdk: "Android SDK",
+  iosSdk: "iOS SDK",
+  flutterSdk: "Flutter SDK",
+  v2BetaOverview: "v2.0 Beta Overview",
+  backendProvisioning: "Backend Token Provisioning",
+  widgets: "Widgets",
+};
+
+const NAV_TEXT = {
+  vi: VI_NAV_TEXT,
+  en: EN_NAV_TEXT,
 } as const;
 
 function localeLink(viRelativePath: string, lang: LocaleLang): string {
@@ -146,50 +193,85 @@ function localeLink(viRelativePath: string, lang: LocaleLang): string {
   return enPath ? `/en/${enPath}` : "/en/";
 }
 
-function makeMobileSdk1xItems(
-  platform: "android-sdk" | "ios-sdk",
-  lang: LocaleLang
-): DefaultTheme.SidebarItem[] {
-  const t = SIDEBAR_TEXT[lang];
-  const link = (slug: string) => localeLink(`${platform}/${slug}`, lang);
+function getNav(lang: LocaleLang): DefaultTheme.NavItem[] {
+  const n = NAV_TEXT[lang];
+  const prefix = lang === "en" ? "/en" : "";
+  const link = (viPath: string) => localeLink(viPath, lang);
 
   return [
-    { text: t.installation, link: link("cau-hinh-sdk") },
-    { text: t.initialization, link: link("khoi-tao-sdk") },
-    { text: t.calls, link: link("huong-dan-su-dung") },
-    { text: t.pushNotification, link: link("push-notification") },
-    { text: t.errorCodes, link: link("ma-loi") },
-    { text: t.changelog, link: link("changelog") },
+    {
+      text: n.openApi,
+      activeMatch: `^${prefix}/open-api/`,
+      items: [
+        {
+          text: n.openApiV3,
+          link: link("open-api/v3/introduction"),
+          activeMatch: `^${prefix}/open-api/v3/`,
+        },
+        {
+          text: n.openApiV2,
+          link: link("open-api/v2/introduction"),
+          activeMatch: `^${prefix}/open-api/v2/`,
+        },
+      ],
+    },
+    {
+      text: n.sdks,
+      activeMatch:
+        lang === "vi"
+          ? "^/(?:android-sdk|ios-sdk|flutter-sdk|v2-beta|web/(?!web-quick-dial-widget|web-phone))"
+          : "^/en/(?:android-sdk|ios-sdk|flutter-sdk|v2-beta|web/(?!web-quick-dial-widget))",
+      items: [
+        {
+          text: n.webSdk,
+          link: link("web/web-sdk"),
+          activeMatch: `^${prefix}/web/(?:web-sdk(?:-reference|-frameworks)?|changelog)$`,
+        },
+        {
+          text: n.androidSdk,
+          link: link("android-sdk/cau-hinh-sdk"),
+          activeMatch: `^${prefix}/android-sdk/`,
+        },
+        {
+          text: n.iosSdk,
+          link: link("ios-sdk/cau-hinh-sdk"),
+          activeMatch: `^${prefix}/ios-sdk/`,
+        },
+        {
+          text: n.flutterSdk,
+          link: link("flutter-sdk/huong-dan-tich-hop"),
+          activeMatch: `^${prefix}/flutter-sdk/`,
+        },
+        {
+          text: n.v2BetaOverview,
+          link: link("v2-beta/gioi-thieu"),
+          activeMatch: `^${prefix}/v2-beta/`,
+        },
+        {
+          text: n.backendProvisioning,
+          link: link("web/backend-provisioning"),
+          activeMatch: `^${prefix}/web/backend-provisioning$`,
+        },
+      ],
+    },
+    {
+      text: n.widgets,
+      link: link("web/web-quick-dial-widget"),
+      activeMatch:
+        lang === "vi"
+          ? "^/web/(?:web-quick-dial-widget|web-phone)$"
+          : "^/en/web/web-quick-dial-widget$",
+    },
   ];
 }
 
-function makeMobileSdkBetaItems(
-  platform: "android-sdk" | "ios-sdk",
-  lang: LocaleLang
-): DefaultTheme.SidebarItem[] {
-  const t = SIDEBAR_TEXT[lang];
-  const link = (slug: string) => localeLink(`v2-beta/${platform}/${slug}`, lang);
-
-  return [
-    { text: t.installation, link: link("cau-hinh-sdk") },
-    { text: t.initialization, link: link("khoi-tao-sdk") },
-    { text: t.calls, link: link("cuoc-goi") },
-    { text: t.onlineMeetings, link: link("phong-hop") },
-    { text: t.pushNotification, link: link("push-notification") },
-    { text: t.customUi, link: link("custom-ui") },
-    { text: t.errorCodes, link: link("ma-loi") },
-    { text: t.upgradeChangelog, link: link("changelog") },
-  ];
-}
-
-// https://vitepress.dev/reference/site-config
-function getSidebar(
+function getOpenApiSidebar(
   version: "v2" | "v3",
   lang: LocaleLang
 ): DefaultTheme.SidebarItem[] {
   const t = SIDEBAR_TEXT[lang];
-  const link = (viPath: string) => localeLink(viPath, lang);
-  const apiLink = (slug: string) => link(`open-api/${version}/${slug}`);
+  const apiLink = (slug: string) =>
+    localeLink(`open-api/${version}/${slug}`, lang);
 
   return [
     {
@@ -277,43 +359,141 @@ function getSidebar(
         },
       ],
     },
+  ];
+}
+
+function getWeb1xSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+  const link = (viPath: string) => localeLink(viPath, lang);
+
+  return [
     {
-      text: t.webGroup,
+      text: t.webSdk,
       collapsed: false,
       items: [
         { text: t.webQuickStart, link: link("web/web-sdk") },
         { text: t.webReference, link: link("web/web-sdk-reference") },
         { text: t.webFrameworks, link: link("web/web-sdk-frameworks") },
-        { text: t.backendProvisioning, link: link("web/backend-provisioning") },
-        { text: t.quickDialWidget, link: link("web/web-quick-dial-widget") },
         { text: t.changelog, link: link("web/changelog") },
       ],
     },
+  ];
+}
+
+function getMobile1xSidebar(
+  platform: "android-sdk" | "ios-sdk",
+  lang: LocaleLang
+): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+  const link = (slug: string) => localeLink(`${platform}/${slug}`, lang);
+
+  return [
     {
-      text: t.androidSdk,
+      text: platform === "android-sdk" ? t.androidSdk : t.iosSdk,
       collapsed: false,
-      items: makeMobileSdk1xItems("android-sdk", lang),
+      items: [
+        { text: t.installation, link: link("cau-hinh-sdk") },
+        { text: t.initialization, link: link("khoi-tao-sdk") },
+        { text: t.calls, link: link("huong-dan-su-dung") },
+        { text: t.pushNotification, link: link("push-notification") },
+        { text: t.errorCodes, link: link("ma-loi") },
+        { text: t.changelog, link: link("changelog") },
+      ],
     },
-    {
-      text: t.iosSdk,
-      collapsed: false,
-      items: makeMobileSdk1xItems("ios-sdk", lang),
-    },
+  ];
+}
+
+function getFlutterSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+
+  return [
     {
       text: t.flutterSdk,
       collapsed: false,
       items: [
         {
           text: t.integrationGuide,
-          link: link("flutter-sdk/huong-dan-tich-hop"),
+          link: localeLink("flutter-sdk/huong-dan-tich-hop", lang),
         },
       ],
     },
+  ];
+}
+
+function getBetaPlatformSidebar(
+  platform: "web-sdk" | "android-sdk" | "ios-sdk",
+  lang: LocaleLang
+): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+  const link = (viPath: string) => localeLink(viPath, lang);
+
+  if (platform === "web-sdk") {
+    return [
+      {
+        text: t.webSdkBeta,
+        collapsed: false,
+        items: [
+          {
+            text: t.webBetaQuickStart,
+            link: link("v2-beta/web-sdk/bat-dau-nhanh"),
+          },
+          { text: t.webBetaNpm, link: link("v2-beta/web-sdk/tich-hop-npm") },
+          {
+            text: t.pushNotification,
+            link: link("v2-beta/web-sdk/thong-bao-day"),
+          },
+          { text: t.apiReference, link: link("v2-beta/web-sdk/tham-chieu-api") },
+        ],
+      },
+    ];
+  }
+
+  const betaLink = (slug: string) => link(`v2-beta/${platform}/${slug}`);
+
+  return [
+    {
+      text: t.betaGettingStarted,
+      collapsed: false,
+      items: [
+        { text: t.installation, link: betaLink("cau-hinh-sdk") },
+        { text: t.initialization, link: betaLink("khoi-tao-sdk") },
+      ],
+    },
+    {
+      text: t.betaFeatures,
+      collapsed: false,
+      items: [
+        { text: t.calls, link: betaLink("cuoc-goi") },
+        { text: t.onlineMeetings, link: betaLink("phong-hop") },
+        { text: t.pushNotification, link: betaLink("push-notification") },
+        { text: t.customUi, link: betaLink("custom-ui") },
+      ],
+    },
+    {
+      text: t.betaReference,
+      collapsed: false,
+      items: [
+        { text: t.errorCodes, link: betaLink("ma-loi") },
+        { text: t.upgradeChangelog, link: betaLink("changelog") },
+      ],
+    },
+  ];
+}
+
+function getBetaOverviewSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+  const link = (viPath: string) => localeLink(viPath, lang);
+
+  return [
     {
       text: t.v2Beta,
-      collapsed: true,
+      collapsed: false,
+      items: [{ text: t.overviewQuickStart, link: link("v2-beta/gioi-thieu") }],
+    },
+    {
+      text: t.betaPlatformsGroup,
+      collapsed: false,
       items: [
-        { text: t.overviewQuickStart, link: link("v2-beta/gioi-thieu") },
         { text: t.webSdkBeta, link: link("v2-beta/web-sdk/bat-dau-nhanh") },
         {
           text: t.androidSdkBeta,
@@ -325,50 +505,94 @@ function getSidebar(
   ];
 }
 
-function getBetaSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+function getWidgetsSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
   const t = SIDEBAR_TEXT[lang];
-  const link = (viPath: string) => localeLink(viPath, lang);
 
   return [
     {
-      text: t.v2Beta,
+      text: t.widgetsGroup,
       collapsed: false,
       items: [
-        { text: t.overviewQuickStart, link: link("v2-beta/gioi-thieu") },
-      ],
-    },
-    {
-      text: t.webSdkBeta,
-      collapsed: false,
-      items: [
-        { text: t.webBetaQuickStart, link: link("v2-beta/web-sdk/bat-dau-nhanh") },
-        { text: t.webBetaNpm, link: link("v2-beta/web-sdk/tich-hop-npm") },
-        { text: t.pushNotification, link: link("v2-beta/web-sdk/thong-bao-day") },
-        { text: t.apiReference, link: link("v2-beta/web-sdk/tham-chieu-api") },
-      ],
-    },
-    {
-      text: t.androidSdkBeta,
-      collapsed: false,
-      items: makeMobileSdkBetaItems("android-sdk", lang),
-    },
-    {
-      text: t.iosSdkBeta,
-      collapsed: false,
-      items: makeMobileSdkBetaItems("ios-sdk", lang),
-    },
-    {
-      text: t.stableDocs,
-      collapsed: true,
-      items: [
-        { text: t.webSdk1x, link: link("web/web-sdk") },
-        { text: t.androidSdk1x, link: link("android-sdk/cau-hinh-sdk") },
-        { text: t.iosSdk1x, link: link("ios-sdk/cau-hinh-sdk") },
+        {
+          text: t.quickDialWidget,
+          link: localeLink("web/web-quick-dial-widget", lang),
+        },
       ],
     },
   ];
 }
 
+function getProvisioningSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+
+  return [
+    {
+      text: t.provisioningGroup,
+      collapsed: false,
+      items: [
+        {
+          text: t.backendProvisioning,
+          link: localeLink("web/backend-provisioning", lang),
+        },
+      ],
+    },
+  ];
+}
+
+function getFallbackSidebar(lang: LocaleLang): DefaultTheme.SidebarItem[] {
+  const t = SIDEBAR_TEXT[lang];
+  const link = (viPath: string) => localeLink(viPath, lang);
+
+  return [
+    {
+      text: t.openApiGroup,
+      collapsed: false,
+      items: [
+        { text: "Open API v3", link: link("open-api/v3/introduction") },
+        { text: "Open API v2", link: link("open-api/v2/introduction") },
+      ],
+    },
+    {
+      text: t.clientSdksGroup,
+      collapsed: false,
+      items: [
+        { text: t.webSdk1x, link: link("web/web-sdk") },
+        { text: t.androidSdk1x, link: link("android-sdk/cau-hinh-sdk") },
+        { text: t.iosSdk1x, link: link("ios-sdk/cau-hinh-sdk") },
+        { text: t.flutterSdk, link: link("flutter-sdk/huong-dan-tich-hop") },
+        { text: t.v2Beta, link: link("v2-beta/gioi-thieu") },
+      ],
+    },
+  ];
+}
+
+function getLocaleSidebar(lang: LocaleLang): DefaultTheme.SidebarMulti {
+  const prefix = lang === "en" ? "/en" : "";
+
+  // Specific /web/* document keys must precede /web/ because VitePress sorts by
+  // `.split('/').length` descending and preserves insertion order on ties.
+  return {
+    [`${prefix}/v2-beta/android-sdk/`]: getBetaPlatformSidebar(
+      "android-sdk",
+      lang
+    ),
+    [`${prefix}/v2-beta/ios-sdk/`]: getBetaPlatformSidebar("ios-sdk", lang),
+    [`${prefix}/v2-beta/web-sdk/`]: getBetaPlatformSidebar("web-sdk", lang),
+    [`${prefix}/v2-beta/`]: getBetaOverviewSidebar(lang),
+    [`${prefix}/open-api/v3/`]: getOpenApiSidebar("v3", lang),
+    [`${prefix}/open-api/v2/`]: getOpenApiSidebar("v2", lang),
+    [`${prefix}/android-sdk/`]: getMobile1xSidebar("android-sdk", lang),
+    [`${prefix}/ios-sdk/`]: getMobile1xSidebar("ios-sdk", lang),
+    [`${prefix}/flutter-sdk/`]: getFlutterSidebar(lang),
+    [`${prefix}/web/web-quick-dial-widget`]: getWidgetsSidebar(lang),
+    ...(lang === "vi" ? { "/web/web-phone": getWidgetsSidebar(lang) } : {}),
+    [`${prefix}/web/backend-provisioning`]: getProvisioningSidebar(lang),
+    [`${prefix}/web/`]: getWeb1xSidebar(lang),
+    [`${prefix}/`]: getFallbackSidebar(lang),
+  };
+}
+
+// https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "VBot Documentation",
   description: "Tài liệu kỹ thuật chính thức của VBot",
@@ -379,6 +603,28 @@ export default defineConfig({
         rel: "icon",
         type: "image/png",
         href: "/vbot-documentation/app-logo.png",
+      },
+    ],
+    [
+      "link",
+      {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+    ],
+    [
+      "link",
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossorigin: "",
+      },
+    ],
+    [
+      "link",
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap",
       },
     ],
   ],
@@ -401,19 +647,8 @@ export default defineConfig({
           prev: "Trang trước",
           next: "Trang sau",
         },
-        nav: [
-          { text: "Trang chủ", link: localeLink("", "vi") },
-          {
-            text: "SDK v2.0 Beta (Staging)",
-            link: localeLink("v2-beta/gioi-thieu", "vi"),
-          },
-        ],
-        sidebar: {
-          "/v2-beta/": getBetaSidebar("vi"),
-          "/open-api/v2/": getSidebar("v2", "vi"),
-          "/open-api/v3/": getSidebar("v3", "vi"),
-          "/": getSidebar("v3", "vi"),
-        },
+        nav: getNav("vi"),
+        sidebar: getLocaleSidebar("vi"),
         outlineTitle: "Mục lục",
         langMenuLabel: "Đổi ngôn ngữ",
         returnToTopLabel: "Về đầu trang",
@@ -432,19 +667,8 @@ export default defineConfig({
           prev: "Previous page",
           next: "Next page",
         },
-        nav: [
-          { text: "Home", link: localeLink("", "en") },
-          {
-            text: "SDK v2.0 Beta (Staging)",
-            link: localeLink("v2-beta/gioi-thieu", "en"),
-          },
-        ],
-        sidebar: {
-          "/en/v2-beta/": getBetaSidebar("en"),
-          "/en/open-api/v2/": getSidebar("v2", "en"),
-          "/en/open-api/v3/": getSidebar("v3", "en"),
-          "/en/": getSidebar("v3", "en"),
-        },
+        nav: getNav("en"),
+        sidebar: getLocaleSidebar("en"),
         outlineTitle: "On this page",
         langMenuLabel: "Change language",
         returnToTopLabel: "Return to top",

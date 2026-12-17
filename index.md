@@ -8,11 +8,11 @@ hero:
   tagline: REST API, Webhooks và SDK đa nền tảng cho hệ thống liên lạc doanh nghiệp.
   actions:
     - theme: brand
-      text: Open API v3
+      text: Bắt đầu nhanh
       link: /open-api/v3/introduction.html
     - theme: alt
-      text: SDK v2.0 Beta
-      link: /v2-beta/gioi-thieu.html
+      text: Tích hợp Client SDK
+      link: "#vbot-hub-client-sdks"
 
   image:
     src: /icon-pages.svg

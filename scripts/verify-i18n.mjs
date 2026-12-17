@@ -2194,6 +2194,15 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
   }
 
   // Cache of rendered DOM IDs per relative markdown path
+  const appendHomeHubSectionIds = (relFile, ids) => {
+    if (relFile === 'index.md' || relFile === 'en/index.md') {
+      for (const sec of HOME_PRODUCT_TRACKS) {
+        ids.add(`vbot-hub-${sec.id}`);
+      }
+    }
+    return ids;
+  };
+
   const renderedIdsCache = new Map();
   const getIdsForRelFile = async (relFile) => {
     if (renderedIdsCache.has(relFile)) {
@@ -2202,7 +2211,7 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
     const absPath = path.join(resolvedRoot, relFile);
     const raw = await fs.readFile(absPath, 'utf8');
     const html = md.render(raw, {});
-    const ids = extractRenderedIds(html);
+    const ids = appendHomeHubSectionIds(relFile, extractRenderedIds(html));
     renderedIdsCache.set(relFile, ids);
     return ids;
   };
@@ -2214,6 +2223,7 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
 
     const rawContent = await fs.readFile(absPath, 'utf8');
     const doc = extractDocumentRefs(md, rawContent);
+    appendHomeHubSectionIds(page.enFile, doc.ids);
     renderedIdsCache.set(page.enFile, doc.ids);
 
     // Check 2: Internal Links & #anchor

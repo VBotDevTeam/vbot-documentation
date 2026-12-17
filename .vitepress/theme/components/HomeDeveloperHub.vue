@@ -127,6 +127,7 @@ function toneClass(tone: VersionTone = 'stable'): string {
 
 .vbot-section-title {
   margin: 0;
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
   font-size: 20px;
   font-weight: 700;
   line-height: 1.35;

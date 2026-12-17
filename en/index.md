@@ -8,11 +8,11 @@ hero:
   tagline: REST APIs, real-time webhooks, and cross-platform SDKs for enterprise communications.
   actions:
     - theme: brand
-      text: Open API v3
+      text: Quick Start
       link: /en/open-api/v3/introduction.html
     - theme: alt
-      text: SDK v2.0 Beta
-      link: /en/v2-beta/overview.html
+      text: Client SDKs
+      link: "#vbot-hub-client-sdks"
 
   image:
     src: /icon-pages.svg

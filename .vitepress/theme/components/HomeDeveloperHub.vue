@@ -160,7 +160,6 @@ const isVisible = computed(() => {
 const heroCopy = computed(() =>
   isEnglish.value
     ? {
-        eyebrow: 'VBot Developer Platform',
         title: 'VBot Developer Docs',
         tagline:
           'REST APIs, real-time webhooks, and cross-platform SDKs for enterprise communications.',
@@ -171,7 +170,6 @@ const heroCopy = computed(() =>
         copiedText: 'Copied',
       }
     : {
-        eyebrow: 'VBot Developer Platform',
         title: 'Tài liệu tích hợp VBot',
         tagline:
           'REST API, Webhooks và SDK đa nền tảng cho hệ thống liên lạc doanh nghiệp.',
@@ -224,11 +222,6 @@ function toneClass(tone: VersionTone = 'stable'): string {
     <div class="vbot-hub-container">
       <section class="vbot-hero" aria-labelledby="vbot-hero-title">
         <div class="vbot-hero-copy">
-          <div class="vbot-hero-eyebrow">
-            <span class="vbot-hero-dot" aria-hidden="true" />
-            <span>{{ heroCopy.eyebrow }}</span>
-          </div>
-
           <h1 id="vbot-hero-title" class="vbot-hero-title">
             {{ heroCopy.title }}
           </h1>
@@ -416,28 +409,6 @@ function toneClass(tone: VersionTone = 'stable'): string {
   flex-direction: column;
   align-items: flex-start;
   max-width: 540px;
-}
-
-.vbot-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 11px;
-  margin-bottom: 16px;
-  border-radius: 999px;
-  border: 1px solid var(--vp-c-divider);
-  background-color: var(--vp-c-bg-soft);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--vp-c-text-2);
-}
-
-.vbot-hero-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: var(--vp-c-brand-1);
 }
 
 .vbot-hero-title {

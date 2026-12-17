@@ -1,15 +1,24 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createMarkdownRenderer, resolveConfig } from 'vitepress';
 import {
   EN_TO_VI_PATH_MAP,
+  PRODUCT_CONTEXTS,
   UNTRANSLATED_VI_PATHS,
   VI_TO_EN_PATH_MAP,
   resolveLocalePath,
   resolveOpenApiVersionPath,
+  resolveProductContext,
+  resolveProductVersionPath,
 } from '../.vitepress/i18n/route-map.ts';
+import {
+  HOME_PRODUCT_TRACKS,
+  HOME_VERSION_MATRIX,
+  getSidebarCrossLinks,
+} from '../.vitepress/i18n/hub-config.ts';
 
 const VALID_SCOPES = new Set([
   'all',
@@ -236,6 +245,9 @@ function compareSidebarTrees(viItems, enItems, sectionLabel, errors) {
     const enItem = enItems[i];
     const pathLabel = `${sectionLabel} > ${enItem?.text ?? viItem?.text ?? `#${i}`}`;
 
+    checkVietnameseTextHygiene(`sidebar (vi) "${pathLabel}"`, viItem?.text, errors);
+    checkEnglishTextHygiene(`sidebar (en) "${pathLabel}"`, enItem?.text, errors);
+
     if (typeof viItem?.link === 'string' || typeof enItem?.link === 'string') {
       if (typeof viItem?.link !== 'string' || typeof enItem?.link !== 'string') {
         errors.push(`[Check 1] Sidebar link presence mismatch at "${pathLabel}".`);
@@ -256,18 +268,22 @@ function compareSidebarTrees(viItems, enItems, sectionLabel, errors) {
   }
 }
 
-function walkMarkdownFiles(dirAbs, baseRel, out = []) {
+function walkFilesByExt(dirAbs, baseRel, ext, out = []) {
   if (!existsSync(dirAbs)) return out;
   for (const entry of readdirSync(dirAbs, { withFileTypes: true })) {
     const absPath = path.join(dirAbs, entry.name);
     const relPath = baseRel ? path.posix.join(baseRel, entry.name) : entry.name;
     if (entry.isDirectory()) {
-      walkMarkdownFiles(absPath, relPath, out);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+      walkFilesByExt(absPath, relPath, ext, out);
+    } else if (entry.isFile() && entry.name.endsWith(ext)) {
       out.push(relPath);
     }
   }
   return out;
+}
+
+function walkMarkdownFiles(dirAbs, baseRel, out = []) {
+  return walkFilesByExt(dirAbs, baseRel, '.md', out);
 }
 
 export function extractRenderedIds(html) {
@@ -507,6 +523,32 @@ export function resolveImageTarget(rawSrc, currentRelFile, rootDir) {
   return { kind: 'local', candidates };
 }
 
+function checkLinesAgainstBlacklist(relPath, lines, { allowExemptions = true, labelPrefix = '[Check 4]' } = {}) {
+  const errors = [];
+  for (let idx = 0; idx < lines.length; idx += 1) {
+    const lineText = lines[idx];
+    const lineNum = idx + 1;
+
+    for (const rule of TECH_BLACKLIST) {
+      rule.regex.lastIndex = 0;
+      let match;
+      while ((match = rule.regex.exec(lineText)) !== null) {
+        if (
+          allowExemptions &&
+          rule.allowMatch &&
+          rule.allowMatch(relPath, lineText, match.index, match[0])
+        ) {
+          continue;
+        }
+        errors.push(
+          `${labelPrefix} ${relPath}:${lineNum} contains forbidden technical term "${match[0]}" (rule: ${rule.label}).`
+        );
+      }
+    }
+  }
+  return errors;
+}
+
 export function checkVBotMeetTerms(relPath, rawContent) {
   const errors = [];
   const shouldCheckTechBlacklist = relPath.startsWith('en/');
@@ -517,26 +559,14 @@ export function checkVBotMeetTerms(relPath, rawContent) {
   }
 
   const lines = rawContent.split(/\r?\n/);
-  for (let idx = 0; idx < lines.length; idx += 1) {
-    const lineText = lines[idx];
-    const lineNum = idx + 1;
+  if (shouldCheckTechBlacklist) {
+    errors.push(...checkLinesAgainstBlacklist(relPath, lines, { allowExemptions: true }));
+  }
 
-    if (shouldCheckTechBlacklist) {
-      for (const rule of TECH_BLACKLIST) {
-        rule.regex.lastIndex = 0;
-        let match;
-        while ((match = rule.regex.exec(lineText)) !== null) {
-          if (rule.allowMatch && rule.allowMatch(relPath, lineText, match.index, match[0])) {
-            continue;
-          }
-          errors.push(
-            `[Check 4] ${relPath}:${lineNum} contains forbidden technical term "${match[0]}" (rule: ${rule.label}).`
-          );
-        }
-      }
-    }
-
-    if (isCallsDoc) {
+  if (isCallsDoc) {
+    for (let idx = 0; idx < lines.length; idx += 1) {
+      const lineText = lines[idx];
+      const lineNum = idx + 1;
       for (const rule of CALLS_FORBIDDEN_PHRASES) {
         rule.regex.lastIndex = 0;
         let match;
@@ -550,6 +580,257 @@ export function checkVBotMeetTerms(relPath, rawContent) {
   }
 
   return errors;
+}
+
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return',
+  'throw',
+  'case',
+  'default',
+  'typeof',
+  'void',
+  'delete',
+  'await',
+  'yield',
+  'else',
+  'do',
+  'in',
+  'of',
+  'instanceof',
+]);
+
+function canPrecedeRegex(prevToken) {
+  if (!prevToken) return true;
+  if (prevToken.type === 'keyword') return REGEX_PRECEDING_KEYWORDS.has(prevToken.value);
+  if (prevToken.type === 'punct') {
+    return !')]}`"\''.includes(prevToken.value) && prevToken.value !== '++' && prevToken.value !== '--';
+  }
+  return false;
+}
+
+function stripJsCommentsPreserveLines(code) {
+  const out = [];
+  let i = 0;
+  const len = code.length;
+  let state = 'code';
+  let templateBraceDepth = 0;
+  const braceStack = [];
+  let lastToken = null;
+  let inRegexClass = false;
+
+  const pushSpacesForBlock = (text) => {
+    for (let k = 0; k < text.length; k += 1) {
+      const ch = text[k];
+      out.push(ch === '\n' || ch === '\r' ? ch : ' ');
+    }
+  };
+
+  while (i < len) {
+    const ch = code[i];
+    const next = i + 1 < len ? code[i + 1] : '';
+
+    if (state === 'line-comment') {
+      if (ch === '\n' || ch === '\r') {
+        out.push(ch);
+        state = 'code';
+      } else {
+        out.push(' ');
+      }
+      i += 1;
+      continue;
+    }
+
+    if (state === 'block-comment') {
+      if (ch === '*' && next === '/') {
+        out.push(' ', ' ');
+        i += 2;
+        state = 'code';
+      } else {
+        out.push(ch === '\n' || ch === '\r' ? ch : ' ');
+        i += 1;
+      }
+      continue;
+    }
+
+    if (state === 'single' || state === 'double') {
+      const quote = state === 'single' ? "'" : '"';
+      out.push(ch);
+      if (ch === '\\' && i + 1 < len) {
+        out.push(next);
+        i += 2;
+        continue;
+      }
+      if (ch === quote) {
+        state = 'code';
+        lastToken = { type: 'punct', value: quote };
+      }
+      i += 1;
+      continue;
+    }
+
+    if (state === 'template') {
+      out.push(ch);
+      if (ch === '\\' && i + 1 < len) {
+        out.push(next);
+        i += 2;
+        continue;
+      }
+      if (ch === '$' && next === '{') {
+        out.push(next);
+        i += 2;
+        braceStack.push('template');
+        templateBraceDepth += 1;
+        state = 'code';
+        lastToken = { type: 'punct', value: '{' };
+        continue;
+      }
+      if (ch === '`') {
+        state = 'code';
+        lastToken = { type: 'punct', value: '`' };
+      }
+      i += 1;
+      continue;
+    }
+
+    if (state === 'regex') {
+      out.push(ch);
+      if (ch === '\\' && i + 1 < len) {
+        out.push(next);
+        i += 2;
+        continue;
+      }
+      if (ch === '[') {
+        inRegexClass = true;
+      } else if (ch === ']' && inRegexClass) {
+        inRegexClass = false;
+      } else if (ch === '/' && !inRegexClass) {
+        state = 'code';
+        lastToken = { type: 'punct', value: ')' };
+      }
+      i += 1;
+      continue;
+    }
+
+    // state === 'code'
+    if (ch === '/' && next === '/') {
+      pushSpacesForBlock('//');
+      i += 2;
+      state = 'line-comment';
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      pushSpacesForBlock('/*');
+      i += 2;
+      state = 'block-comment';
+      continue;
+    }
+    if (ch === '/' && canPrecedeRegex(lastToken)) {
+      out.push(ch);
+      i += 1;
+      inRegexClass = false;
+      state = 'regex';
+      continue;
+    }
+    if (ch === "'") {
+      out.push(ch);
+      i += 1;
+      state = 'single';
+      continue;
+    }
+    if (ch === '"') {
+      out.push(ch);
+      i += 1;
+      state = 'double';
+      continue;
+    }
+    if (ch === '`') {
+      out.push(ch);
+      i += 1;
+      state = 'template';
+      continue;
+    }
+
+    if (ch === '{') {
+      if (templateBraceDepth > 0) braceStack.push('code');
+      out.push(ch);
+      lastToken = { type: 'punct', value: '{' };
+      i += 1;
+      continue;
+    }
+    if (ch === '}') {
+      out.push(ch);
+      if (braceStack.length > 0) {
+        const top = braceStack.pop();
+        if (top === 'template') {
+          templateBraceDepth -= 1;
+          state = 'template';
+          i += 1;
+          continue;
+        }
+      }
+      lastToken = { type: 'punct', value: '}' };
+      i += 1;
+      continue;
+    }
+
+    out.push(ch);
+    if (/\s/.test(ch)) {
+      i += 1;
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      let end = i + 1;
+      while (end < len && /[A-Za-z0-9_$]/.test(code[end])) {
+        out.push(code[end]);
+        end += 1;
+      }
+      const word = code.slice(i, end);
+      lastToken = { type: 'keyword', value: word };
+      i = end;
+      continue;
+    }
+    if ((ch === '+' && next === '+') || (ch === '-' && next === '-')) {
+      out.push(next);
+      lastToken = { type: 'punct', value: ch + next };
+      i += 2;
+      continue;
+    }
+    lastToken = { type: 'punct', value: ch };
+    i += 1;
+  }
+
+  return out.join('');
+}
+
+export function stripVueStyleAndScriptComments(vueSource) {
+  const withoutStyles = vueSource.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (block) =>
+    block.replace(/[^\r\n]/g, ' ')
+  );
+  return withoutStyles.replace(
+    /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+    (_full, openTag, scriptBody, closeTag) =>
+      `${openTag}${stripJsCommentsPreserveLines(scriptBody)}${closeTag}`
+  );
+}
+
+export async function checkVueComponentsBlacklist(resolvedRoot, errors) {
+  const themeDir = path.join(resolvedRoot, '.vitepress', 'theme');
+  const vueRelFiles = walkFilesByExt(themeDir, '.vitepress/theme', '.vue').sort();
+
+  if (vueRelFiles.length === 0) {
+    errors.push('[Check 4] No .vue files found under .vitepress/theme/ for blacklist inspection.');
+    return 0;
+  }
+
+  for (const relPath of vueRelFiles) {
+    const absPath = path.join(resolvedRoot, relPath);
+    const raw = await fs.readFile(absPath, 'utf8');
+    const stripped = stripVueStyleAndScriptComments(raw);
+    const lines = stripped.split(/\r?\n/);
+    errors.push(...checkLinesAgainstBlacklist(relPath, lines, { allowExemptions: false }));
+  }
+
+  return vueRelFiles.length;
 }
 
 function stripInlineCode(line) {
@@ -692,6 +973,1022 @@ export function checkStrayVietnamese(relPath, rawContent, frontmatter = {}, body
   return errors;
 }
 
+let cachedSidebarSupport = null;
+
+async function loadVitePressSidebarSupport() {
+  if (cachedSidebarSupport) return cachedSidebarSupport;
+
+  const req = createRequire(import.meta.url);
+  const vpPkgPath = req.resolve('vitepress/package.json');
+  const vpReq = createRequire(vpPkgPath);
+  const viteReq = createRequire(vpReq.resolve('vite/package.json'));
+  const esbuild = viteReq('esbuild');
+  const sidebarModulePath = vpReq.resolve(
+    'vitepress/dist/client/theme-default/support/sidebar.js'
+  );
+
+  const result = await esbuild.build({
+    entryPoints: [sidebarModulePath],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+    plugins: [
+      {
+        name: 'stub-vitepress-client',
+        setup(build) {
+          build.onResolve({ filter: /^vitepress$/ }, () => ({
+            path: 'vitepress',
+            namespace: 'vp-stub',
+          }));
+          build.onLoad({ filter: /.*/, namespace: 'vp-stub' }, () => ({
+            contents:
+              'export const withBase = (p) => p; export const useData = () => ({ site: { value: { cleanUrls: false } } });',
+            loader: 'js',
+          }));
+        },
+      },
+    ],
+  });
+
+  const bundledCode = result.outputFiles[0].text;
+  const dataUrl = `data:text/javascript;base64,${Buffer.from(bundledCode).toString('base64')}`;
+  cachedSidebarSupport = await import(dataUrl);
+  return cachedSidebarSupport;
+}
+
+function checkEnglishTextHygiene(label, text, errors) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    errors.push(`[Check 1] ${label} must be a non-empty English string.`);
+    return;
+  }
+  let sanitized = text.normalize('NFC');
+  for (const pattern of VIETNAMESE_ALLOWLIST) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+  const match = sanitized.match(VIETNAMESE_DIACRITIC_RE);
+  if (match) {
+    errors.push(
+      `[Check 5] ${label} contains stray Vietnamese character "${match[0]}": "${text}"`
+    );
+  }
+  errors.push(...checkLinesAgainstBlacklist(label, [text], { allowExemptions: false }));
+}
+
+function checkVietnameseTextHygiene(label, text, errors) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    errors.push(`[Check 1] ${label} must be a non-empty Vietnamese string.`);
+    return;
+  }
+  errors.push(...checkLinesAgainstBlacklist(label, [text], { allowExemptions: false }));
+}
+
+export function compareNav(
+  viNav,
+  enNav,
+  pathLabel = 'nav',
+  errors = [],
+  resolvedRoot = null,
+  checkEnDisk = true
+) {
+  if (!Array.isArray(viNav) || !Array.isArray(enNav)) {
+    errors.push(`[Check 1] Nav section "${pathLabel}" must be an array in both locales.`);
+    return errors;
+  }
+  if (viNav.length !== enNav.length) {
+    errors.push(
+      `[Check 1] Nav item count mismatch at "${pathLabel}": VI=${viNav.length}, EN=${enNav.length}.`
+    );
+  }
+
+  const len = Math.min(viNav.length, enNav.length);
+  for (let i = 0; i < len; i += 1) {
+    const viItem = viNav[i];
+    const enItem = enNav[i];
+    const itemLabel = `${pathLabel}[${i}] (${enItem?.text ?? viItem?.text ?? 'unnamed'})`;
+
+    checkVietnameseTextHygiene(`${itemLabel}.vi.text`, viItem?.text, errors);
+    checkEnglishTextHygiene(`${itemLabel}.en.text`, enItem?.text, errors);
+
+    const hasViLink = viItem?.link !== undefined;
+    const hasEnLink = enItem?.link !== undefined;
+    if (hasViLink || hasEnLink) {
+      if (typeof viItem?.link !== 'string' || typeof enItem?.link !== 'string') {
+        errors.push(`[Check 1] Nav link presence mismatch at "${itemLabel}".`);
+      } else {
+        const viSlug = normalizeSlug(viItem.link);
+        const expected = expectedEnUrl(viSlug);
+        if (enItem.link !== expected) {
+          errors.push(
+            `[Check 1] Nav link mismatch at "${itemLabel}": expected "${expected}", got "${enItem.link}".`
+          );
+        }
+        if (resolvedRoot) {
+          const viMd = docUrlToMdRelPath(viItem.link);
+          const enMd = docUrlToMdRelPath(enItem.link);
+          if (!isRegularFile(path.join(resolvedRoot, viMd))) {
+            errors.push(`[Check 1] VI nav link target missing on disk at "${itemLabel}": "${viMd}".`);
+          }
+          if (checkEnDisk && !isRegularFile(path.join(resolvedRoot, enMd))) {
+            errors.push(`[Check 1] EN nav link target missing on disk at "${itemLabel}": "${enMd}".`);
+          }
+        }
+      }
+    }
+
+    const hasViActive = viItem?.activeMatch !== undefined;
+    const hasEnActive = enItem?.activeMatch !== undefined;
+    if (hasViActive || hasEnActive) {
+      if (typeof viItem?.activeMatch !== 'string' || typeof enItem?.activeMatch !== 'string') {
+        errors.push(`[Check 1] Nav activeMatch presence mismatch at "${itemLabel}".`);
+      } else {
+        let viRe = null;
+        let enRe = null;
+        try {
+          viRe = new RegExp(viItem.activeMatch);
+        } catch (err) {
+          errors.push(
+            `[Check 1] Invalid VI nav activeMatch regex at "${itemLabel}": ${err.message}`
+          );
+        }
+        try {
+          enRe = new RegExp(enItem.activeMatch);
+        } catch (err) {
+          errors.push(
+            `[Check 1] Invalid EN nav activeMatch regex at "${itemLabel}": ${err.message}`
+          );
+        }
+        if (viItem.activeMatch.startsWith('^/') && !enItem.activeMatch.startsWith('^/en/')) {
+          errors.push(
+            `[Check 1] EN nav activeMatch at "${itemLabel}" must start with "^/en/": got "${enItem.activeMatch}".`
+          );
+        }
+        if (viRe && typeof viItem?.link === 'string' && !viRe.test(viItem.link)) {
+          errors.push(
+            `[Check 1] VI nav activeMatch "${viItem.activeMatch}" at "${itemLabel}" does not match its own link "${viItem.link}".`
+          );
+        }
+        if (enRe && typeof enItem?.link === 'string' && !enRe.test(enItem.link)) {
+          errors.push(
+            `[Check 1] EN nav activeMatch "${enItem.activeMatch}" at "${itemLabel}" does not match its own link "${enItem.link}".`
+          );
+        }
+      }
+    }
+
+    const hasViItems = viItem?.items !== undefined;
+    const hasEnItems = enItem?.items !== undefined;
+    if (hasViItems || hasEnItems) {
+      if (!Array.isArray(viItem?.items) || !Array.isArray(enItem?.items)) {
+        errors.push(`[Check 1] Nav dropdown items mismatch at "${itemLabel}".`);
+      } else {
+        compareNav(viItem.items, enItem.items, itemLabel, errors, resolvedRoot, checkEnDisk);
+      }
+    } else if (!hasViLink && !hasEnLink) {
+      errors.push(`[Check 1] Nav item "${itemLabel}" must define either "link" or "items".`);
+    }
+  }
+
+  return errors;
+}
+
+const EXPECTED_SIDEBAR_PAIRS = [
+  ['/v2-beta/android-sdk/', '/en/v2-beta/android-sdk/'],
+  ['/v2-beta/ios-sdk/', '/en/v2-beta/ios-sdk/'],
+  ['/v2-beta/web-sdk/', '/en/v2-beta/web-sdk/'],
+  ['/v2-beta/', '/en/v2-beta/'],
+  ['/open-api/v3/', '/en/open-api/v3/'],
+  ['/open-api/v2/', '/en/open-api/v2/'],
+  ['/android-sdk/', '/en/android-sdk/'],
+  ['/ios-sdk/', '/en/ios-sdk/'],
+  ['/flutter-sdk/', '/en/flutter-sdk/'],
+  ['/web/web-quick-dial-widget', '/en/web/web-quick-dial-widget'],
+  ['/web/backend-provisioning', '/en/web/backend-provisioning'],
+  ['/web/', '/en/web/'],
+  ['/', '/en/'],
+];
+
+const ROOT_ONLY_SIDEBAR_KEYS = ['/web/web-phone'];
+
+export async function verifyConfigSync(
+  siteConfig,
+  errors,
+  resolvedRoot = null,
+  scope = 'all'
+) {
+  const rootLocale = siteConfig.site.locales?.root;
+  const enLocale = siteConfig.site.locales?.en;
+  if (!rootLocale || !enLocale) {
+    errors.push('[Check 1] VitePress config.mts must define both locales.root and locales.en.');
+  }
+  if (enLocale?.link !== '/en/') {
+    errors.push(`[Check 1] locales.en.link expected "/en/", got "${enLocale?.link}".`);
+  }
+
+  const viSidebar = rootLocale?.themeConfig?.sidebar ?? {};
+  const enSidebar = enLocale?.themeConfig?.sidebar ?? {};
+
+  const viKeys = Object.keys(viSidebar);
+  const enKeys = Object.keys(enSidebar);
+  const expectedViKeySet = new Set([
+    ...EXPECTED_SIDEBAR_PAIRS.map(([viKey]) => viKey),
+    ...ROOT_ONLY_SIDEBAR_KEYS,
+  ]);
+  const expectedEnKeySet = new Set(EXPECTED_SIDEBAR_PAIRS.map(([, enKey]) => enKey));
+
+  const extraViKeys = viKeys.filter((k) => !expectedViKeySet.has(k));
+  const missingViKeys = [...expectedViKeySet].filter((k) => !viKeys.includes(k));
+  if (extraViKeys.length > 0 || missingViKeys.length > 0 || viKeys.length !== expectedViKeySet.size) {
+    errors.push(
+      `[Check 1] Unexpected VI sidebar keys. Extra: [${extraViKeys.join(', ')}], Missing: [${missingViKeys.join(', ')}], Total: ${viKeys.length} (expected ${expectedViKeySet.size}).`
+    );
+  }
+
+  const extraEnKeys = enKeys.filter((k) => !expectedEnKeySet.has(k));
+  const missingEnKeys = [...expectedEnKeySet].filter((k) => !enKeys.includes(k));
+  if (extraEnKeys.length > 0 || missingEnKeys.length > 0 || enKeys.length !== expectedEnKeySet.size) {
+    errors.push(
+      `[Check 1] Unexpected EN sidebar keys. Extra: [${extraEnKeys.join(', ')}], Missing: [${missingEnKeys.join(', ')}], Total: ${enKeys.length} (expected ${expectedEnKeySet.size}).`
+    );
+  }
+
+  // Verify VitePress tie-break insertion ordering (specific keys precede parent prefixes)
+  const checkKeyOrder = (keys, beforeKeys, afterKey, label) => {
+    const afterIdx = keys.indexOf(afterKey);
+    if (afterIdx === -1) return;
+    for (const beforeKey of beforeKeys) {
+      const beforeIdx = keys.indexOf(beforeKey);
+      if (beforeIdx !== -1 && beforeIdx > afterIdx) {
+        errors.push(
+          `[Check 1] ${label} sidebar key "${beforeKey}" (index ${beforeIdx}) must precede "${afterKey}" (index ${afterIdx}) for VitePress tie-break.`
+        );
+      }
+    }
+  };
+
+  checkKeyOrder(
+    viKeys,
+    ['/web/web-quick-dial-widget', '/web/web-phone', '/web/backend-provisioning'],
+    '/web/',
+    'VI'
+  );
+  checkKeyOrder(
+    viKeys,
+    ['/v2-beta/android-sdk/', '/v2-beta/ios-sdk/', '/v2-beta/web-sdk/'],
+    '/v2-beta/',
+    'VI'
+  );
+  checkKeyOrder(
+    enKeys,
+    ['/en/web/web-quick-dial-widget', '/en/web/backend-provisioning'],
+    '/en/web/',
+    'EN'
+  );
+  checkKeyOrder(
+    enKeys,
+    ['/en/v2-beta/android-sdk/', '/en/v2-beta/ios-sdk/', '/en/v2-beta/web-sdk/'],
+    '/en/v2-beta/',
+    'EN'
+  );
+
+  for (const [viKey, enKey] of EXPECTED_SIDEBAR_PAIRS) {
+    if (!viSidebar[viKey] || !enSidebar[enKey]) {
+      errors.push(`[Check 1] Missing sidebar section pair "${viKey}" <-> "${enKey}".`);
+      continue;
+    }
+    compareSidebarTrees(viSidebar[viKey], enSidebar[enKey], enKey, errors);
+  }
+
+  const sidebarSupport = await loadVitePressSidebarSupport();
+  const { getSidebar, getFlatSideBarLinks } = sidebarSupport;
+
+  // Root-only /web/web-phone must mirror Widgets sidebar and not include web/web-phone itself
+  if (viSidebar['/web/web-phone'] && viSidebar['/web/web-quick-dial-widget']) {
+    const webPhoneLinks = getFlatSideBarLinks(viSidebar['/web/web-phone']).map((l) => l.link);
+    const widgetLinks = getFlatSideBarLinks(viSidebar['/web/web-quick-dial-widget']).map(
+      (l) => l.link
+    );
+    if (
+      webPhoneLinks.length !== widgetLinks.length ||
+      webPhoneLinks.some((link, idx) => link !== widgetLinks[idx])
+    ) {
+      errors.push(
+        `[Check 1] Sidebar "/web/web-phone" must mirror "/web/web-quick-dial-widget": got [${webPhoneLinks.join(', ')}].`
+      );
+    }
+  }
+
+  const viNav = rootLocale?.themeConfig?.nav ?? [];
+  const enNav = enLocale?.themeConfig?.nav ?? [];
+  compareNav(viNav, enNav, 'nav', errors, resolvedRoot, scope !== 'infra');
+
+  // Verify SDKs vs Widgets nav activeMatch boundaries for /web/* pages (VI & EN)
+  const viSdksNav = viNav.find((item) => item?.text === 'SDKs');
+  const viWidgetsNav = viNav.find((item) => item?.text === 'Widgets');
+  if (viSdksNav?.activeMatch && viWidgetsNav?.activeMatch) {
+    const sdksRe = new RegExp(viSdksNav.activeMatch);
+    const widgetsRe = new RegExp(viWidgetsNav.activeMatch);
+    if (sdksRe.test('/web/web-quick-dial-widget') || sdksRe.test('/web/web-phone')) {
+      errors.push('[Check 1] VI SDKs nav activeMatch must exclude widget routes.');
+    }
+    if (!widgetsRe.test('/web/web-quick-dial-widget') || !widgetsRe.test('/web/web-phone')) {
+      errors.push('[Check 1] VI Widgets nav activeMatch must match both widget routes.');
+    }
+  }
+  const enSdksNav = enNav.find((item) => item?.text === 'SDKs');
+  const enWidgetsNav = enNav.find((item) => item?.text === 'Widgets');
+  if (enSdksNav?.activeMatch && enWidgetsNav?.activeMatch) {
+    const enSdksRe = new RegExp(enSdksNav.activeMatch);
+    const enWidgetsRe = new RegExp(enWidgetsNav.activeMatch);
+    if (enSdksRe.test('/en/web/web-quick-dial-widget') || !enSdksRe.test('/en/web/web-sdk')) {
+      errors.push('[Check 1] EN SDKs nav activeMatch failed /en/web/* SDK vs widget isolation.');
+    }
+    if (!enWidgetsRe.test('/en/web/web-quick-dial-widget') || enWidgetsRe.test('/en/web/web-sdk')) {
+      errors.push('[Check 1] EN Widgets nav activeMatch failed /en/web/* widget vs SDK isolation.');
+    }
+  }
+
+  // Verify collectSidebarLinks (both full map and ignoring duplicate /web/web-phone key)
+  const viSidebarSlugs = collectSidebarLinks(viSidebar);
+  const viSidebarWithoutWebPhone = Object.fromEntries(
+    Object.entries(viSidebar).filter(([key]) => !ROOT_ONLY_SIDEBAR_KEYS.includes(key))
+  );
+  const viSidebarSlugsNoDupKey = collectSidebarLinks(viSidebarWithoutWebPhone);
+  const enSidebarSlugs = collectSidebarLinks(enSidebar);
+
+  if (viSidebarSlugs.length !== 84) {
+    errors.push(`[Check 1] Expected 84 unique VI sidebar links, found ${viSidebarSlugs.length}.`);
+  }
+  if (viSidebarSlugsNoDupKey.length !== 84) {
+    errors.push(
+      `[Check 1] Expected 84 unique VI sidebar links excluding root-only keys, found ${viSidebarSlugsNoDupKey.length}.`
+    );
+  }
+  if (enSidebarSlugs.length !== 84) {
+    errors.push(`[Check 1] Expected 84 unique EN sidebar links, found ${enSidebarSlugs.length}.`);
+  }
+
+  const assertResolvedSidebar = (
+    label,
+    sidebarObj,
+    relPath,
+    { expectedLinks, allowedPrefix, expectedCount }
+  ) => {
+    const resolved = getSidebar(sidebarObj, relPath);
+    const flatLinks = getFlatSideBarLinks(resolved).map((item) => item.link);
+    if (flatLinks.length === 0) {
+      errors.push(`[Check 1] getSidebar("${relPath}") [${label}] returned empty sidebar.`);
+      return;
+    }
+    if (expectedCount !== undefined && flatLinks.length !== expectedCount) {
+      errors.push(
+        `[Check 1] getSidebar("${relPath}") [${label}] expected ${expectedCount} links, got ${flatLinks.length} (${flatLinks.join(', ')}).`
+      );
+    }
+    if (expectedLinks) {
+      const actualSet = new Set(flatLinks);
+      const missing = expectedLinks.filter((link) => !actualSet.has(link));
+      const extra = flatLinks.filter((link) => !expectedLinks.includes(link));
+      if (missing.length > 0 || extra.length > 0) {
+        errors.push(
+          `[Check 1] getSidebar("${relPath}") [${label}] link mismatch. Missing: [${missing.join(', ')}], Extra: [${extra.join(', ')}].`
+        );
+      }
+    }
+    if (allowedPrefix) {
+      const leaked = flatLinks.filter((link) => !link.startsWith(allowedPrefix));
+      if (leaked.length > 0) {
+        errors.push(
+          `[Check 1] getSidebar("${relPath}") [${label}] leaked cross-product links outside "${allowedPrefix}": ${leaked.join(', ')}`
+        );
+      }
+    }
+  };
+
+  // Explicit getSidebar() tie-break & cross-SDK isolation checks
+  const sidebarIsolationCases = [
+    [
+      'VI Widgets',
+      viSidebar,
+      'web/web-quick-dial-widget.md',
+      { expectedLinks: ['/web/web-quick-dial-widget'], expectedCount: 1 },
+    ],
+    [
+      'EN Widgets',
+      enSidebar,
+      'en/web/web-quick-dial-widget.md',
+      { expectedLinks: ['/en/web/web-quick-dial-widget'], expectedCount: 1 },
+    ],
+    [
+      'VI Provisioning',
+      viSidebar,
+      'web/backend-provisioning.md',
+      { expectedLinks: ['/web/backend-provisioning'], expectedCount: 1 },
+    ],
+    [
+      'EN Provisioning',
+      enSidebar,
+      'en/web/backend-provisioning.md',
+      { expectedLinks: ['/en/web/backend-provisioning'], expectedCount: 1 },
+    ],
+    [
+      'VI Web Phone',
+      viSidebar,
+      'web/web-phone.md',
+      { expectedLinks: ['/web/web-quick-dial-widget'], expectedCount: 1 },
+    ],
+    [
+      'VI Web SDK 1.x',
+      viSidebar,
+      'web/web-sdk.md',
+      {
+        expectedLinks: [
+          '/web/web-sdk',
+          '/web/web-sdk-reference',
+          '/web/web-sdk-frameworks',
+          '/web/changelog',
+        ],
+        expectedCount: 4,
+      },
+    ],
+    [
+      'EN Web SDK 1.x',
+      enSidebar,
+      'en/web/web-sdk.md',
+      {
+        expectedLinks: [
+          '/en/web/web-sdk',
+          '/en/web/web-sdk-reference',
+          '/en/web/web-sdk-frameworks',
+          '/en/web/changelog',
+        ],
+        expectedCount: 4,
+      },
+    ],
+    [
+      'VI Android 2.0 Beta',
+      viSidebar,
+      'v2-beta/android-sdk/cuoc-goi.md',
+      { allowedPrefix: '/v2-beta/android-sdk/', expectedCount: 8 },
+    ],
+    [
+      'EN Android 2.0 Beta',
+      enSidebar,
+      'en/v2-beta/android-sdk/calls.md',
+      { allowedPrefix: '/en/v2-beta/android-sdk/', expectedCount: 8 },
+    ],
+    [
+      'VI v2-beta Overview',
+      viSidebar,
+      'v2-beta/gioi-thieu.md',
+      {
+        expectedLinks: [
+          '/v2-beta/gioi-thieu',
+          '/v2-beta/web-sdk/bat-dau-nhanh',
+          '/v2-beta/android-sdk/cau-hinh-sdk',
+          '/v2-beta/ios-sdk/cau-hinh-sdk',
+        ],
+        allowedPrefix: '/v2-beta/',
+        expectedCount: 4,
+      },
+    ],
+    [
+      'EN v2-beta Overview',
+      enSidebar,
+      'en/v2-beta/overview.md',
+      {
+        expectedLinks: [
+          '/en/v2-beta/overview',
+          '/en/v2-beta/web-sdk/quick-start',
+          '/en/v2-beta/android-sdk/installation',
+          '/en/v2-beta/ios-sdk/installation',
+        ],
+        allowedPrefix: '/en/v2-beta/',
+        expectedCount: 4,
+      },
+    ],
+    [
+      'VI Android 1.x',
+      viSidebar,
+      'android-sdk/huong-dan-su-dung.md',
+      { allowedPrefix: '/android-sdk/', expectedCount: 6 },
+    ],
+    [
+      'EN Android 1.x',
+      enSidebar,
+      'en/android-sdk/calls.md',
+      { allowedPrefix: '/en/android-sdk/', expectedCount: 6 },
+    ],
+    [
+      'VI iOS 1.x',
+      viSidebar,
+      'ios-sdk/huong-dan-su-dung.md',
+      { allowedPrefix: '/ios-sdk/', expectedCount: 6 },
+    ],
+    [
+      'EN iOS 1.x',
+      enSidebar,
+      'en/ios-sdk/calls.md',
+      { allowedPrefix: '/en/ios-sdk/', expectedCount: 6 },
+    ],
+    [
+      'VI Flutter 1.x',
+      viSidebar,
+      'flutter-sdk/huong-dan-tich-hop.md',
+      { allowedPrefix: '/flutter-sdk/', expectedCount: 1 },
+    ],
+    [
+      'EN Flutter 1.x',
+      enSidebar,
+      'en/flutter-sdk/integration-guide.md',
+      { allowedPrefix: '/en/flutter-sdk/', expectedCount: 1 },
+    ],
+    [
+      'VI iOS 2.0 Beta',
+      viSidebar,
+      'v2-beta/ios-sdk/cuoc-goi.md',
+      { allowedPrefix: '/v2-beta/ios-sdk/', expectedCount: 8 },
+    ],
+    [
+      'EN iOS 2.0 Beta',
+      enSidebar,
+      'en/v2-beta/ios-sdk/calls.md',
+      { allowedPrefix: '/en/v2-beta/ios-sdk/', expectedCount: 8 },
+    ],
+    [
+      'VI Web 2.0 Beta',
+      viSidebar,
+      'v2-beta/web-sdk/bat-dau-nhanh.md',
+      { allowedPrefix: '/v2-beta/web-sdk/', expectedCount: 4 },
+    ],
+    [
+      'EN Web 2.0 Beta',
+      enSidebar,
+      'en/v2-beta/web-sdk/quick-start.md',
+      { allowedPrefix: '/en/v2-beta/web-sdk/', expectedCount: 4 },
+    ],
+    [
+      'VI Open API v3',
+      viSidebar,
+      'open-api/v3/introduction.md',
+      { allowedPrefix: '/open-api/v3/', expectedCount: 22 },
+    ],
+    [
+      'EN Open API v3',
+      enSidebar,
+      'en/open-api/v3/introduction.md',
+      { allowedPrefix: '/en/open-api/v3/', expectedCount: 22 },
+    ],
+    [
+      'VI Open API v2',
+      viSidebar,
+      'open-api/v2/introduction.md',
+      { allowedPrefix: '/open-api/v2/', expectedCount: 22 },
+    ],
+    [
+      'EN Open API v2',
+      enSidebar,
+      'en/open-api/v2/introduction.md',
+      { allowedPrefix: '/en/open-api/v2/', expectedCount: 22 },
+    ],
+    ['VI Fallback', viSidebar, 'webhook_sample_payload.md', { expectedCount: 7 }],
+  ];
+
+  for (const [label, sidebarObj, relPath, expectations] of sidebarIsolationCases) {
+    assertResolvedSidebar(label, sidebarObj, relPath, expectations);
+  }
+
+  return {
+    viSidebar,
+    enSidebar,
+    viSidebarSlugs,
+    enSidebarSlugs,
+    sidebarSupport,
+  };
+}
+
+function docUrlToMdRelPath(docUrl) {
+  const { pathname } = splitUrlParts(docUrl.trim());
+  const clean = pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!clean) return 'index.md';
+  if (clean === 'en') return 'en/index.md';
+  if (clean.endsWith('.md')) return clean;
+  if (clean.endsWith('.html')) return `${clean.slice(0, -5)}.md`;
+  return `${clean}.md`;
+}
+
+const EXPECTED_PRODUCT_IDS = [
+  'open-api',
+  'android-sdk',
+  'ios-sdk',
+  'web-sdk',
+  'flutter-sdk',
+  'v2-beta-overview',
+  'shared-provisioning',
+  'widgets',
+];
+
+const VALID_VERSION_TONES = new Set(['stable', 'beta', 'legacy', 'archived']);
+
+export function verifyProductVersioningAndHub(
+  resolvedRoot,
+  activePages,
+  plannedEnFiles,
+  scope,
+  errors
+) {
+  // 1. Validate PRODUCT_CONTEXTS (8 contexts)
+  const actualContextIds = Object.keys(PRODUCT_CONTEXTS);
+  if (actualContextIds.length !== EXPECTED_PRODUCT_IDS.length) {
+    errors.push(
+      `[Check 1] Expected ${EXPECTED_PRODUCT_IDS.length} PRODUCT_CONTEXTS, found ${actualContextIds.length}.`
+    );
+  }
+  for (const expectedId of EXPECTED_PRODUCT_IDS) {
+    const ctx = PRODUCT_CONTEXTS[expectedId];
+    if (!ctx) {
+      errors.push(`[Check 1] Missing PRODUCT_CONTEXTS entry "${expectedId}".`);
+      continue;
+    }
+    if (ctx.id !== expectedId) {
+      errors.push(`[Check 1] PRODUCT_CONTEXTS["${expectedId}"].id mismatch: got "${ctx.id}".`);
+    }
+    checkVietnameseTextHygiene(`PRODUCT_CONTEXTS.${expectedId}.category.vi`, ctx.category?.vi, errors);
+    checkEnglishTextHygiene(`PRODUCT_CONTEXTS.${expectedId}.category.en`, ctx.category?.en, errors);
+    checkVietnameseTextHygiene(`PRODUCT_CONTEXTS.${expectedId}.name.vi`, ctx.name?.vi, errors);
+    checkEnglishTextHygiene(`PRODUCT_CONTEXTS.${expectedId}.name.en`, ctx.name?.en, errors);
+    checkVietnameseTextHygiene(
+      `PRODUCT_CONTEXTS.${expectedId}.scopeLabel.vi`,
+      ctx.scopeLabel?.vi,
+      errors
+    );
+    checkEnglishTextHygiene(
+      `PRODUCT_CONTEXTS.${expectedId}.scopeLabel.en`,
+      ctx.scopeLabel?.en,
+      errors
+    );
+
+    if (!Array.isArray(ctx.versions) || ctx.versions.length === 0) {
+      errors.push(`[Check 1] PRODUCT_CONTEXTS.${expectedId}.versions must be non-empty.`);
+      continue;
+    }
+    for (const ver of ctx.versions) {
+      if (typeof ver.id !== 'string' || !ver.id) {
+        errors.push(`[Check 1] Missing version id in PRODUCT_CONTEXTS.${expectedId}.`);
+      }
+      if (typeof ver.label !== 'string' || !ver.label) {
+        errors.push(`[Check 1] Missing version label in PRODUCT_CONTEXTS.${expectedId}.${ver.id}.`);
+      }
+      if (!VALID_VERSION_TONES.has(ver.badge?.tone)) {
+        errors.push(
+          `[Check 1] Invalid badge tone "${ver.badge?.tone}" in PRODUCT_CONTEXTS.${expectedId}.${ver.id}.`
+        );
+      }
+      checkVietnameseTextHygiene(
+        `PRODUCT_CONTEXTS.${expectedId}.${ver.id}.badge.vi`,
+        ver.badge?.vi,
+        errors
+      );
+      checkEnglishTextHygiene(
+        `PRODUCT_CONTEXTS.${expectedId}.${ver.id}.badge.en`,
+        ver.badge?.en,
+        errors
+      );
+      checkVietnameseTextHygiene(
+        `PRODUCT_CONTEXTS.${expectedId}.${ver.id}.subtitle.vi`,
+        ver.subtitle?.vi,
+        errors
+      );
+      checkEnglishTextHygiene(
+        `PRODUCT_CONTEXTS.${expectedId}.${ver.id}.subtitle.en`,
+        ver.subtitle?.en,
+        errors
+      );
+    }
+  }
+
+  // 2. Validate resolveProductContext()
+  const contextCases = [
+    ['/vbot-documentation/en/open-api/v3/call-session.html', 'open-api', 'v3'],
+    ['/open-api/v2/introduction.md', 'open-api', 'v2'],
+    ['/vbot-documentation/en/android-sdk/calls.html', 'android-sdk', '1.x'],
+    ['/vbot-documentation/v2-beta/android-sdk/cuoc-goi.html', 'android-sdk', '2.0-beta'],
+    ['/ios-sdk/cau-hinh-sdk.md', 'ios-sdk', '1.x'],
+    ['/vbot-documentation/en/v2-beta/ios-sdk/meetings.html', 'ios-sdk', '2.0-beta'],
+    ['/web/web-sdk.html', 'web-sdk', '1.x'],
+    ['/en/v2-beta/web-sdk/quick-start.html', 'web-sdk', '2.0-beta'],
+    ['/flutter-sdk/huong-dan-tich-hop.md', 'flutter-sdk', '1.x'],
+    ['/en/flutter-sdk/integration-guide.html', 'flutter-sdk', '1.x'],
+    ['/v2-beta/gioi-thieu.html', 'v2-beta-overview', '2.0-beta'],
+    ['/en/v2-beta/overview.html', 'v2-beta-overview', '2.0-beta'],
+    ['/web/backend-provisioning.html', 'shared-provisioning', 'shared'],
+    ['/en/web/backend-provisioning.html', 'shared-provisioning', 'shared'],
+    ['/web/web-quick-dial-widget.md', 'widgets', 'widget'],
+    ['/en/web/web-quick-dial-widget.html', 'widgets', 'widget'],
+    ['/web/web-phone.md', 'widgets', 'widget'],
+  ];
+
+  for (const [inputPath, expectedProductId, expectedVersionId] of contextCases) {
+    const resolved = resolveProductContext(inputPath);
+    if (
+      !resolved ||
+      resolved.productId !== expectedProductId ||
+      resolved.activeVersionId !== expectedVersionId
+    ) {
+      errors.push(
+        `[Check 1] resolveProductContext("${inputPath}") expected ${expectedProductId}@${expectedVersionId}, got ${resolved ? `${resolved.productId}@${resolved.activeVersionId}` : 'null'}.`
+      );
+    }
+  }
+
+  const nullContextCases = [
+    'index.md',
+    '/en/index.html',
+    '/',
+    '/en/',
+    'webhook_sample_payload.md',
+    '/vbot-documentation/en/non-existent.html',
+  ];
+  for (const inputPath of nullContextCases) {
+    const resolved = resolveProductContext(inputPath);
+    if (resolved !== null) {
+      errors.push(
+        `[Check 1] resolveProductContext("${inputPath}") expected null, got ${resolved.productId}@${resolved.activeVersionId}.`
+      );
+    }
+  }
+
+  // 3. Validate resolveProductVersionPath() for open-api, android-sdk, ios-sdk, web-sdk, flutter-sdk & single-version contexts
+  const versionSwitchCases = [
+    [
+      '/vbot-documentation/en/open-api/v3/call-session.html',
+      'v2',
+      'en',
+      false,
+      '/en/open-api/v2/introduction.html',
+    ],
+    ['/open-api/v2/customer-group.html', 'v3', 'root', false, '/open-api/v3/customers.html'],
+    ['/en/open-api/v2/customers.html', 'v3', 'en', true, '/en/open-api/v3/customers'],
+    [
+      '/vbot-documentation/en/android-sdk/calls.html',
+      '2.0-beta',
+      'en',
+      false,
+      '/en/v2-beta/android-sdk/calls.html',
+    ],
+    [
+      '/en/v2-beta/android-sdk/meetings.html',
+      '1.x',
+      'en',
+      false,
+      '/en/android-sdk/installation.html',
+    ],
+    [
+      '/v2-beta/android-sdk/cuoc-goi.html',
+      '1.x',
+      'root',
+      false,
+      '/android-sdk/huong-dan-su-dung.html',
+    ],
+    [
+      '/android-sdk/huong-dan-su-dung.html',
+      '2.0-beta',
+      'root',
+      true,
+      '/v2-beta/android-sdk/cuoc-goi',
+    ],
+    ['/v2-beta/ios-sdk/custom-ui.html', '1.x', 'root', true, '/ios-sdk/cau-hinh-sdk'],
+    ['/en/ios-sdk/calls.html', '2.0-beta', 'en', false, '/en/v2-beta/ios-sdk/calls.html'],
+    ['/en/v2-beta/ios-sdk/calls.html', '1.x', 'en', false, '/en/ios-sdk/calls.html'],
+    [
+      '/en/web/web-sdk-reference.html',
+      '2.0-beta',
+      'en',
+      false,
+      '/en/v2-beta/web-sdk/api-reference.html',
+    ],
+    ['/en/web/changelog.html', '2.0-beta', 'en', false, '/en/v2-beta/web-sdk/quick-start.html'],
+    [
+      '/en/v2-beta/web-sdk/push-notifications.html',
+      '1.x',
+      'en',
+      false,
+      '/en/web/web-sdk.html',
+    ],
+    ['/v2-beta/web-sdk/tich-hop-npm.html', '1.x', 'root', false, '/web/web-sdk-frameworks.html'],
+    [
+      '/flutter-sdk/huong-dan-tich-hop.html',
+      '1.x',
+      'root',
+      false,
+      '/flutter-sdk/huong-dan-tich-hop.html',
+    ],
+    [
+      '/en/flutter-sdk/integration-guide.html',
+      '1.x',
+      'en',
+      false,
+      '/en/flutter-sdk/integration-guide.html',
+    ],
+    ['/en/v2-beta/overview.html', '2.0-beta', 'en', false, '/en/v2-beta/overview.html'],
+    [
+      '/en/web/backend-provisioning.html',
+      'shared',
+      'en',
+      false,
+      '/en/web/backend-provisioning.html',
+    ],
+    [
+      '/en/web/web-quick-dial-widget.html',
+      'widget',
+      'en',
+      false,
+      '/en/web/web-quick-dial-widget.html',
+    ],
+    ['/web/web-phone.html', 'widget', 'root', false, '/web/web-phone.html'],
+  ];
+
+  for (const [inputPath, targetVersion, localeIdx, cleanUrls, expectedOutput] of versionSwitchCases) {
+    const actual = resolveProductVersionPath(inputPath, targetVersion, localeIdx, cleanUrls);
+    if (actual !== expectedOutput) {
+      errors.push(
+        `[Check 1] resolveProductVersionPath("${inputPath}", "${targetVersion}", "${localeIdx}", ${cleanUrls}) expected "${expectedOutput}", got "${actual}".`
+      );
+    }
+  }
+
+  // Sweep all 84 non-home active pages to verify every product version transition lands on an existing page
+  const checkEnDisk = scope !== 'infra';
+  for (const page of activePages) {
+    if (page.viSlug === '') continue;
+    const viCtx = resolveProductContext(page.viFile);
+    const enCtx = resolveProductContext(page.enFile);
+    if (!viCtx || !enCtx) {
+      errors.push(`[Check 1] Active doc "${page.viFile}" / "${page.enFile}" failed resolveProductContext.`);
+      continue;
+    }
+    if (viCtx.productId !== enCtx.productId || viCtx.activeVersionId !== enCtx.activeVersionId) {
+      errors.push(
+        `[Check 1] Context mismatch between "${page.viFile}" (${viCtx.productId}@${viCtx.activeVersionId}) and "${page.enFile}" (${enCtx.productId}@${enCtx.activeVersionId}).`
+      );
+    }
+    for (const ver of viCtx.contextConfig.versions) {
+      const targetVi = resolveProductVersionPath(page.viFile, ver.id, 'root');
+      const targetEn = resolveProductVersionPath(page.enFile, ver.id, 'en');
+      if (targetVi.startsWith(`${BASE_PREFIX}/`) || targetEn.startsWith(`${BASE_PREFIX}/`)) {
+        errors.push(
+          `[Check 1] resolveProductVersionPath returned base-prefixed route for "${page.viFile}" -> "${targetVi}" / "${targetEn}".`
+        );
+        continue;
+      }
+      const targetViMd = docUrlToMdRelPath(targetVi);
+      const targetEnMd = docUrlToMdRelPath(targetEn);
+      if (!isRegularFile(path.join(resolvedRoot, targetViMd))) {
+        errors.push(
+          `[Check 1] Version switch "${page.viFile}" -> "${ver.id}" points to missing VI file "${targetViMd}".`
+        );
+      }
+      if (!plannedEnFiles.has(targetEnMd)) {
+        errors.push(
+          `[Check 1] Version switch "${page.enFile}" -> "${ver.id}" resolves to unplanned EN target "${targetEnMd}".`
+        );
+      }
+      if (checkEnDisk && !isRegularFile(path.join(resolvedRoot, targetEnMd))) {
+        errors.push(
+          `[Check 1] Version switch "${page.enFile}" -> "${ver.id}" points to missing EN file "${targetEnMd}".`
+        );
+      }
+    }
+  }
+
+  // 4. Validate hub-config.ts (HOME_VERSION_MATRIX, HOME_PRODUCT_TRACKS, getSidebarCrossLinks)
+  const validateHubLinkPair = (viLink, enLink, label) => {
+    if (typeof viLink !== 'string' || typeof enLink !== 'string') {
+      errors.push(`[Check 1] ${label} must define both viLink and enLink strings.`);
+      return;
+    }
+    if (
+      viLink === BASE_PREFIX ||
+      viLink.startsWith(`${BASE_PREFIX}/`) ||
+      enLink === BASE_PREFIX ||
+      enLink.startsWith(`${BASE_PREFIX}/`)
+    ) {
+      errors.push(
+        `[Check 1] ${label} link must not include base prefix "${BASE_PREFIX}/": "${viLink}" / "${enLink}".`
+      );
+      return;
+    }
+    if (!viLink.startsWith('/') || viLink.startsWith('/en/')) {
+      errors.push(`[Check 1] ${label}.viLink must be a VI root path: "${viLink}".`);
+    }
+    if (!enLink.startsWith('/en/')) {
+      errors.push(`[Check 1] ${label}.enLink must start with "/en/": "${enLink}".`);
+    }
+
+    const expectedEn = resolveLocalePath(viLink, 'en');
+    const expectedVi = resolveLocalePath(enLink, 'root');
+    if (expectedEn !== enLink) {
+      errors.push(
+        `[Check 1] ${label} VI->EN locale mismatch: resolveLocalePath("${viLink}", "en") returned "${expectedEn}", expected "${enLink}".`
+      );
+    }
+    if (expectedVi !== viLink) {
+      errors.push(
+        `[Check 1] ${label} EN->VI locale mismatch: resolveLocalePath("${enLink}", "root") returned "${expectedVi}", expected "${viLink}".`
+      );
+    }
+
+    const viMdRel = docUrlToMdRelPath(viLink);
+    const enMdRel = docUrlToMdRelPath(enLink);
+    if (!isRegularFile(path.join(resolvedRoot, viMdRel))) {
+      errors.push(`[Check 1] ${label}.viLink target missing on disk: "${viMdRel}" (from "${viLink}").`);
+    }
+    if (!plannedEnFiles.has(enMdRel)) {
+      errors.push(
+        `[Check 1] ${label}.enLink target "${enMdRel}" is not one of the 85 planned EN pages.`
+      );
+    }
+    if (checkEnDisk && !isRegularFile(path.join(resolvedRoot, enMdRel))) {
+      errors.push(`[Check 1] ${label}.enLink target missing on disk: "${enMdRel}" (from "${enLink}").`);
+    }
+  };
+
+  if (!Array.isArray(HOME_VERSION_MATRIX) || HOME_VERSION_MATRIX.length === 0) {
+    errors.push('[Check 1] HOME_VERSION_MATRIX must be a non-empty array.');
+  } else {
+    HOME_VERSION_MATRIX.forEach((item, idx) => {
+      const label = `hub-config.HOME_VERSION_MATRIX[${idx}]`;
+      if (!PRODUCT_CONTEXTS[item?.productId]) {
+        errors.push(`[Check 1] ${label}.productId "${item?.productId}" is invalid.`);
+      }
+      if (!VALID_VERSION_TONES.has(item?.tone)) {
+        errors.push(`[Check 1] ${label}.tone "${item?.tone}" is invalid.`);
+      }
+      checkVietnameseTextHygiene(`${label}.title.vi`, item?.title?.vi, errors);
+      checkEnglishTextHygiene(`${label}.title.en`, item?.title?.en, errors);
+      checkVietnameseTextHygiene(`${label}.subtitle.vi`, item?.subtitle?.vi, errors);
+      checkEnglishTextHygiene(`${label}.subtitle.en`, item?.subtitle?.en, errors);
+      checkVietnameseTextHygiene(`${label}.badge.vi`, item?.badge?.vi, errors);
+      checkEnglishTextHygiene(`${label}.badge.en`, item?.badge?.en, errors);
+      validateHubLinkPair(item?.viLink, item?.enLink, label);
+    });
+  }
+
+  if (!Array.isArray(HOME_PRODUCT_TRACKS) || HOME_PRODUCT_TRACKS.length === 0) {
+    errors.push('[Check 1] HOME_PRODUCT_TRACKS must be a non-empty array.');
+  } else {
+    HOME_PRODUCT_TRACKS.forEach((section, sIdx) => {
+      const secLabel = `hub-config.HOME_PRODUCT_TRACKS[${sIdx}] (${section?.id ?? 'unknown'})`;
+      checkVietnameseTextHygiene(`${secLabel}.heading.vi`, section?.heading?.vi, errors);
+      checkEnglishTextHygiene(`${secLabel}.heading.en`, section?.heading?.en, errors);
+      checkVietnameseTextHygiene(`${secLabel}.subtitle.vi`, section?.subtitle?.vi, errors);
+      checkEnglishTextHygiene(`${secLabel}.subtitle.en`, section?.subtitle?.en, errors);
+      if (!Array.isArray(section?.cards) || section.cards.length === 0) {
+        errors.push(`[Check 1] ${secLabel}.cards must be a non-empty array.`);
+        return;
+      }
+      section.cards.forEach((card, cIdx) => {
+        const cardLabel = `${secLabel}.cards[${cIdx}]`;
+        checkVietnameseTextHygiene(`${cardLabel}.title.vi`, card?.title?.vi, errors);
+        checkEnglishTextHygiene(`${cardLabel}.title.en`, card?.title?.en, errors);
+        checkVietnameseTextHygiene(`${cardLabel}.description.vi`, card?.description?.vi, errors);
+        checkEnglishTextHygiene(`${cardLabel}.description.en`, card?.description?.en, errors);
+        if (card?.badge) {
+          checkVietnameseTextHygiene(`${cardLabel}.badge.vi`, card.badge.vi, errors);
+          checkEnglishTextHygiene(`${cardLabel}.badge.en`, card.badge.en, errors);
+        }
+        if (card?.tone !== undefined && !VALID_VERSION_TONES.has(card.tone)) {
+          errors.push(`[Check 1] ${cardLabel}.tone "${card.tone}" is invalid.`);
+        }
+        validateHubLinkPair(card?.viLink, card?.enLink, cardLabel);
+      });
+    });
+  }
+
+  for (const productId of EXPECTED_PRODUCT_IDS) {
+    const groups = getSidebarCrossLinks(productId);
+    if (!Array.isArray(groups) || groups.length === 0) {
+      errors.push(`[Check 1] getSidebarCrossLinks("${productId}") must return at least 1 group.`);
+      continue;
+    }
+    groups.forEach((group, gIdx) => {
+      const grpLabel = `hub-config.getSidebarCrossLinks(${productId})[${gIdx}]`;
+      checkVietnameseTextHygiene(`${grpLabel}.title.vi`, group?.title?.vi, errors);
+      checkEnglishTextHygiene(`${grpLabel}.title.en`, group?.title?.en, errors);
+      if (!Array.isArray(group?.items) || group.items.length === 0) {
+        errors.push(`[Check 1] ${grpLabel}.items must be non-empty.`);
+        return;
+      }
+      group.items.forEach((item, iIdx) => {
+        const itemLabel = `${grpLabel}.items[${iIdx}]`;
+        checkVietnameseTextHygiene(`${itemLabel}.text.vi`, item?.text?.vi, errors);
+        checkEnglishTextHygiene(`${itemLabel}.text.en`, item?.text?.en, errors);
+        validateHubLinkPair(item?.viLink, item?.enLink, itemLabel);
+      });
+    });
+  }
+}
+
 export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
   if (!VALID_SCOPES.has(scope)) {
     throw new Error(`Invalid scope "${scope}"`);
@@ -764,70 +2061,13 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
     errors.push(`[Check 1] resolveOpenApiVersionPath v2->v3 fallback failed: got "${v2ToV3Fallback}".`);
   }
 
-  // Check 1b: VitePress config.mts locales, nav & sidebar sync
-  const rootLocale = siteConfig.site.locales?.root;
-  const enLocale = siteConfig.site.locales?.en;
-  if (!rootLocale || !enLocale) {
-    errors.push('[Check 1] VitePress config.mts must define both locales.root and locales.en.');
-  }
-  if (enLocale?.link !== '/en/') {
-    errors.push(`[Check 1] locales.en.link expected "/en/", got "${enLocale?.link}".`);
-  }
-
-  const viSidebar = rootLocale?.themeConfig?.sidebar ?? {};
-  const enSidebar = enLocale?.themeConfig?.sidebar ?? {};
-  const expectedSidebarPairs = [
-    ['/v2-beta/', '/en/v2-beta/'],
-    ['/open-api/v2/', '/en/open-api/v2/'],
-    ['/open-api/v3/', '/en/open-api/v3/'],
-    ['/', '/en/'],
-  ];
-
-  if (Object.keys(viSidebar).length !== expectedSidebarPairs.length) {
-    errors.push(
-      `[Check 1] Unexpected VI sidebar root keys: ${Object.keys(viSidebar).join(', ')}`
-    );
-  }
-  if (Object.keys(enSidebar).length !== expectedSidebarPairs.length) {
-    errors.push(
-      `[Check 1] Unexpected EN sidebar root keys: ${Object.keys(enSidebar).join(', ')}`
-    );
-  }
-
-  for (const [viKey, enKey] of expectedSidebarPairs) {
-    if (!viSidebar[viKey] || !enSidebar[enKey]) {
-      errors.push(`[Check 1] Missing sidebar section pair "${viKey}" <-> "${enKey}".`);
-      continue;
-    }
-    compareSidebarTrees(viSidebar[viKey], enSidebar[enKey], enKey, errors);
-  }
-
-  const viNav = rootLocale?.themeConfig?.nav ?? [];
-  const enNav = enLocale?.themeConfig?.nav ?? [];
-  if (viNav.length !== enNav.length) {
-    errors.push(`[Check 1] Nav item count mismatch: VI=${viNav.length}, EN=${enNav.length}.`);
-  } else {
-    for (let i = 0; i < viNav.length; i += 1) {
-      const viSlug = normalizeSlug(viNav[i].link ?? '');
-      const expected = expectedEnUrl(viSlug);
-      if (enNav[i].link !== expected) {
-        errors.push(
-          `[Check 1] EN nav[${i}] link mismatch: expected "${expected}", got "${enNav[i].link}".`
-        );
-      }
-    }
-  }
-
-  // Build active 85-page catalog from VI sidebar + homepage
-  const viSidebarSlugs = collectSidebarLinks(viSidebar);
-  const enSidebarSlugs = collectSidebarLinks(enSidebar);
-
-  if (viSidebarSlugs.length !== 84) {
-    errors.push(`[Check 1] Expected 84 unique VI sidebar links, found ${viSidebarSlugs.length}.`);
-  }
-  if (enSidebarSlugs.length !== 84) {
-    errors.push(`[Check 1] Expected 84 unique EN sidebar links, found ${enSidebarSlugs.length}.`);
-  }
+  // Check 1b: VitePress config.mts locales, nav & multi-sidebar sync + VitePress getSidebar() resolution
+  const { viSidebar, enSidebar, viSidebarSlugs, sidebarSupport } = await verifyConfigSync(
+    siteConfig,
+    errors,
+    resolvedRoot,
+    scope
+  );
 
   const activePages = [];
   const phaseCounts = { home: 0, phase2: 0, phase3: 0, phase4: 0, phase5: 0 };
@@ -849,6 +2089,28 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
     if (phaseCounts[phaseName] !== expectedCount) {
       errors.push(
         `[Check 1] Phase "${phaseName}" page count mismatch: expected ${expectedCount}, found ${phaseCounts[phaseName]}.`
+      );
+    }
+  }
+
+  // Verify every non-home active page resolves to a sidebar containing itself
+  for (const page of activePages) {
+    if (page.viSlug === '') continue;
+    const viResolvedLinks = sidebarSupport
+      .getFlatSideBarLinks(sidebarSupport.getSidebar(viSidebar, page.viFile))
+      .map((item) => item.link);
+    const enResolvedLinks = sidebarSupport
+      .getFlatSideBarLinks(sidebarSupport.getSidebar(enSidebar, page.enFile))
+      .map((item) => item.link);
+
+    if (!viResolvedLinks.includes(`/${page.viSlug}`)) {
+      errors.push(
+        `[Check 1] getSidebar("${page.viFile}") does not contain self-link "/${page.viSlug}".`
+      );
+    }
+    if (!enResolvedLinks.includes(`/en/${page.enSlug}`)) {
+      errors.push(
+        `[Check 1] getSidebar("${page.enFile}") does not contain self-link "/en/${page.enSlug}".`
       );
     }
   }
@@ -894,6 +2156,12 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
   }
 
   const plannedEnFiles = new Set(activePages.map((p) => p.enFile));
+
+  // Check 1d: Product version registry, cross-version resolvers & hub-config.ts
+  verifyProductVersioningAndHub(resolvedRoot, activePages, plannedEnFiles, scope, errors);
+
+  // Check 4b: Vue components VBot Meet technology/vendor blacklist
+  const vueComponentsChecked = await checkVueComponentsBlacklist(resolvedRoot, errors);
 
   let scopedPages = [];
   if (scope === 'home') {
@@ -1106,6 +2374,8 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
       phaseCounts,
       scopedEnPages: scopedPages.length,
       renderedPages: renderedIdsCache.size,
+      vueComponentsChecked,
+      productContexts: Object.keys(PRODUCT_CONTEXTS).length,
     },
   };
 }
@@ -1120,7 +2390,8 @@ async function main() {
       `(home:${stats.phaseCounts.home}, v3:${stats.phaseCounts.phase2}, ` +
       `sdk1x/web:${stats.phaseCounts.phase3}, v2:${stats.phaseCounts.phase4}, ` +
       `v2-beta:${stats.phaseCounts.phase5}) | mappedPairs=${stats.mappedPairs} | ` +
-      `untranslated=${stats.untranslatedPaths} | VitePress renderer=ready | ` +
+      `untranslated=${stats.untranslatedPaths} | productContexts=${stats.productContexts} | ` +
+      `vue=${stats.vueComponentsChecked} | VitePress renderer=ready | ` +
       `checked EN pages=${stats.scopedEnPages}`
   );
 

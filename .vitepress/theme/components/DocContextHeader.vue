@@ -55,7 +55,7 @@ const pillLabel = computed(() => {
   const ver = activeVersion.value
   if (!ver) return ''
   const badge = t(ver.badge)
-  if (badge.toLowerCase() === ver.label.toLowerCase()) {
+  if (badge.toLowerCase().includes(ver.label.toLowerCase())) {
     return badge
   }
   return `${ver.label} · ${badge}`

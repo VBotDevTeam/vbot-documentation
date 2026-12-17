@@ -77,11 +77,20 @@ function closeMenu(restoreFocus = false) {
   }
 }
 
+function onContainerFocusOut(event: FocusEvent) {
+  if (!isOpen.value) return
+  const next = event.relatedTarget
+  if (next instanceof Node && containerRef.value && !containerRef.value.contains(next)) {
+    isOpen.value = false
+  }
+}
+
 async function selectVersion(versionId: string) {
-  isOpen.value = false
   if (!resolvedContext.value || versionId === resolvedContext.value.activeVersionId) {
+    closeMenu(true)
     return
   }
+  isOpen.value = false
   const target = resolveProductVersionPath(
     currentAppPath.value,
     versionId,
@@ -166,6 +175,8 @@ onBeforeUnmount(() => {
     v-if="isVisible && contextConfig && activeVersion"
     ref="containerRef"
     class="vbot-ctx-switcher"
+    :class="{ 'is-open': isOpen }"
+    @focusout="onContainerFocusOut"
   >
     <template v-if="isMultiVersion">
       <button
@@ -262,10 +273,13 @@ onBeforeUnmount(() => {
 <style scoped>
 .vbot-ctx-switcher {
   position: relative;
-  z-index: 20;
   margin: 12px 0 14px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.vbot-ctx-switcher.is-open {
+  z-index: 20;
 }
 
 @media (min-width: 960px) {

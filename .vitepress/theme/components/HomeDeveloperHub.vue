@@ -648,35 +648,38 @@ function toneClass(tone: VersionTone = 'stable'): string {
 
 .vbot-code-pre {
   margin: 0;
-  padding: 18px 20px;
-  min-height: 222px;
+  padding: 20px;
+  min-height: 210px;
   overflow-x: auto;
   font-family: var(--vp-font-family-mono);
   font-size: 12.5px;
   line-height: 1.65;
   color: #e2e8f0;
-  display: flex;
-  align-items: center;
 }
 
 @media (max-width: 479px) {
   .vbot-code-header {
     padding: 0 10px;
+    gap: 6px;
+  }
+
+  .vbot-code-tabs {
+    gap: 2px;
   }
 
   .vbot-code-tab {
-    padding: 0 7px;
-    font-size: 11.5px;
+    padding: 0 5px;
+    font-size: 11px;
   }
 
   .vbot-code-copy {
-    padding: 3px 8px;
+    padding: 3px 7px;
     font-size: 11px;
   }
 
   .vbot-code-pre {
-    padding: 14px;
-    min-height: 204px;
+    padding: 16px 14px;
+    min-height: 196px;
     font-size: 11.5px;
   }
 }

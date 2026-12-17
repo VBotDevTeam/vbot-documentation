@@ -1,134 +1,380 @@
-/* .vitepress/theme/custom.css */
+/* ==========================================================================
+   VBot Documentation — Emerald Design System (VitePress 1.6.4)
+   Zero purple/violet or default VitePress indigo tokens.
+   ========================================================================== */
 
-/* Logo text VBot */
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-
-/* ALL */
 :root {
-  --font-family: "Be Vietnam Pro", "Inter", sans-serif;
-  --vp-c-brand-1: #19b24f;
-  --vp-c-indigo-2: #1a9314;
-  --vp-layout-max-width: 1480px;
+  /* Typography (Google Fonts loaded via <head> in .vitepress/config.mts) */
+  --vp-font-family-base: "Be Vietnam Pro", "Inter", system-ui, -apple-system,
+    sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  /* Layout */
+  --vp-layout-max-width: 1520px;
+
+  /* VBot Emerald Brand Palette — Light Mode */
+  --vp-c-brand-1: #15803d;
+  --vp-c-brand-2: #19b24f;
+  --vp-c-brand-3: #16a34a;
+  --vp-c-brand-soft: rgba(25, 178, 79, 0.1);
+  --vp-c-brand: var(--vp-c-brand-1);
+
+  /* Brand CTA Buttons */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
   --vp-button-brand-bg: #19b24f;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #159442;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #127c37;
+
+  /* Tip & Note Blocks (Emerald) */
+  --vp-c-tip-1: var(--vp-c-brand-1);
+  --vp-c-tip-2: var(--vp-c-brand-2);
+  --vp-c-tip-3: var(--vp-c-brand-3);
+  --vp-c-tip-soft: var(--vp-c-brand-soft);
+
+  --vp-c-note-1: var(--vp-c-brand-1);
+  --vp-c-note-2: var(--vp-c-brand-2);
+  --vp-c-note-3: var(--vp-c-brand-3);
+  --vp-c-note-soft: var(--vp-c-brand-soft);
+
+  --vp-custom-block-tip-border: rgba(25, 178, 79, 0.25);
+  --vp-custom-block-tip-text: var(--vp-c-text-1);
+  --vp-custom-block-tip-bg: var(--vp-c-tip-soft);
+  --vp-custom-block-tip-code-bg: var(--vp-c-tip-soft);
+
+  /* Important Blocks (Technical Sky-Blue — overrides default VitePress purple) */
+  --vp-c-important-1: #0284c7;
+  --vp-c-important-2: #0369a1;
+  --vp-c-important-3: #0ea5e9;
+  --vp-c-important-soft: rgba(2, 132, 199, 0.1);
+
+  --vp-custom-block-important-border: rgba(2, 132, 199, 0.25);
+  --vp-custom-block-important-text: var(--vp-c-text-1);
+  --vp-custom-block-important-bg: var(--vp-c-important-soft);
+  --vp-custom-block-important-code-bg: var(--vp-c-important-soft);
+
+  /* Status Pill Tokens — Light Mode */
+  --vbot-pill-stable-text: #15803d;
+  --vbot-pill-stable-bg: rgba(25, 178, 79, 0.1);
+  --vbot-pill-stable-border: rgba(21, 128, 61, 0.22);
+
+  --vbot-pill-beta-text: #0284c7;
+  --vbot-pill-beta-bg: rgba(2, 132, 199, 0.1);
+  --vbot-pill-beta-border: rgba(2, 132, 199, 0.24);
+
+  --vbot-pill-legacy-text: #b45309;
+  --vbot-pill-legacy-bg: rgba(217, 119, 6, 0.1);
+  --vbot-pill-legacy-border: rgba(180, 83, 9, 0.24);
+
+  --vbot-pill-archived-text: #475569;
+  --vbot-pill-archived-bg: rgba(100, 116, 139, 0.12);
+  --vbot-pill-archived-border: rgba(100, 116, 139, 0.24);
+
+  /* Homepage Hero */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(
+    120deg,
+    #15803d 15%,
+    #19b24f 60%,
+    #0284c7 100%
+  );
   --vp-home-hero-image-background-image: linear-gradient(
-    45deg,
-    #309c56 50%,
-    #1865bdff 50%
-  ); /* phát sáng logo */
-  --vp-home-hero-image-filter: blur(44px);
+    135deg,
+    rgba(25, 178, 79, 0.45) 0%,
+    rgba(2, 132, 199, 0.35) 100%
+  );
+  --vp-home-hero-image-filter: blur(52px);
 }
 
-body {
-  font-family: var(--font-family);
+.dark {
+  /* VBot Emerald Brand Palette — Dark Mode */
+  --vp-c-brand-1: #4ade80;
+  --vp-c-brand-2: #22c55e;
+  --vp-c-brand-3: #16a34a;
+  --vp-c-brand-soft: rgba(34, 197, 94, 0.14);
+  --vp-c-brand: var(--vp-c-brand-1);
+
+  --vp-custom-block-tip-border: rgba(74, 222, 128, 0.26);
+
+  /* Important Blocks (Technical Sky-Blue — Dark Mode) */
+  --vp-c-important-1: #38bdf8;
+  --vp-c-important-2: #7dd3fc;
+  --vp-c-important-3: #0284c7;
+  --vp-c-important-soft: rgba(56, 189, 248, 0.14);
+
+  --vp-custom-block-important-border: rgba(56, 189, 248, 0.28);
+
+  /* Status Pill Tokens — Dark Mode */
+  --vbot-pill-stable-text: #4ade80;
+  --vbot-pill-stable-bg: rgba(34, 197, 94, 0.14);
+  --vbot-pill-stable-border: rgba(74, 222, 128, 0.28);
+
+  --vbot-pill-beta-text: #38bdf8;
+  --vbot-pill-beta-bg: rgba(56, 189, 248, 0.14);
+  --vbot-pill-beta-border: rgba(56, 189, 248, 0.28);
+
+  --vbot-pill-legacy-text: #fbbf24;
+  --vbot-pill-legacy-bg: rgba(251, 191, 36, 0.14);
+  --vbot-pill-legacy-border: rgba(251, 191, 36, 0.28);
+
+  --vbot-pill-archived-text: #94a3b8;
+  --vbot-pill-archived-bg: rgba(148, 163, 184, 0.14);
+  --vbot-pill-archived-border: rgba(148, 163, 184, 0.26);
+
+  /* Homepage Hero — Dark Mode */
+  --vp-home-hero-name-background: linear-gradient(
+    120deg,
+    #4ade80 15%,
+    #22c55e 60%,
+    #38bdf8 100%
+  );
+  --vp-home-hero-image-background-image: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.52) 0%,
+    rgba(56, 189, 248, 0.42) 100%
+  );
 }
 
-@media (min-width: 960px) {
-  .name,
-  .text {
-    font-family: "Be Vietnam Pro", "Inter", sans-serif !important;
-    font-weight: 400 !important;
-  }
-}
-
-@media (min-width: 960px) {
-  .tagline[data-v-c048e6d7] {
-    font-family: "Inter", sans-serif !important;
-    line-height: 28px;
-    font-size: 20px;
-    font-weight: 400 !important;
-  }
-}
-
-.sidebar-link.active {
-  color: #42b983 !important;
-  font-weight: bold !important;
-}
-
-.VPNavBarTitle a {
-  color: #19b24f !important;
-}
-
-/* phát sáng logo */
 @media (min-width: 960px) {
   :root {
-    --vp-home-hero-image-filter: blur(100px);
+    --vp-home-hero-image-filter: blur(76px);
   }
 }
 
-.VPDoc.has-aside .content-container {
-  max-width: 788px !important;
+/* ==========================================================================
+   Layout & Doc Reading Measure
+   ========================================================================== */
+
+@media (min-width: 1280px) {
+  #VPContent .VPDoc.has-aside .content-container {
+    max-width: 860px;
+  }
 }
 
-/* Viền nút POST,GET */
+/* ==========================================================================
+   Navbar, Sidebar & Hero Typography Polish (VitePress 1.6.4 Selectors)
+   ========================================================================== */
+
+.VPNavBarTitle .title {
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink.active,
+.VPNavBar .VPNavBarMenu .VPNavBarMenuGroup.active > .button,
+.VPNavBar .VPNavBarMenu .VPNavBarMenuGroup.active > .button .text {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+#VPSidebarNav .VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.VPHero .heading {
+  letter-spacing: -0.025em;
+}
+
+.VPHero .tagline {
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+
+/* ==========================================================================
+   Shared Status Pills (.vbot-pill*)
+   ========================================================================== */
+
+.vbot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.vbot-pill--stable {
+  color: var(--vbot-pill-stable-text);
+  background-color: var(--vbot-pill-stable-bg);
+  border-color: var(--vbot-pill-stable-border);
+}
+
+.vbot-pill--beta {
+  color: var(--vbot-pill-beta-text);
+  background-color: var(--vbot-pill-beta-bg);
+  border-color: var(--vbot-pill-beta-border);
+}
+
+.vbot-pill--legacy {
+  color: var(--vbot-pill-legacy-text);
+  background-color: var(--vbot-pill-legacy-bg);
+  border-color: var(--vbot-pill-legacy-border);
+}
+
+.vbot-pill--archived {
+  color: var(--vbot-pill-archived-text);
+  background-color: var(--vbot-pill-archived-bg);
+  border-color: var(--vbot-pill-archived-border);
+}
+
+/* ==========================================================================
+   API Endpoint Container & Method Badges
+   ========================================================================== */
+
 .api-container {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: 16px 0;
+  padding: 12px 16px;
   background: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
-  border-left: 4px solid #21a366;
+  border-left: 4px solid var(--vp-c-brand-2);
   border-radius: 8px;
-  padding: 12px 16px;
-  font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
-  font-size: 14px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--vp-c-text-1);
+  overflow-x: auto;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .api-container:hover {
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: var(--vp-c-brand-2);
+  box-shadow: var(--vp-shadow-1);
 }
 
 .api-container:has(.method-get) {
-  border-left-color: #3b82f6;
-}
-.api-container:has(.method-post) {
-  border-left-color: #21a366;
-}
-.api-container:has(.method-put) {
-  border-left-color: #f59e0b;
-}
-.api-container:has(.method-delete) {
-  border-left-color: #ef4444;
+  border-left-color: #0284c7;
 }
 
-/* background POST,GET */
+.api-container:has(.method-post) {
+  border-left-color: #16a34a;
+}
+
+.api-container:has(.method-put) {
+  border-left-color: #d97706;
+}
+
+.api-container:has(.method-delete) {
+  border-left-color: #dc2626;
+}
+
 .api-method {
-  color: white;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  background: #21a366;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #16a34a;
 }
 
 .api-method.method-get {
-  background: #3b82f6;
+  background: #0284c7;
 }
+
 .api-method.method-post {
-  background: #21a366;
+  background: #16a34a;
 }
+
 .api-method.method-put {
-  background: #f59e0b;
+  background: #d97706;
 }
+
 .api-method.method-delete {
-  background: #ef4444;
+  background: #dc2626;
 }
 
-/* Màu text hướng dẫn */
+@media (max-width: 639px) {
+  .api-container {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ==========================================================================
+   Tables, Inline Highlights & Notes inside Markdown Docs
+   ========================================================================== */
+
+.vp-doc table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.vp-doc tr {
+  background-color: var(--vp-c-bg);
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc tr:nth-child(2n) {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: 1px solid var(--vp-c-divider);
+  padding: 10px 14px;
+  vertical-align: top;
+}
+
+.vp-doc th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg-alt);
+}
+
 .highlight-text {
-  color: #22c55e;
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
 }
 
-/* note Lưu ý */
 .note {
-  border-left: 4px solid #2e92cc;
-  padding-left: 10px;
+  margin: 16px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--vp-c-important-1);
+  border-radius: 0 8px 8px 0;
+  background-color: var(--vp-c-important-soft);
+  color: var(--vp-c-text-1);
   font-style: italic;
+}
+
+.note > p:first-child {
+  margin-top: 0;
+}
+
+.note > p:last-child {
+  margin-bottom: 0;
 }

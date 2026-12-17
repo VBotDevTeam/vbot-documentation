@@ -778,6 +778,16 @@ function stripJsCommentsPreserveLines(code) {
       i += 1;
       continue;
     }
+    if (/[0-9]/.test(ch)) {
+      let end = i + 1;
+      while (end < len && /[0-9A-Za-z_.]/.test(code[end])) {
+        out.push(code[end]);
+        end += 1;
+      }
+      lastToken = { type: 'number', value: code.slice(i, end) };
+      i = end;
+      continue;
+    }
     if (/[A-Za-z_$]/.test(ch)) {
       let end = i + 1;
       while (end < len && /[A-Za-z0-9_$]/.test(code[end])) {

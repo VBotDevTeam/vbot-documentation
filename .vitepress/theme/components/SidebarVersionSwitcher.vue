@@ -186,7 +186,6 @@ onBeforeUnmount(() => {
         <span class="vbot-ctx-meta">
           <span class="vbot-ctx-title-row">
             <span class="vbot-ctx-name">{{ t(contextConfig.name) }}</span>
-            <span class="vbot-ctx-dot" aria-hidden="true">·</span>
             <span class="vbot-ctx-scope">{{ t(contextConfig.scopeLabel) }}</span>
           </span>
           <span class="vbot-ctx-version-row">
@@ -248,7 +247,6 @@ onBeforeUnmount(() => {
     <div v-else class="vbot-ctx-card">
       <div class="vbot-ctx-title-row">
         <span class="vbot-ctx-name">{{ t(contextConfig.name) }}</span>
-        <span class="vbot-ctx-dot" aria-hidden="true">·</span>
         <span class="vbot-ctx-scope">{{ t(contextConfig.scopeLabel) }}</span>
       </div>
       <div class="vbot-ctx-version-row">
@@ -327,22 +325,17 @@ onBeforeUnmount(() => {
 
 .vbot-ctx-title-row {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
   line-height: 1.3;
 }
 
 .vbot-ctx-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--vp-c-text-1);
-}
-
-.vbot-ctx-dot {
-  font-size: 12px;
-  color: var(--vp-c-text-3);
 }
 
 .vbot-ctx-scope {

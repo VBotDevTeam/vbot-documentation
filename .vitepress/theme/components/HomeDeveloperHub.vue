@@ -311,6 +311,24 @@ function toneClass(tone: VersionTone = 'stable'): string {
   .vbot-cards-grid.cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .vbot-cards-grid.cols-4 .vbot-hub-card {
+    padding: 18px;
+  }
+
+  .vbot-cards-grid.cols-4 .vbot-hub-card-top {
+    gap: 6px;
+  }
+
+  .vbot-cards-grid.cols-4 .vbot-hub-card-title {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .vbot-cards-grid.cols-4 .vbot-hub-card-top .vbot-pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
 }
 
 .vbot-hub-card {

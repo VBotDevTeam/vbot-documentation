@@ -12,6 +12,7 @@
 
   /* Layout */
   --vp-layout-max-width: 1520px;
+  --vp-sidebar-width: 288px;
 
   /* VBot Emerald Brand Palette — Light Mode */
   --vp-c-brand-1: #15803d;
@@ -63,7 +64,7 @@
   --vbot-pill-stable-bg: rgba(25, 178, 79, 0.1);
   --vbot-pill-stable-border: rgba(21, 128, 61, 0.22);
 
-  --vbot-pill-beta-text: #0284c7;
+  --vbot-pill-beta-text: #0369a1;
   --vbot-pill-beta-bg: rgba(2, 132, 199, 0.1);
   --vbot-pill-beta-border: rgba(2, 132, 199, 0.24);
 

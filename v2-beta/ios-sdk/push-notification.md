@@ -265,5 +265,5 @@ Khi khởi tạo `VBotConfig(..., useCustomUI: true)`, **VoIP Push** và giao di
 
 ## Bước tiếp theo
 
-- [Khởi tạo & Kết nối](/v2-beta/ios-sdk/khoi-tao-sdk) — Khởi tạo `VBotPhone` và truyền `pushkitToken` vào `connect(...)`
-- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) — Tự dựng giao diện cuộc gọi và phòng họp khi bật `useCustomUI = true`
+- [Khởi tạo & Kết nối](/v2-beta/ios-sdk/khoi-tao-sdk) - Khởi tạo `VBotPhone` và truyền `pushkitToken` vào `connect(...)`
+- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) - Tự dựng giao diện cuộc gọi và phòng họp khi bật `useCustomUI = true`

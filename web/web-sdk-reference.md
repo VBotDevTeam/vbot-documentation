@@ -196,5 +196,5 @@ widget.addEventListener("vbot:onDial", async (event) => {
 ---
 
 **Xem thêm:**
-- [Bắt đầu nhanh & Cấu hình](/web/web-sdk) — Nhúng widget và cấu hình cơ bản
-- [Headless, Theme & Framework](/web/web-sdk-frameworks) — Chế độ Headless, CSS Variables và tích hợp React/Next.js/Vue
+- [Bắt đầu nhanh & Cấu hình](/web/web-sdk) - Nhúng widget và cấu hình cơ bản
+- [Headless, Theme & Framework](/web/web-sdk-frameworks) - Chế độ Headless, CSS Variables và tích hợp React/Next.js/Vue

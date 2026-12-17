@@ -14,7 +14,7 @@ Mỗi khách hàng luôn có các trường mặc định sau (không thể xóa
 | ------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
 | name          | Tên khách hàng | Bắt buộc                                                                                                       |
 | customer_code | Mã khách hàng  | Bắt buộc, duy nhất, chỉ chứa chữ/số/`_`/`-`                                                                    |
-| phone         | Số điện thoại  | —                                                                                                              |
+| phone         | Số điện thoại  | -                                                                                                              |
 | member_no     | Người quản lý  | Mã thành viên. <br/> Truy cập **Cài đặt nhóm** -> **Thành viên**, xem cột `Mã thành viên` để lấy mã thành viên |
 
 Ngoài ra còn có các trường thông tin tùy chỉnh do người dùng tạo (xem [Trường dữ liệu](./customer-field.md)).

@@ -151,7 +151,7 @@ Supported values: `center`, `top-left`, `top-center`, `top-right`, `bottom-left`
 ---
 
 **Next steps:**
-- [API Reference & Error Codes](/en/web/web-sdk-reference) — All methods, Custom Events, `CallData`, and 30 end-call reason codes
-- [Headless, Theme & Frameworks](/en/web/web-sdk-frameworks) — Custom UI, CSS Variables, Next.js, React Portal, Vue Teleport & TypeScript
-- [Backend Provisioning (Token)](/en/web/backend-provisioning) — Issue SDK Tokens, top up balance, and assign hotlines from your backend
-- [Changelog](/en/web/changelog) — Release history of VBot Web SDK
+- [API Reference & Error Codes](/en/web/web-sdk-reference) - All methods, Custom Events, `CallData`, and 30 end-call reason codes
+- [Headless, Theme & Frameworks](/en/web/web-sdk-frameworks) - Custom UI, CSS Variables, Next.js, React Portal, Vue Teleport & TypeScript
+- [Backend Provisioning (Token)](/en/web/backend-provisioning) - Issue SDK Tokens, top up balance, and assign hotlines from your backend
+- [Changelog](/en/web/changelog) - Release history of VBot Web SDK

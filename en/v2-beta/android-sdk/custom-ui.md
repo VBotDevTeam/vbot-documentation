@@ -384,8 +384,8 @@ if (VBotPhoneMeet.isSupported(client)) {
 
 ## Related Documentation
 
-- [SDK Installation](/en/v2-beta/android-sdk/installation) — Declare `VBotPhoneSDKAndroid-Meet:2.0.0` in Gradle
-- [Calls](/en/v2-beta/android-sdk/calls) — `VBotClient` & `ClientListener` APIs for contact center, 1-on-1, and Group Calls
-- [Online Meetings](/en/v2-beta/android-sdk/meetings) — `createMeeting`, `joinMeeting`, and `joinAsGuest` APIs
-- [Push Notifications](/en/v2-beta/android-sdk/push-notification) — Configure FCM to receive incoming calls when the built-in UI is disabled
-- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) — Full list of error codes and call session states
+- [SDK Installation](/en/v2-beta/android-sdk/installation) - Declare `VBotPhoneSDKAndroid-Meet:2.0.0` in Gradle
+- [Calls](/en/v2-beta/android-sdk/calls) - APIs (`VBotClient` & `ClientListener`) for contact center, 1-on-1, and Group Calls
+- [Online Meetings](/en/v2-beta/android-sdk/meetings) - APIs for `createMeeting`, `joinMeeting`, and `joinAsGuest`
+- [Push Notifications](/en/v2-beta/android-sdk/push-notification) - Configure FCM to receive incoming calls when the built-in UI is disabled
+- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) - Full list of error codes and call session states

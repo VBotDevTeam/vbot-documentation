@@ -199,7 +199,7 @@ Standard flow: `init()` → receive `turnstileSiteKey` (TTL ~5 minutes, invalida
 Attribute description:
 
 - **client-id:** Unique tenant identifier issued per customer.
-- **headless:** boolean — Hides the default UI.
+- **headless:** boolean - Hides the default UI.
 
 ### 5.2. Script
 

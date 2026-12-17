@@ -89,11 +89,11 @@ Cơ chế xử lý của `notificationCall(map)`:
 - **`offCall != "0"`**: Cuộc gọi đã bị hủy từ phía người gọi → hủy chuẩn bị và gỡ thông báo.
 
 ::: tip Nếu app đã dùng `firebase_messaging` (Flutter)
-Nếu dự án đã có service xử lý thông báo nghiệp vụ, trong `onMessageReceived` hãy phân loại theo key `transId`/`offCall`: thông báo cuộc gọi thì chuyển sang `notificationCall(map)`, các thông báo khác giữ nguyên luồng cũ. Android chỉ cho phép một service nhận `MESSAGING_EVENT` — không khai báo thêm service riêng cho VBot.
+Nếu dự án đã có service xử lý thông báo nghiệp vụ, trong `onMessageReceived` hãy phân loại theo key `transId`/`offCall`: thông báo cuộc gọi thì chuyển sang `notificationCall(map)`, các thông báo khác giữ nguyên luồng cũ. Android chỉ cho phép một service nhận `MESSAGING_EVENT` - Không khai báo thêm service riêng cho VBot.
 :::
 
 ---
 
 **Xem thêm:**
-- [Cuộc gọi](/android-sdk/huong-dan-su-dung) — Thao tác nghe (`answerCall`), từ chối (`declineIncomingCall`) và lắng nghe sự kiện
-- [Mã lỗi & Enum](/android-sdk/ma-loi) — Tra cứu lý do kết thúc cuộc gọi
+- [Cuộc gọi](/android-sdk/huong-dan-su-dung) - Thao tác nghe (`answerCall`), từ chối (`declineIncomingCall`) và lắng nghe sự kiện
+- [Mã lỗi & Enum](/android-sdk/ma-loi) - Tra cứu lý do kết thúc cuộc gọi

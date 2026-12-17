@@ -103,5 +103,5 @@ vo+A0PVuYKzbkqF6QK6mMqeIptAn8HM28R8ImNyBID=
 ---
 
 **Xem thêm:**
-- [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk) — Cấu hình `PKPushRegistry` và truyền `pushkitToken` khi `connect`
-- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) — Gọi đi và lắng nghe sự kiện `VBotPhoneDelegate`
+- [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk) - Cấu hình `PKPushRegistry` và truyền `pushkitToken` khi `connect`
+- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) - Gọi đi và lắng nghe sự kiện `VBotPhoneDelegate`

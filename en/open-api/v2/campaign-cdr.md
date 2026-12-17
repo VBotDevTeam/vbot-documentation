@@ -12,7 +12,7 @@ When an automated call (auto call) completes, the system sends the `AUTO_CALL_CO
 
 **Event**: `AUTO_CALL_COMPLETE`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 
@@ -24,7 +24,7 @@ The payload consists of 3 main parts:
 | autoCallAIExtraction | Object | Data extracted by AI from the conversation    |
 | autoCallRecording    | Object | Call recording information                    |
 
-### `autoCallLog` — Call History
+### `autoCallLog` - Call History
 
 | Parameter           | Type   | Description                                                      |
 | ------------------- | ------ | ---------------------------------------------------------------- |
@@ -53,18 +53,18 @@ The payload consists of 3 main parts:
 | telcoCode           | String | Carrier code (`VTL`, `VNP`, `VMS`, ...)                          |
 | projectCode         | String | Project code                                                     |
 | callNet             | String | Call network type (`OFFNET`, `ONNET`)                            |
-| metaData            | String | Meta data (JSON string) — input script variables                 |
+| metaData            | String | Meta data (JSON string) - Input script variables                 |
 | metaDataDescription | String | Meta field descriptions (JSON string)                            |
 | externalCallId      | String | Call ID from an external system                                  |
-| callCollectedData   | String | Collected data from the call (JSON string) — includes AI results |
+| callCollectedData   | String | Collected data from the call (JSON string) - Includes AI results |
 
-### `autoCallAIExtraction` — AI Extracted Data
+### `autoCallAIExtraction` - AI Extracted Data
 
 | Parameter         | Type   | Description                                                       |
 | ----------------- | ------ | ----------------------------------------------------------------- |
 | transId           | String | Call transaction ID                                               |
 | externalCallId    | String | Call ID from an external system                                   |
-| callCollectedData | String | AI extraction results (JSON string) — list of data fields         |
+| callCollectedData | String | AI extraction results (JSON string) - List of data fields         |
 
 **Structure of each item in `callCollectedData`:**
 
@@ -75,7 +75,7 @@ The payload consists of 3 main parts:
 | cfvalue     | String | Value extracted by AI      |
 | description | String | Data field description     |
 
-### `autoCallRecording` — Call Recording
+### `autoCallRecording` - Call Recording
 
 | Parameter      | Type   | Description                                         |
 | -------------- | ------ | --------------------------------------------------- |
@@ -101,7 +101,7 @@ When AI completes extracting data from an automated call, the system sends the `
 
 **Event**: `AUTO_CALL_AI_EXTRACTION`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 
@@ -109,7 +109,7 @@ When AI completes extracting data from an automated call, the system sends the `
 | ----------------- | ------ | --------------------------------------------------------- |
 | transId           | String | Call transaction ID                                       |
 | externalCallId    | String | Call ID from an external system                           |
-| callCollectedData | String | AI extraction results (JSON string) — list of data fields |
+| callCollectedData | String | AI extraction results (JSON string) - List of data fields |
 
 <div class="note">
 <strong>Note on <code>externalCallId</code> value:</strong><br/>
@@ -138,7 +138,7 @@ When the automated call recording file is ready, the system sends the `AUTO_CALL
 
 **Event**: `AUTO_CALL_RECORDING`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 

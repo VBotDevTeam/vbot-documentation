@@ -23,7 +23,7 @@ import VBotPhoneMeet
 #endif
 ```
 
-- **SwiftPM (`VBotPhoneMeetSDK`):** When adding the `VBotPhoneMeetSDK` product, `import VBotPhoneMeet` automatically provides the Custom UI types (`CallSession`, `MeetingRoom`, `VBotMeetClient`, `CallSessionState`, `CallDirection`, `MeetingParticipantInfo`, etc.) — no additional module imports are needed.
+- **SwiftPM (`VBotPhoneMeetSDK`):** When adding the `VBotPhoneMeetSDK` product, `import VBotPhoneMeet` automatically provides the Custom UI types (`CallSession`, `MeetingRoom`, `VBotMeetClient`, `CallSessionState`, `CallDirection`, `MeetingParticipantInfo`, etc.) - No additional module imports are needed.
 - **CocoaPods (`pod 'VBotPhoneSDK/Meet'`):** Custom UI classes are directly available via `import VBotPhoneSDK`; the `#if canImport(VBotPhoneMeet)` guard is safely skipped without compilation errors.
 - **Contact center voice only (`VBotPhoneSDK` without Meet):** Your app only uses `VBotPhone.sharedInstance` and `VBotPhoneDelegate`, without `customUI`.
 
@@ -106,7 +106,7 @@ In Objective-C, set `presentUIOverride: @NO` on the corresponding options class.
 | `onIncomingCallSession` | `((CallSession) -> Void)?` | Callback invoked on the **Main thread** when an incoming 1-on-1 call or Group Call invitation arrives in `.ringing` state. |
 
 ::: info Callback Lifecycle & `@MainActor`
-1. **Persists across sign-in/disconnect cycles:** Closures assigned to `onCallSessionChanged`, `onMeetingRoomChanged`, and `onIncomingCallSession` **remain intact across subsequent `disconnect()` and `setup(with:)` calls** — when disconnecting, the SDK only clears active session references (`activeCallSession`, `activeMeetingRoom`, `meetClient`). You can assign these callbacks once at app startup.
+1. **Persists across sign-in/disconnect cycles:** Closures assigned to `onCallSessionChanged`, `onMeetingRoomChanged`, and `onIncomingCallSession` **remain intact across subsequent `disconnect()` and `setup(with:)` calls** - When disconnecting, the SDK only clears active session references (`activeCallSession`, `activeMeetingRoom`, `meetClient`). You can assign these callbacks once at app startup.
 2. **Mark as `@MainActor`:** Both `CallSession` and `MeetingRoom` are `@MainActor final class ...: ObservableObject`. Annotate your app's Custom UI coordinator class with `@available(iOS 15.0, *)` and `@MainActor`.
 :::
 
@@ -311,8 +311,8 @@ private struct CustomGroupParticipantsLabel: View {
 
 ## Related Documentation
 
-- [SDK Installation](/en/v2-beta/ios-sdk/installation) — Install `VBotPhoneMeetSDK` (SwiftPM) or `VBotPhoneSDK/Meet` (CocoaPods)
-- [Calls](/en/v2-beta/ios-sdk/calls) — `VBotPhone.sharedInstance` & `VBotPhoneDelegate` APIs for contact center, 1-on-1, and Group Calls
-- [Online Meetings](/en/v2-beta/ios-sdk/meetings) — `createMeeting`, `joinMeeting`, and `joinAsGuest` APIs
-- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) — Configure VoIP Push and APNs for incoming calls when built-in UI is disabled
-- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) — Full list of error codes and call session states
+- [SDK Installation](/en/v2-beta/ios-sdk/installation) - Install `VBotPhoneMeetSDK` (SwiftPM) or `VBotPhoneSDK/Meet` (CocoaPods)
+- [Calls](/en/v2-beta/ios-sdk/calls) - APIs (`VBotPhone.sharedInstance` & `VBotPhoneDelegate`) for contact center, 1-on-1, and Group Calls
+- [Online Meetings](/en/v2-beta/ios-sdk/meetings) - APIs for `createMeeting`, `joinMeeting`, and `joinAsGuest`
+- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) - Configure VoIP Push and APNs for incoming calls when built-in UI is disabled
+- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) - Full list of error codes and call session states

@@ -4,7 +4,7 @@ outline: deep
 
 # VBot SDK v2.0 Beta (Staging)
 
-::: warning Beta Release — Staging Environment Only
+::: warning Beta Release - Staging Environment Only
 The documentation in the **`/en/v2-beta/`** section applies to **SDK v2.0.0 Beta**. 1-on-1 voice/video calling, **Group Calls**, and **Online Meetings** are currently **available only on the Staging environment** and are **not yet enabled on Production**.
 
 If your application is running on **Production (`1.x`)**, please use the stable documentation at:
@@ -26,7 +26,7 @@ To test contact center calling, 1-on-1 voice/video calls, **Group Calls**, or **
 
 Client applications (Mobile or Web) **must not store admin security keys directly**; instead, they receive short-lived tokens issued by your backend:
 
-- **Mobile (Android / iOS `2.0.0`):** Your backend calls the SDK Member Token API (`POST /api/sdk/tokenSdk` — see [Backend Provisioning](/en/web/backend-provisioning)), or during quick testing you can obtain an **SDK Token** directly from the VBot admin portal (`Group Settings → Members → Get SDK Token`), then pass it into `connect(...)`.
+- **Mobile (Android / iOS `2.0.0`):** Your backend calls the SDK Member Token API (`POST /api/sdk/tokenSdk` - See [Backend Provisioning](/en/web/backend-provisioning)), or during quick testing you can obtain an **SDK Token** directly from the VBot admin portal (`Group Settings → Members → Get SDK Token`), then pass it into `connect(...)`.
 - **Web SDK Beta (`@vbot-meet/*`):** The browser configures a `tokenProvider` that calls an endpoint on your backend; your backend uses the organization's API key to call `POST /api/v1/sdk/token` on Staging and returns the short-lived `accessToken` to the client.
 
 ## 3. Staging Environment Configuration

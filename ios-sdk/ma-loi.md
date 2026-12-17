@@ -134,5 +134,5 @@ Android SDK dùng enum `VBotEndCallReason` với **tên case và mã số đồn
 ---
 
 **Xem thêm:**
-- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) — Gọi đi và lắng nghe `VBotPhoneDelegate`
-- [Changelog](/ios-sdk/changelog) — Lịch sử các phiên bản `1.x`
+- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) - Gọi đi và lắng nghe `VBotPhoneDelegate`
+- [Changelog](/ios-sdk/changelog) - Lịch sử các phiên bản `1.x`

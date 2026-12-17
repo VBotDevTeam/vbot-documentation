@@ -648,7 +648,7 @@ Trả về 1 object cùng cấu trúc với mỗi phần tử trong `option/get-
 | --------- | ---------------- |
 | X-API-Key | `token-open-api` |
 
-**Body — Thêm OPTION thông thường**
+**Body - Thêm OPTION thông thường**
 
 **Ví dụ request**
 
@@ -665,7 +665,7 @@ Trả về 1 object cùng cấu trúc với mỗi phần tử trong `option/get-
 }
 ```
 
-**Body — Thêm OPTGROUP (nhóm cha)**
+**Body - Thêm OPTGROUP (nhóm cha)**
 
 **Ví dụ request**
 
@@ -682,7 +682,7 @@ Trả về 1 object cùng cấu trúc với mỗi phần tử trong `option/get-
 }
 ```
 
-**Body — Thêm OPTION thuộc OPTGROUP**
+**Body - Thêm OPTION thuộc OPTGROUP**
 
 **Ví dụ request**
 

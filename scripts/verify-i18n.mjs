@@ -842,6 +842,56 @@ export async function checkVueComponentsBlacklist(resolvedRoot, errors) {
   return vueRelFiles.length;
 }
 
+export async function checkDashStylePolicy(resolvedRoot, activePages, errors) {
+  const targetFiles = new Set(['AGENTS.md', '.vitepress/config.mts', '.vitepress/theme/style.css']);
+  for (const page of activePages) {
+    targetFiles.add(page.viFile);
+    targetFiles.add(page.enFile);
+  }
+  for (const viSlug of UNTRANSLATED_VI_PATHS) {
+    const mdRel = `${viSlug}.md`;
+    if (existsSync(path.join(resolvedRoot, mdRel))) {
+      targetFiles.add(mdRel);
+    }
+  }
+  for (const rel of walkFilesByExt(path.join(resolvedRoot, '.vitepress/theme'), '.vitepress/theme', '.vue')) {
+    targetFiles.add(rel);
+  }
+  for (const rel of walkFilesByExt(path.join(resolvedRoot, '.vitepress/i18n'), '.vitepress/i18n', '.ts')) {
+    targetFiles.add(rel);
+  }
+
+  const emDashRegex = /\u2014/;
+  const dashLowerRegex = /(?<!\/\/\s*)[^\s|(`-] - (?!(?:ms|epoch milliseconds)\b)(\p{Ll})/u;
+
+  for (const relPath of [...targetFiles].sort()) {
+    const absPath = path.join(resolvedRoot, relPath);
+    if (!existsSync(absPath)) continue;
+    const raw = await fs.readFile(absPath, 'utf8');
+    const lines = raw.split(/\r?\n/);
+    let inFence = false;
+
+    for (let idx = 0; idx < lines.length; idx += 1) {
+      const line = lines[idx];
+      if (relPath.endsWith('.md') && /^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (emDashRegex.test(line)) {
+        errors.push(`[Check 4] ${relPath}:${idx + 1} uses forbidden em dash (U+2014); use "-" with capitalized text instead.`);
+      }
+      if (relPath.endsWith('.md') && !inFence) {
+        const lowerMatch = dashLowerRegex.exec(line);
+        if (lowerMatch) {
+          errors.push(`[Check 4] ${relPath}:${idx + 1} must capitalize after " - " (found " - ${lowerMatch[1]}...").`);
+        }
+      }
+    }
+  }
+
+  return targetFiles.size;
+}
+
 function stripInlineCode(line) {
   let result = '';
   let i = 0;
@@ -2158,6 +2208,9 @@ export async function runVerifyI18n({ scope = 'all', rootDir } = {}) {
 
   // Check 4b: Vue components VBot Meet technology/vendor blacklist
   const vueComponentsChecked = await checkVueComponentsBlacklist(resolvedRoot, errors);
+
+  // Check 4c: No em-dash (U+2014) and capitalize after " - " across live docs & UI files
+  await checkDashStylePolicy(resolvedRoot, activePages, errors);
 
   let scopedPages = [];
   if (scope === 'home') {

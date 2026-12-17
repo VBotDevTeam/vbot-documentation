@@ -12,7 +12,7 @@ When an automated call (auto call) completes, the system sends the `AUTO_CALL_CO
 
 **Event**: `AUTO_CALL_COMPLETE`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 
@@ -24,7 +24,7 @@ The payload consists of 3 main sections:
 | autoCallAIExtraction | Object | AI-extracted data from the conversation |
 | autoCallRecording    | Object | Call recording information             |
 
-### `autoCallLog` — Call History
+### `autoCallLog` - Call History
 
 | Parameter           | Type   | Description                                                                        |
 | ------------------- | ------ | ---------------------------------------------------------------------------------- |
@@ -53,10 +53,10 @@ The payload consists of 3 main sections:
 | telcoCode           | String | Carrier code (`VTL`, `VNP`, `VMS`, ...)                                            |
 | projectCode         | String | Project code                                                                       |
 | callNet             | String | Call network type (`OFFNET`, `ONNET`)                                              |
-| metaData            | String | Metadata (JSON string) — script input variables                                    |
+| metaData            | String | Metadata (JSON string) - Script input variables                                    |
 | metaDataDescription | String | Metadata field descriptions (JSON string)                                          |
 | externalCallId      | String | Call ID from external system                                                       |
-| callCollectedData   | String | Data collected from the call (JSON string) — including AI extraction results       |
+| callCollectedData   | String | Data collected from the call (JSON string) - Including AI extraction results       |
 
 <div id="autocall-status-lookup-table" style="scroll-margin-top: 80px;"></div>
 
@@ -74,13 +74,13 @@ Below are the `disposition` statuses and their detailed meanings:
 | `NOT_MONEY`       | Insufficient account balance to place the call |
 | `SERVER_ERROR`    | Connection error                               |
 
-### `autoCallAIExtraction` — AI-Extracted Data
+### `autoCallAIExtraction` - AI-Extracted Data
 
 | Parameter         | Type   | Description                                                       |
 | ----------------- | ------ | ----------------------------------------------------------------- |
 | transId           | String | Call transaction ID                                               |
 | externalCallId    | String | Call ID from external system                                      |
-| callCollectedData | String | AI-extracted results (JSON string) — list of extracted data fields |
+| callCollectedData | String | AI-extracted results (JSON string) - List of extracted data fields |
 
 **Structure of each item in `callCollectedData`:**
 
@@ -91,7 +91,7 @@ Below are the `disposition` statuses and their detailed meanings:
 | cfvalue     | String | AI-extracted value |
 | description | String | Field description  |
 
-### `autoCallRecording` — Call Recording
+### `autoCallRecording` - Call Recording
 
 | Parameter      | Type   | Description                                       |
 | -------------- | ------ | ------------------------------------------------- |
@@ -117,7 +117,7 @@ When AI completes extracting data from an automated call, the system sends the `
 
 **Event**: `AUTO_CALL_AI_EXTRACTION`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 
@@ -125,7 +125,7 @@ When AI completes extracting data from an automated call, the system sends the `
 | ----------------- | ------ | ----------------------------------------------------------------- |
 | transId           | String | Call transaction ID                                               |
 | externalCallId    | String | Call ID from external system                                      |
-| callCollectedData | String | AI-extracted results (JSON string) — list of extracted data fields |
+| callCollectedData | String | AI-extracted results (JSON string) - List of extracted data fields |
 
 <div class="note">
 <strong>Note on the <code>externalCallId</code> value:</strong><br/>
@@ -154,7 +154,7 @@ When an automated call recording file is ready, the system sends the `AUTO_CALL_
 
 **Event**: `AUTO_CALL_RECORDING`
 
-**Method**: `POST` — Sent by the system to the configured webhook URL
+**Method**: `POST` - Sent by the system to the configured webhook URL
 
 ### Payload Structure
 

@@ -30,7 +30,7 @@ private val listener = object : ClientListener() {
         // endedBy: caller, callee, system, server, carrier hoặc unknown
     }
 
-    // Kích hoạt khi có cuộc gọi ĐẾN — dùng để đối soát cuộc gọi với hệ thống của bạn
+    // Kích hoạt khi có cuộc gọi ĐẾN - Dùng để đối soát cuộc gọi với hệ thống của bạn
     override fun onExternalCallId(externalCallId: String) {
     }
 
@@ -88,7 +88,7 @@ client.startOutgoingCall(
 | `phone` | Có | Số điện thoại cần gọi |
 | `externalCallId` | Không | Mã đối soát từ hệ thống ngoài, gửi kèm header `X-exc-id` |
 
-- Completion `VBotCompletion<Unit>` là **tuỳ chọn** — SDK có overload không cần truyền completion.
+- Completion `VBotCompletion<Unit>` là **tuỳ chọn** - SDK có overload không cần truyền completion.
 
 <div class="note">
 <strong>Lưu ý về giá trị <code>externalCallId</code>:</strong><br/>
@@ -145,6 +145,6 @@ val active = client.hasActiveCall()
 ---
 
 **Xem thêm:**
-- [Mã lỗi & Enum](/android-sdk/ma-loi) — Danh sách đầy đủ `VBotEndCallReason`, trạng thái nhà mạng và xử lý `VBotError`
-- [Thông báo đẩy](/android-sdk/push-notification) — Tích hợp FCM nhận cuộc gọi khi app ở nền hoặc tắt hẳn
-- [Changelog](/android-sdk/changelog) — Lịch sử các phiên bản `1.x`
+- [Mã lỗi & Enum](/android-sdk/ma-loi) - Danh sách đầy đủ `VBotEndCallReason`, trạng thái nhà mạng và xử lý `VBotError`
+- [Thông báo đẩy](/android-sdk/push-notification) - Tích hợp FCM nhận cuộc gọi khi app ở nền hoặc tắt hẳn
+- [Changelog](/android-sdk/changelog) - Lịch sử các phiên bản `1.x`

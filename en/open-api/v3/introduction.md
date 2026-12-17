@@ -1,6 +1,6 @@
 # Introduction
 
-VBot Open API provides endpoints to integrate third-party systems with the VBot platform — including members, hotlines, call history, and autocall.
+VBot Open API provides endpoints to integrate third-party systems with the VBot platform - Including members, hotlines, call history, and autocall.
 
 ## General Information
 

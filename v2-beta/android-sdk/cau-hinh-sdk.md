@@ -65,7 +65,7 @@ dependencies {
     implementation("com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0")
 
     // HOẶC Lựa chọn B: Trọn bộ gọi tổng đài + gọi thoại/video, Cuộc gọi nhóm & Phòng họp (minSdk 24+)
-    // (Đã tự động bao gồm VBotPhoneSDKAndroid-Public:2.0.0 — không khai báo trùng dòng trên)
+    // (Đã tự động bao gồm VBotPhoneSDKAndroid-Public:2.0.0 - Không khai báo trùng dòng trên)
     implementation("com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0")
 }
 ```
@@ -76,7 +76,7 @@ dependencies {
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0'
 
     // HOẶC Lựa chọn B: Trọn bộ gọi tổng đài + gọi thoại/video, Cuộc gọi nhóm & Phòng họp (minSdk 24+)
-    // (Đã tự động bao gồm VBotPhoneSDKAndroid-Public:2.0.0 — không khai báo trùng dòng trên)
+    // (Đã tự động bao gồm VBotPhoneSDKAndroid-Public:2.0.0 - Không khai báo trùng dòng trên)
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0'
 }
 ```
@@ -138,5 +138,5 @@ Khi dùng file XML backup của riêng ứng dụng, nhớ bổ sung quy tắc l
 
 ## Bước tiếp theo
 
-- [Khởi tạo & Kết nối](/v2-beta/android-sdk/khoi-tao-sdk) — Khai báo quyền Android và kết nối tài khoản bằng `VBotClient`
-- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) — Cấu hình FCM nhận cuộc gọi đến
+- [Khởi tạo & Kết nối](/v2-beta/android-sdk/khoi-tao-sdk) - Khai báo quyền Android và kết nối tài khoản bằng `VBotClient`
+- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) - Cấu hình FCM nhận cuộc gọi đến

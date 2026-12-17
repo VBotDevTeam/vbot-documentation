@@ -4,7 +4,7 @@ outline: deep
 
 # Call Sessions (Call Session)
 
-Call Session API — allows the partner's backend to create a session ID mapped to a customer's phone number, so an SDK user can place a call **without knowing the customer's actual phone number**.
+Call Session API - Allows the partner's backend to create a session ID mapped to a customer's phone number, so an SDK user can place a call **without knowing the customer's actual phone number**.
 
 ## Why Use Call Session?
 
@@ -51,8 +51,8 @@ client.invite(sessionId, hotlineNumber);
 **Explanation:**
 
 1. **Partner Backend** calls the create call session API with the customer's phone number.
-2. **VBot Open API** returns `session_id` — a temporary identifier that contains no phone number information.
-3. Partner Backend sends `session_id` to the SDK user — the user **never sees the actual phone number**.
+2. **VBot Open API** returns `session_id` - A temporary identifier that contains no phone number information.
+3. Partner Backend sends `session_id` to the SDK user - The user **never sees the actual phone number**.
 4. SDK user calls `client.invite(sessionId, hotlineNumber)` to place the call.
 5. VBot automatically maps `session_id` → the actual phone number and processes the call on the server side.
 
@@ -102,7 +102,7 @@ client.invite(sessionId, hotlineNumber);
 
 | Parameter  | Type   | Description                                         |
 | ---------- | ------ | --------------------------------------------------- |
-| session_id | String | Call session ID — passed to the SDK user            |
+| session_id | String | Call session ID - Passed to the SDK user            |
 | created_at | String | Session creation timestamp                          |
 
 **Example response**

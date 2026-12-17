@@ -1,4 +1,4 @@
-# AGENTS.md — VBot Documentation
+# AGENTS.md - VBot Documentation
 
 > File này cung cấp tổng quan cho AI agent (và developer) hiểu nhanh cấu trúc, quy ước và ngữ cảnh của dự án.
 
@@ -6,7 +6,7 @@
 
 ## 1. Tổng quan dự án
 
-**VBot Documentation** là trang tài liệu kỹ thuật chính thức của **VBot** — nền tảng tổng đài AI đa tính năng, đa nền tảng. Tài liệu được phát hành song ngữ **tiếng Việt** (locale gốc `/`) và **tiếng Anh** (locale `/en/`), phục vụ khách hàng doanh nghiệp và developer tích hợp.
+**VBot Documentation** là trang tài liệu kỹ thuật chính thức của **VBot** - Nền tảng tổng đài AI đa tính năng, đa nền tảng. Tài liệu được phát hành song ngữ **tiếng Việt** (locale gốc `/`) và **tiếng Anh** (locale `/en/`), phục vụ khách hàng doanh nghiệp và developer tích hợp.
 
 - **URL gốc**: Được deploy qua GitHub Pages tại path `/vbot-documentation/`.
 - **Repository**: `VBotDevTeam/vbot-documentation`
@@ -20,8 +20,8 @@
 | Static Site Gen   | [VitePress](https://vitepress.dev/) `^1.6.3` (`1.6.4`)     |
 | Package Manager   | `pnpm@9.15.4`                                              |
 | Ngôn ngữ nội dung | Markdown (`.md`) + inline HTML/CSS (VI + EN)               |
-| Theme             | VitePress Default Theme (extended — hệ token VBot Emerald) |
-| Font              | Google Fonts — **Be Vietnam Pro**, **JetBrains Mono**      |
+| Theme             | VitePress Default Theme (extended - Hệ token VBot Emerald) |
+| Font              | Google Fonts - **Be Vietnam Pro**, **JetBrains Mono**      |
 | Brand Color       | `#19b24f` (xanh lá VBot; Light `#15803d`, Dark `#4ade80`)  |
 
 ---
@@ -46,7 +46,7 @@ vbot-documentation/
 │   │   │   └── HomeDeveloperHub.vue       # 🏠 VBot Developer Hub (2 dải sản phẩm B2B & link phiên bản gọn) ở #home-features-before
 │   │   ├── MyLayout.vue     # 🧩 Layout chính: tích hợp 4 component mới & CopyPageButton mode="aside"
 │   │   ├── CopyPageButton.vue # 📋 Nút sao chép Markdown song ngữ (VI/EN)
-│   │   ├── index.ts         # Theme entry — extends DefaultTheme
+│   │   ├── index.ts         # Theme entry - Extends DefaultTheme
 │   │   └── style.css        # 🎨 Hệ design tokens VBot Emerald (Light/Dark, xóa sắc indigo/tím), typography, .vbot-pill*, .api-container, table polish
 │   └── cache/               # Build cache (git-ignored)
 ├── docs/
@@ -70,7 +70,7 @@ vbot-documentation/
 │   ├── v2/                   # Phiên bản Open API v2 (22 trang sidebar + campaign-v2.md ngoài sidebar)
 │   └── v3/                   # Phiên bản Open API v3 (22 trang sidebar + 4 trang ngoài sidebar)
 │
-├── web/                      # 📖 Mục "Web" — 6 file trên sidebar (kèm web-phone.md ngoài sidebar)
+├── web/                      # 📖 Mục "Web" - 6 file trên sidebar (kèm web-phone.md ngoài sidebar)
 │   ├── web-sdk.md            # Bắt đầu nhanh & Cấu hình (<vbot-widget>)
 │   ├── web-sdk-reference.md  # Tham chiếu API, Custom Events, CallData & mã lý do
 │   ├── web-sdk-frameworks.md # Chế độ Headless, CSS Variables, Next.js/React/Vue & TS
@@ -80,7 +80,7 @@ vbot-documentation/
 │   ├── changelog.md          # Lịch sử phiên bản Web SDK
 │   └── web-phone.md          # Web Plugin: nhúng bàn phím quay số (VBotWebCall, ngoài sidebar)
 │
-├── android-sdk/              # 📖 Mục "Android SDK" (Production `1.x` — 6 file)
+├── android-sdk/              # 📖 Mục "Android SDK" (Production `1.x` - 6 file)
 │   ├── cau-hinh-sdk.md       # Cài đặt Gradle & lấy Token SDK
 │   ├── khoi-tao-sdk.md       # Quyền, VBotConfig, khởi tạo & kết nối 1.x
 │   ├── huong-dan-su-dung.md  # Cuộc gọi & sự kiện ClientListener 1.x
@@ -88,7 +88,7 @@ vbot-documentation/
 │   ├── ma-loi.md             # Enum trạng thái, VBotEndCallReason & VBotError 1.x
 │   └── changelog.md          # Lịch sử phiên bản SDK 1.x
 │
-├── ios-sdk/                  # 📖 Mục "iOS SDK" (Production `1.x` — 6 file)
+├── ios-sdk/                  # 📖 Mục "iOS SDK" (Production `1.x` - 6 file)
 │   ├── cau-hinh-sdk.md       # Cài đặt CocoaPods & lấy Token SDK
 │   ├── khoi-tao-sdk.md       # Cấu hình Xcode, VBotConfig, connect, PushKit & lịch sử gọi iOS
 │   ├── huong-dan-su-dung.md  # Cuộc gọi & VBotPhoneDelegate (Swift | Objective-C)
@@ -96,16 +96,16 @@ vbot-documentation/
 │   ├── ma-loi.md             # Enum trạng thái, VBotEndCallReason & NSError 1.x
 │   └── changelog.md          # Lịch sử phiên bản SDK 1.x
 │
-├── v2-beta/                  # 🧪 Route riêng "SDK v2.0 Beta (Staging)" — 21 file
+├── v2-beta/                  # 🧪 Route riêng "SDK v2.0 Beta (Staging)" - 21 file
 │   ├── gioi-thieu.md         # Tổng quan Beta & cấu hình Staging-only
-│   ├── web-sdk/              # Web Meet & Group Call SDK (@vbot-meet/* — 4 file)
+│   ├── web-sdk/              # Web Meet & Group Call SDK (@vbot-meet/* - 4 file)
 │   ├── android-sdk/          # Android SDK v2.0.0 Beta (8 file)
 │   └── ios-sdk/              # iOS SDK v2.0.0 Beta (8 file)
 │
-├── flutter-sdk/              # 📖 Mục "Flutter SDK" — 1 file (nhánh `1.x` Native Bridge)
+├── flutter-sdk/              # 📖 Mục "Flutter SDK" - 1 file (nhánh `1.x` Native Bridge)
 │   └── huong-dan-tich-hop.md # Tích hợp Flutter Android/iOS qua MethodChannel/EventChannel
 │
-├── en/                       # 🌍 Phiên bản tiếng Anh — 85 trang đối xứng với `/`
+├── en/                       # 🌍 Phiên bản tiếng Anh - 85 trang đối xứng với `/`
 │   ├── index.md              # Trang chủ tiếng Anh (1 file: Hero 2 CTA + HomeDeveloperHub)
 │   ├── open-api/             # Open API tiếng Anh (`v2/`: 22 file, `v3/`: 22 file)
 │   ├── web/                  # Web SDK tiếng Anh (6 file)
@@ -132,9 +132,9 @@ Tài liệu REST API cho backend integration, chia thành hai phiên bản `open
 
 | File                  | Nội dung                                       | Số API |
 | --------------------- | ---------------------------------------------- | ------ |
-| `introduction.md`     | Giới thiệu, phạm vi, bảng mã lỗi chung         | —      |
+| `introduction.md`     | Giới thiệu, phạm vi, bảng mã lỗi chung         | -      |
 | `authentication.md`   | Lấy token (`POST /token`), refresh token       | 2      |
-| `webhooks.md`         | Hướng dẫn mua tiện ích + cài đặt webhook URL   | —      |
+| `webhooks.md`         | Hướng dẫn mua tiện ích + cài đặt webhook URL   | -      |
 | `customers.md`        | CRUD khách hàng, trạng thái, kiểu, nhóm KH     | ~18    |
 | `member.md`           | CRUD thành viên SDK/SIP, token, nhánh, tiền    | ~12    |
 | `group-member.md`     | CRUD nhóm thành viên, thêm/xoá thành viên      | 7      |
@@ -245,10 +245,11 @@ node --experimental-strip-types scripts/verify-i18n.mjs --scope=all
 
 ## 6. Quy ước viết nội dung
 
-### Ngôn ngữ
+### Ngôn ngữ & định dạng
 
 - **Nội dung**: Tiếng Việt tại root (`/`) và Tiếng Anh tại `/en/`
 - **Code/biến/URL/key**: Giữ nguyên tên kỹ thuật tiếng Anh (`error`, `message`, `data`, tên endpoint, tên class/method SDK, enum key) trên cả hai bản ngôn ngữ
+- **Quy tắc dấu gạch ngang (bắt buộc):** Tuyệt đối không dùng dấu gạch ngang dài (`U+2014`, em dash) trong tài liệu, comment hay UI. Luôn dùng `-` (` - ` khi ngăn cách vế/giải thích) và **viết hoa chữ cái đầu ngay sau `-`** (ví dụ: `... - Dùng để...`; ô bảng trống dùng `| - |`). Quy tắc này được kiểm tra tự động trong `scripts/verify-i18n.mjs`.
 
 ### Markdown conventions
 
@@ -294,7 +295,7 @@ Mỗi API endpoint được tổ chức theo pattern:
 
 ## 7. Custom Theme & Styling (VBot Emerald Design System)
 
-- **Bảng màu VBot Emerald (Light & Dark):** Định nghĩa đầy đủ `--vp-c-brand-1/2/3/soft` (`#15803d`/`#19b24f`/`#16a34a` ở Light; `#4ade80`/`#22c55e`/`#16a34a` ở Dark), `--vp-button-brand-*`, `--vp-c-tip-*`, và ghi đè `--vp-c-important-*` sang tông xanh dương kỹ thuật (`#0284c7` / `#38bdf8`) — loại bỏ hoàn toàn sắc indigo/tím mặc định của VitePress.
+- **Bảng màu VBot Emerald (Light & Dark):** Định nghĩa đầy đủ `--vp-c-brand-1/2/3/soft` (`#15803d`/`#19b24f`/`#16a34a` ở Light; `#4ade80`/`#22c55e`/`#16a34a` ở Dark), `--vp-button-brand-*`, `--vp-c-tip-*`, và ghi đè `--vp-c-important-*` sang tông xanh dương kỹ thuật (`#0284c7` / `#38bdf8`) - Loại bỏ hoàn toàn sắc indigo/tím mặc định của VitePress.
 - **Typography & Layout:** `--vp-font-family-base` dùng `Be Vietnam Pro` + `Inter`, `--vp-font-family-mono` dùng `JetBrains Mono` (nạp từ Google Fonts trong `.vitepress/config.mts`); `--vp-layout-max-width: 1520px`, `.VPDoc.has-aside .content-container` mở rộng `max-width: 860px` ở màn hình `>=1280px`.
 - **Status Pills & Docs Polish:** Bộ utility pill chuẩn hoá (`.vbot-pill--stable`, `.vbot-pill--beta`, `.vbot-pill--legacy`, `.vbot-pill--archived`), `.api-container` (border nhấn theo `.method-get`/`.method-post`/`.method-put`/`.method-delete`, `overflow-x: auto`, xuống dòng an toàn trên mobile), `.vp-doc table`, `.highlight-text`, `.note`.
 - **Homepage B2B Hero & Developer Hub:** Bố cục 2 cột B2B hiện đại bên trong `HomeDeveloperHub.vue` ở `#home-features-before` (Hero trái với tiêu đề gọn + 2 CTA `Bắt đầu nhanh`/`Quick Start` và `Tích hợp Client SDK`/`Client SDKs`, kết hợp Quickstart Code Preview bên phải có tab `REST API v3` / `Web SDK` / `Webhook`, phía dưới là 2 dải thẻ 4+4 tinh gọn trên `index.md` & `en/index.md`).
@@ -305,7 +306,7 @@ Mỗi API endpoint được tổ chức theo pattern:
 
 Điều hướng được định nghĩa trong `.vitepress/config.mts` cho cả hai locale (`locales.root` cho tiếng Việt và `locales.en` cho tiếng Anh):
 
-- **Top Nav (`getNav`):** 3 nhóm gọn theo vai trò sản phẩm — `Open API` (dropdown `v3` / `v2`), `SDKs` (dropdown `Web SDK`, `Android SDK`, `iOS SDK`, `Flutter SDK`, `Tổng quan v2.0 Beta` / `v2.0 Beta Overview`, `Backend Token Provisioning`), và `Widgets` (`Quick Dial Widget`), dùng `activeMatch` tách biệt nhánh Widgets khỏi nhánh SDKs.
+- **Top Nav (`getNav`):** 3 nhóm gọn theo vai trò sản phẩm - `Open API` (dropdown `v3` / `v2`), `SDKs` (dropdown `Web SDK`, `Android SDK`, `iOS SDK`, `Flutter SDK`, `Tổng quan v2.0 Beta` / `v2.0 Beta Overview`, `Backend Token Provisioning`), và `Widgets` (`Quick Dial Widget`), dùng `activeMatch` tách biệt nhánh Widgets khỏi nhánh SDKs.
 - **Product Multi-Sidebar (`getLocaleSidebar`):** Gồm **13 cặp key VI ↔ EN** (`12` product prefixes: `/v2-beta/android-sdk/`, `/v2-beta/ios-sdk/`, `/v2-beta/web-sdk/`, `/v2-beta/`, `/open-api/v3/`, `/open-api/v2/`, `/android-sdk/`, `/ios-sdk/`, `/flutter-sdk/`, `/web/web-quick-dial-widget`, `/web/backend-provisioning`, `/web/` + fallback `'/'` ↔ `'/en/'`) và key `root`-only `'/web/web-phone'` (gắn sidebar `Widgets`, không thêm `web/web-phone` vào danh sách 84 active links).
 - **Quy tắc thứ tự key (`getSidebar` tie-break):** Do VitePress sắp xếp key theo `.split('/').length` giảm dần và giữ thứ tự chèn khi bằng nhau, các key `/web/web-quick-dial-widget`, `/web/web-phone` (`root`), `/web/backend-provisioning` phải khai báo **trước** `/web/`, và các nhánh `/v2-beta/{android,ios,web}-sdk/` phải khai báo **trước** `/v2-beta/`.
 - **Cách ly `VPDocFooter` Prev/Next:** Mảng sidebar chỉ chứa đúng các trang thuộc sản phẩm/version hiện hành; các liên kết chéo được render qua `SidebarFooterLinks.vue` (`#sidebar-nav-after`) đọc từ `.vitepress/i18n/hub-config.ts`.
@@ -326,5 +327,5 @@ Mỗi API endpoint được tổ chức theo pattern:
 1. **Thêm hoặc đổi đường dẫn trang mới** → Cập nhật cả bản tiếng Việt và `en/`, cập nhật sidebar trong `.vitepress/config.mts`, khai báo trong `.vitepress/i18n/route-map.ts` nếu slug khác nhau, rồi chạy `pnpm docs:verify` và `pnpm docs:build`
 2. **Thêm hoặc Việt hóa ảnh** → Đặt trong `public/` với thư mục con tương ứng và cập nhật trạng thái trong `docs/plans/english-assets-backlog.md` nếu thuộc nhóm ảnh song ngữ
 3. **Custom CSS class** → Thêm vào `.vitepress/theme/style.css`
-4. **Không dùng** `api-examples.md` và `markdown-examples.md` — đây là file mẫu VitePress mặc định, giữ ngoài phạm vi dịch
+4. **Không dùng** `api-examples.md` và `markdown-examples.md` - Đây là file mẫu VitePress mặc định, giữ ngoài phạm vi dịch
 5. **Search**: Sử dụng VitePress local search cấu hình song ngữ (`search.options.locales` cho `root` và `en`)

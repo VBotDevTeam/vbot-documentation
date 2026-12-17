@@ -384,8 +384,8 @@ if (VBotPhoneMeet.isSupported(client)) {
 
 ## Tài liệu liên quan
 
-- [Cài đặt SDK](/v2-beta/android-sdk/cau-hinh-sdk) — Khai báo `VBotPhoneSDKAndroid-Meet:2.0.0` trong Gradle
-- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) — API `VBotClient` & `ClientListener` cho cuộc gọi tổng đài, 1-1 và Cuộc gọi nhóm
-- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) — API `createMeeting`, `joinMeeting` và `joinAsGuest`
-- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) — Cấu hình FCM để nhận cuộc gọi đến khi tắt UI mặc định
-- [Mã lỗi & Enum](/v2-beta/android-sdk/ma-loi) — Danh sách mã lỗi và trạng thái phiên gọi
+- [Cài đặt SDK](/v2-beta/android-sdk/cau-hinh-sdk) - Khai báo `VBotPhoneSDKAndroid-Meet:2.0.0` trong Gradle
+- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) - API `VBotClient` & `ClientListener` cho cuộc gọi tổng đài, 1-1 và Cuộc gọi nhóm
+- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) - API `createMeeting`, `joinMeeting` và `joinAsGuest`
+- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) - Cấu hình FCM để nhận cuộc gọi đến khi tắt UI mặc định
+- [Mã lỗi & Enum](/v2-beta/android-sdk/ma-loi) - Danh sách mã lỗi và trạng thái phiên gọi

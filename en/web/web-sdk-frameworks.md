@@ -223,5 +223,5 @@ declare global {
 ---
 
 **See also:**
-- [Quick Start & Configuration](/en/web/web-sdk) — Embed the widget and basic configuration
-- [API Reference & Error Codes](/en/web/web-sdk-reference) — All methods, Custom Events, and `CallData`
+- [Quick Start & Configuration](/en/web/web-sdk) - Embed the widget and basic configuration
+- [API Reference & Error Codes](/en/web/web-sdk-reference) - All methods, Custom Events, and `CallData`

@@ -158,5 +158,5 @@ override fun onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
 
 ## See Also
 
-- [Calls](/en/v2-beta/android-sdk/calls) — Placing calls and listening to `ClientListener.onCallEnded`
-- [Custom UI](/en/v2-beta/android-sdk/custom-ui) — Building custom call screens with `CallSession` and `MeetingRoom`
+- [Calls](/en/v2-beta/android-sdk/calls) - Placing calls and listening to `ClientListener.onCallEnded`
+- [Custom UI](/en/v2-beta/android-sdk/custom-ui) - Building custom call screens with `CallSession` and `MeetingRoom`

@@ -14,7 +14,7 @@ Every customer always has the following default fields (cannot be deleted):
 | ------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
 | name          | Customer Name | Required                                                                                                          |
 | customer_code | Customer Code | Required, unique, only contains letters/numbers/`_`/`-`                                                           |
-| phone         | Phone Number  | —                                                                                                                 |
+| phone         | Phone Number  | -                                                                                                                 |
 | member_no     | Manager       | Member code. <br/> Go to **Group Settings** -> **Members**, check the `Member Code` column to get the member code |
 
 In addition, there are user-created custom fields (see [Custom Fields](./customer-field.md)).

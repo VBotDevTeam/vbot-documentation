@@ -4,7 +4,7 @@ outline: deep
 
 # VBot SDK v2.0 Beta (Staging)
 
-::: warning Phiên bản Beta — Chỉ hỗ trợ môi trường Staging
+::: warning Phiên bản Beta - Chỉ hỗ trợ môi trường Staging
 Tài liệu trong khu vực **`/v2-beta/`** áp dụng cho **SDK v2.0.0 Beta**. Các tính năng gọi thoại/video 1-1, **Cuộc gọi nhóm** và **Phòng họp trực tuyến** hiện **chỉ khả dụng trên môi trường Staging**, **chưa bật trên Production**.
 
 Nếu ứng dụng đang vận hành trên **Production (`1.x`)**, vui lòng sử dụng tài liệu ổn định tại:
@@ -26,7 +26,7 @@ Nếu ứng dụng đang vận hành trên **Production (`1.x`)**, vui lòng s�
 
 Ứng dụng client (Mobile hoặc Web) **không tự giữ khóa bảo mật quản trị** mà nhận token ngắn hạn do backend của bạn cấp phát:
 
-- **Mobile (Android / iOS `2.0.0`):** Backend gọi API cấp SDK Member Token (`POST /api/sdk/tokenSdk` — xem [Cấu hình Backend](/web/backend-provisioning)), hoặc trong giai đoạn test nhanh có thể lấy **Token SDK** trực tiếp từ cổng quản trị VBot (`Cài đặt nhóm → Thành viên → Lấy Token SDK`), sau đó truyền vào hàm `connect(...)`.
+- **Mobile (Android / iOS `2.0.0`):** Backend gọi API cấp SDK Member Token (`POST /api/sdk/tokenSdk` - Xem [Cấu hình Backend](/web/backend-provisioning)), hoặc trong giai đoạn test nhanh có thể lấy **Token SDK** trực tiếp từ cổng quản trị VBot (`Cài đặt nhóm → Thành viên → Lấy Token SDK`), sau đó truyền vào hàm `connect(...)`.
 - **Web SDK Beta (`@vbot-meet/*`):** Trình duyệt cấu hình `tokenProvider` gọi về endpoint trên backend của bạn; backend dùng khóa API của tổ chức gọi `POST /api/v1/sdk/token` trên Staging để cấp `accessToken` ngắn hạn trả về cho client.
 
 ## 3. Cấu hình môi trường Staging

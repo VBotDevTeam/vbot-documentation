@@ -182,6 +182,6 @@ protocol VBotPhoneDelegate {
 ---
 
 **Xem thêm:**
-- [Mã lỗi & Enum](/ios-sdk/ma-loi) — Danh sách đầy đủ `VBotEndCallReason`, trạng thái nhà mạng và xử lý `NSError`
-- [Thông báo đẩy](/ios-sdk/push-notification) — Tạo chứng chỉ VoIP và cấu hình nhận cuộc gọi đến
-- [Changelog](/ios-sdk/changelog) — Lịch sử các phiên bản `1.x`
+- [Mã lỗi & Enum](/ios-sdk/ma-loi) - Danh sách đầy đủ `VBotEndCallReason`, trạng thái nhà mạng và xử lý `NSError`
+- [Thông báo đẩy](/ios-sdk/push-notification) - Tạo chứng chỉ VoIP và cấu hình nhận cuộc gọi đến
+- [Changelog](/ios-sdk/changelog) - Lịch sử các phiên bản `1.x`

@@ -73,7 +73,7 @@ Trong bản phát hành (`Release`), `customBaseUrl` **bắt buộc phải sử 
 
 Khi gọi `connect(token, tokenFirebase)` thành công, nếu dự án VBot đã bật tính năng gọi thoại/video, Cuộc gọi nhóm & Phòng họp và `enableMeet = true` (mặc định), SDK tự động kích hoạt tính năng này mà không cần bước đăng nhập riêng.
 
-- **token**: Token định danh thành viên *(bắt buộc, không được rỗng)* — do backend của bạn cấp qua API ([Cấp phát Token từ Backend](/web/backend-provisioning)), hoặc sao chép trực tiếp từ trang quản trị (`Cài đặt nhóm → Thành viên → Lấy Token SDK`) khi kiểm thử Staging.
+- **token**: Token định danh thành viên *(bắt buộc, không được rỗng)* - Do backend của bạn cấp qua API ([Cấp phát Token từ Backend](/web/backend-provisioning)), hoặc sao chép trực tiếp từ trang quản trị (`Cài đặt nhóm → Thành viên → Lấy Token SDK`) khi kiểm thử Staging.
 - **tokenFirebase**: FCM push token của thiết bị để nhận thông báo cuộc gọi đến *(bắt buộc, không được rỗng)*.
 
 ::: code-group
@@ -237,6 +237,6 @@ client.disconnect((res, error) -> {
 
 ## Bước tiếp theo
 
-- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) — Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `ClientListener`
-- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) — Tạo, tham gia và quản lý phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) — Cấu hình FCM để nhận cuộc gọi đến khi ứng dụng ở nền / tắt hẳn
+- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) - Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `ClientListener`
+- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) - Tạo, tham gia và quản lý phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Thông báo đẩy](/v2-beta/android-sdk/push-notification) - Cấu hình FCM để nhận cuộc gọi đến khi ứng dụng ở nền / tắt hẳn

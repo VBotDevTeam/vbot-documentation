@@ -135,5 +135,5 @@ client.startOutgoingCall(hotline = "1900xxxx", phone = "0901234567") { _, error 
 ---
 
 **See also:**
-- [Calls](/en/android-sdk/calls) — Make outgoing calls, handle incoming calls, and listen to `ClientListener`
-- [Changelog](/en/android-sdk/changelog) — Release history for `1.x` versions
+- [Calls](/en/android-sdk/calls) - Make outgoing calls, handle incoming calls, and listen to `ClientListener`
+- [Changelog](/en/android-sdk/changelog) - Release history for `1.x` versions

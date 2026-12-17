@@ -58,5 +58,5 @@ When calling `connect(...)`, your app must pass the member's authentication toke
 ---
 
 **Next steps:**
-- [Initialization & Connection](/en/ios-sdk/initialization) — Configure Xcode, `Info.plist`, `VBotConfig`, `connect`, and VoIP Push
-- [Push Notifications](/en/ios-sdk/push-notification) — Create a VoIP certificate in Apple Developer and upload it to VBot.vn
+- [Initialization & Connection](/en/ios-sdk/initialization) - Configure Xcode, `Info.plist`, `VBotConfig`, `connect`, and VoIP Push
+- [Push Notifications](/en/ios-sdk/push-notification) - Create a VoIP certificate in Apple Developer and upload it to VBot.vn

@@ -58,5 +58,5 @@ Khi gọi `connect(...)`, ứng dụng cần truyền token định danh của t
 ---
 
 **Bước tiếp theo:**
-- [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk) — Cấu hình Xcode, `Info.plist`, `VBotConfig`, `connect` và VoIP Push
-- [Thông báo đẩy](/ios-sdk/push-notification) — Tạo chứng chỉ VoIP trên Apple Developer và tải lên VBot.vn
+- [Khởi tạo & Kết nối](/ios-sdk/khoi-tao-sdk) - Cấu hình Xcode, `Info.plist`, `VBotConfig`, `connect` và VoIP Push
+- [Thông báo đẩy](/ios-sdk/push-notification) - Tạo chứng chỉ VoIP trên Apple Developer và tải lên VBot.vn

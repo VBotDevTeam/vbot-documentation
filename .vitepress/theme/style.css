@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VBot Documentation — Emerald Design System (VitePress 1.6.4)
+   VBot Documentation - Emerald Design System (VitePress 1.6.4)
    Zero purple/violet or default VitePress indigo tokens.
    ========================================================================== */
 
@@ -14,7 +14,7 @@
   --vp-layout-max-width: 1520px;
   --vp-sidebar-width: 288px;
 
-  /* VBot Emerald Brand Palette — Light Mode */
+  /* VBot Emerald Brand Palette - Light Mode */
   --vp-c-brand-1: #15803d;
   --vp-c-brand-2: #19b24f;
   --vp-c-brand-3: #16a34a;
@@ -48,7 +48,7 @@
   --vp-custom-block-tip-bg: var(--vp-c-tip-soft);
   --vp-custom-block-tip-code-bg: var(--vp-c-tip-soft);
 
-  /* Important Blocks (Technical Sky-Blue — overrides default VitePress purple) */
+  /* Important Blocks (Technical Sky-Blue - Overrides default VitePress purple) */
   --vp-c-important-1: #0369a1;
   --vp-c-important-2: #0284c7;
   --vp-c-important-3: #0ea5e9;
@@ -59,7 +59,7 @@
   --vp-custom-block-important-bg: var(--vp-c-important-soft);
   --vp-custom-block-important-code-bg: var(--vp-c-important-soft);
 
-  /* Status Pill Tokens — Light Mode */
+  /* Status Pill Tokens - Light Mode */
   --vbot-pill-stable-text: #15803d;
   --vbot-pill-stable-bg: rgba(25, 178, 79, 0.1);
   --vbot-pill-stable-border: rgba(21, 128, 61, 0.22);
@@ -78,7 +78,7 @@
 }
 
 .dark {
-  /* VBot Emerald Brand Palette — Dark Mode */
+  /* VBot Emerald Brand Palette - Dark Mode */
   --vp-c-brand-1: #4ade80;
   --vp-c-brand-2: #22c55e;
   --vp-c-brand-3: #16a34a;
@@ -87,7 +87,7 @@
 
   --vp-custom-block-tip-border: rgba(74, 222, 128, 0.26);
 
-  /* Important Blocks (Technical Sky-Blue — Dark Mode) */
+  /* Important Blocks (Technical Sky-Blue - Dark Mode) */
   --vp-c-important-1: #38bdf8;
   --vp-c-important-2: #7dd3fc;
   --vp-c-important-3: #0284c7;
@@ -95,7 +95,7 @@
 
   --vp-custom-block-important-border: rgba(56, 189, 248, 0.28);
 
-  /* Status Pill Tokens — Dark Mode */
+  /* Status Pill Tokens - Dark Mode */
   --vbot-pill-stable-text: #4ade80;
   --vbot-pill-stable-bg: rgba(34, 197, 94, 0.14);
   --vbot-pill-stable-border: rgba(74, 222, 128, 0.28);

@@ -182,6 +182,6 @@ protocol VBotPhoneDelegate {
 ---
 
 **See also:**
-- [Error Codes & Enums](/en/ios-sdk/error-codes) — Full list of `VBotEndCallReason`, carrier statuses, and `NSError` handling
-- [Push Notifications](/en/ios-sdk/push-notification) — Create a VoIP certificate and configure incoming call reception
-- [Changelog](/en/ios-sdk/changelog) — Release history for `1.x` versions
+- [Error Codes & Enums](/en/ios-sdk/error-codes) - Full list of `VBotEndCallReason`, carrier statuses, and `NSError` handling
+- [Push Notifications](/en/ios-sdk/push-notification) - Create a VoIP certificate and configure incoming call reception
+- [Changelog](/en/ios-sdk/changelog) - Release history for `1.x` versions

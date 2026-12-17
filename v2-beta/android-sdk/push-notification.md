@@ -165,5 +165,5 @@ Nếu ứng dụng đã có `FirebaseMessagingService` xử lý thông báo nghi
 
 ## Bước tiếp theo
 
-- [Khởi tạo & Kết nối](/v2-beta/android-sdk/khoi-tao-sdk) — Truyền `fcmToken` vào `connect(...)`
-- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) — Cấu hình `singleTop` & `onNewIntent` khi dùng `useCustomUI = true`
+- [Khởi tạo & Kết nối](/v2-beta/android-sdk/khoi-tao-sdk) - Truyền `fcmToken` vào `connect(...)`
+- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) - Cấu hình `singleTop` & `onNewIntent` khi dùng `useCustomUI = true`

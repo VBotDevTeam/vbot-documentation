@@ -15,7 +15,7 @@ The SDK already declares 3 permissions in its library manifest: `DISABLE_KEYGUAR
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
-Request **runtime permissions** before making or receiving calls — `RECORD_AUDIO` is required for voice calls and `POST_NOTIFICATIONS` is required on Android 13+:
+Request **runtime permissions** before making or receiving calls - `RECORD_AUDIO` is required for voice calls and `POST_NOTIFICATIONS` is required on Android 13+:
 
 ```kotlin
 private val permissionLauncher = registerForActivityResult(
@@ -54,12 +54,12 @@ val config = VBotConfig(
 val client = VBotClient(context)
 client.setup(config) // Or client.setup() to use the default configuration
 
-// Connect VBotClient — returns the result once via completion
+// Connect VBotClient - Returns the result once via completion
 client.connect(token = "vbot-token", tokenFirebase = "fcm-token") { displayName, error ->
     if (error == null) {
-        // Connected successfully — displayName is the account's display name
+        // Connected successfully - DisplayName is the account's display name
     } else {
-        // Failed — inspect error.code / error.message
+        // Failed - Inspect error.code / error.message
     }
 }
 ```
@@ -75,7 +75,7 @@ Where:
 ```kotlin
 client.disconnect { _, error ->
     if (error != null) {
-        // Server sign-out failed (offline, timeout...) — local session has been cleared
+        // Server sign-out failed (offline, timeout...) - Local session has been cleared
     }
 }
 ```
@@ -85,5 +85,5 @@ client.disconnect { _, error ->
 ---
 
 **Next steps:**
-- [Calls](/en/android-sdk/calls) — Listen to events, make outgoing calls, receive incoming calls, and control active calls
-- [Push Notifications](/en/android-sdk/push-notification) — Retrieve `tokenFirebase` and handle incoming calls via FCM
+- [Calls](/en/android-sdk/calls) - Listen to events, make outgoing calls, receive incoming calls, and control active calls
+- [Push Notifications](/en/android-sdk/push-notification) - Retrieve `tokenFirebase` and handle incoming calls via FCM

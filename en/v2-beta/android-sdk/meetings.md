@@ -101,7 +101,7 @@ client.leaveMeeting();
 
 :::
 
-> While a meeting is in progress, shared audio and session controls on `VBotClient`—such as `setMuted(...)`, `isMuted()`, `setSpeakerEnabled(...)`, `isSpeakerOn()`, `hasActiveCall()`, and `openActiveCallUI(activity)`—work normally. `getDuration()` returns `null` during meetings.
+> While a meeting is in progress, shared audio and session controls on `VBotClient` (such as `setMuted(...)`, `isMuted()`, `setSpeakerEnabled(...)`, `isSpeakerOn()`, `hasActiveCall()`, and `openActiveCallUI(activity)`) work normally. `getDuration()` returns `null` during meetings.
 
 ## 2. `VBotMeetingOptions` & `VBotGuestOptions` Parameters
 
@@ -178,6 +178,6 @@ client.addListener(meetingListener);
 
 ## See Also
 
-- [Calls](/en/v2-beta/android-sdk/calls) — Contact center voice calls, 1-on-1 voice/video calls & Group Calls
-- [Custom UI](/en/v2-beta/android-sdk/custom-ui) — Build a custom meeting screen with `MeetingRoom` (chat, captions, waiting room approval)
-- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) — Meeting error codes (`2045`–`2052`)
+- [Calls](/en/v2-beta/android-sdk/calls) - Contact center voice calls, 1-on-1 voice/video calls & Group Calls
+- [Custom UI](/en/v2-beta/android-sdk/custom-ui) - Build a custom meeting screen with `MeetingRoom` (chat, captions, waiting room approval)
+- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) - Meeting error codes (`2045`–`2052`)

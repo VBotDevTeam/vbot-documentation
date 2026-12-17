@@ -305,11 +305,11 @@ extension AppDelegate: VBotPhoneDelegate {
 :::
 
 ::: info Tách bạch vòng đời Cuộc gọi nhóm và Phòng họp
-Khi đang trong cuộc gọi 1-1 và mời thêm người tham gia, SDK phát `callUpgradedToGroupCall(callId:roomCode:)` và giữ nguyên ngữ cảnh **Cuộc gọi nhóm**. Khi cuộc gọi nhóm kết thúc (dù tự tắt hay bị người tạo kết thúc cho tất cả), SDK **chỉ phát `callEnded(reason:endedBy:)`** — tuyệt đối **không** phát `meetingDidJoin`, `meetingDidLeave`, `meetingDidEndForAll` hay `meetingDidRequestInviteParticipant`.
+Khi đang trong cuộc gọi 1-1 và mời thêm người tham gia, SDK phát `callUpgradedToGroupCall(callId:roomCode:)` và giữ nguyên ngữ cảnh **Cuộc gọi nhóm**. Khi cuộc gọi nhóm kết thúc (dù tự tắt hay bị người tạo kết thúc cho tất cả), SDK **chỉ phát `callEnded(reason:endedBy:)`** - Tuyệt đối **không** phát `meetingDidJoin`, `meetingDidLeave`, `meetingDidEndForAll` hay `meetingDidRequestInviteParticipant`.
 :::
 
 ## Xem thêm
 
-- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) — Tạo và tham gia phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) — Tự dựng giao diện cuộc gọi riêng với `CallSession`
-- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) — Danh sách đầy đủ mã kết thúc cuộc gọi `VBotEndCallReason`
+- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) - Tạo và tham gia phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) - Tự dựng giao diện cuộc gọi riêng với `CallSession`
+- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) - Danh sách đầy đủ mã kết thúc cuộc gọi `VBotEndCallReason`

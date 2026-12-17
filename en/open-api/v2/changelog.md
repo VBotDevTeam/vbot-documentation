@@ -9,7 +9,7 @@ This page records important changes to the VBot Open API. Please follow it to ke
 ::: warning Important Updates
 - **[13/02/2026]** The `HISTORY_CALL` and `HISTORY_CALL_PEERTOPEER` webhooks now return the additional `external_call_id` field.
 - **[28/02/2026]** Official Base URL: `https://open-api.vbot.vn/v2.0`
-- **[03/04/2026]** API responses no longer return the `status` field — use the `error` field to check the result (`0` = Success).
+- **[03/04/2026]** API responses no longer return the `status` field - Use the `error` field to check the result (`0` = Success).
 - **[03/04/2026]** Added new webhook events: `MANUAL_CALL_COMPLETE`, `MANUAL_CALL_RECORDING`, `MANUAL_CALL_AI_EXTRACTION`, `AUTO_CALL_COMPLETE`, `AUTO_CALL_AI_EXTRACTION`, `AUTO_CALL_RECORDING`, `P2P_CALL_LOG`, `IN_COMINGCALL`.
 - **[03/04/2026]** Deprecated 3 legacy webhook events: `CAMPAIGN_CALL`, `HISTORY_CALL`, `HISTORY_CALL_PEERTOPEER`.
 - **[26/05/2026]** Changed Base URL to: `https://open-api-h01.vbot.vn/v2.0`
@@ -51,7 +51,7 @@ The system now supports new webhook events for all call types:
 
 | Event                       | Description                                                  |
 | --------------------------- | ------------------------------------------------------------ |
-| `MANUAL_CALL_COMPLETE`      | Manual call completed — includes history and recording       |
+| `MANUAL_CALL_COMPLETE`      | Manual call completed - Includes history and recording       |
 | `MANUAL_CALL_LOG`           | History of a single manual call that just ended              |
 | `MANUAL_CALL_RECORDING`     | Manual call recording file ready for download                |
 | `MANUAL_CALL_AI_EXTRACTION` | AI completed data extraction from a manual call              |
@@ -60,7 +60,7 @@ The system now supports new webhook events for all call types:
 
 | Event                     | Description                                                               |
 | ------------------------- | ------------------------------------------------------------------------- |
-| `AUTO_CALL_COMPLETE`      | Automated call completed — includes history, recording, and AI extraction |
+| `AUTO_CALL_COMPLETE`      | Automated call completed - Includes history, recording, and AI extraction |
 | `AUTO_CALL_LOG`           | History of a single automated call that just ended                        |
 | `AUTO_CALL_AI_EXTRACTION` | AI completed data extraction from an automated call                       |
 | `AUTO_CALL_RECORDING`     | Automated call recording file ready for download                          |

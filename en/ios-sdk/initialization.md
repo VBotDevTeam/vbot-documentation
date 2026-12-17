@@ -68,7 +68,7 @@ VBotPhone.sharedInstance.connect(token: token, pushkitToken: pushKitToken) { dis
         // Login failed
         return
     }
-    // Login succeeded — displayName is the account's display name
+    // Login succeeded - DisplayName is the account's display name
 }
 
 // 3. Disconnect / Sign out
@@ -201,5 +201,5 @@ private func handleStartCallIntent<T: INIntent>(
 ---
 
 **Next steps:**
-- [Calls](/en/ios-sdk/calls) — Fetch hotlines, make outgoing calls, control active calls, and listen to `VBotPhoneDelegate`
-- [Push Notifications](/en/ios-sdk/push-notification) — Create a VoIP certificate in Apple Developer and configure it on VBot.vn
+- [Calls](/en/ios-sdk/calls) - Fetch hotlines, make outgoing calls, control active calls, and listen to `VBotPhoneDelegate`
+- [Push Notifications](/en/ios-sdk/push-notification) - Create a VoIP certificate in Apple Developer and configure it on VBot.vn

@@ -134,5 +134,5 @@ The Android SDK uses the `VBotEndCallReason` enum with **synchronized case names
 ---
 
 **See also:**
-- [Calls](/en/ios-sdk/calls) — Make outgoing calls and listen to `VBotPhoneDelegate`
-- [Changelog](/en/ios-sdk/changelog) — Release history for `1.x` versions
+- [Calls](/en/ios-sdk/calls) - Make outgoing calls and listen to `VBotPhoneDelegate`
+- [Changelog](/en/ios-sdk/changelog) - Release history for `1.x` versions

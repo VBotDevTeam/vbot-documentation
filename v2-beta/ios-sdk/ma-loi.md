@@ -93,7 +93,7 @@ Từ `v2.0.0`, `VBotEndCallReason` dùng chung mã số của hệ thống và �
 
 | Nhóm | Case (`VBotEndCallReason`) | `rawValue` | `key` | `endedBy` mặc định | Ý nghĩa |
 | --- | --- | --- | --- | --- | --- |
-| **Máy chủ / Tổng đài / Nhà mạng** | `wrongParameter` | `-1` | `wrong_parameter` | — | Sai tham số |
+| **Máy chủ / Tổng đài / Nhà mạng** | `wrongParameter` | `-1` | `wrong_parameter` | - | Sai tham số |
 | | `incorrectInformation` | `400` | `incorrect_information` | `.server` | Dữ liệu / thông tin không hợp lệ |
 | | `unauthenticated` | `401` | `unauthenticated` | `.server` | Chưa xác thực hoặc phiên hết hạn |
 | | `insufficientBalance` | `402` | `insufficient_balance` | `.server` | Số dư tài khoản không đủ |
@@ -121,35 +121,35 @@ Từ `v2.0.0`, `VBotEndCallReason` dùng chung mã số của hệ thống và �
 | | `transmissionError` | `502` | `transmission_error` | `.carrier` | Lỗi đường truyền |
 | | `serviceUnavailable` | `503` | `service_unavailable` | `.server` | Dịch vụ tạm thời không khả dụng |
 | | `decline` | `603` | `decline` | `.callee` | Từ chối cuộc gọi |
-| **Kết thúc / Trạng thái Client** | `normal` | `1000` | `normal` | — | Kết thúc bình thường / rời cuộc gọi hoặc phòng họp chủ động |
-| | `noPushToken` | `1018` | `no_push_token` | — | Chưa đăng ký mã thông báo đẩy cuộc gọi |
-| | `notReadyForStartCall` | `2002` | `not_ready_for_start_call` | — | Hệ thống chưa sẵn sàng thực hiện cuộc gọi |
-| | `invalidPhoneNumber` | `2004` | `invalid_phone_number` | — | Số điện thoại không hợp lệ |
-| | `noDataFromServer` | `2005` | `no_data_from_server` | — | Không nhận được dữ liệu phản hồi từ máy chủ |
-| | `endCallBeforeServerStartCall` | `2006` | `end_call_before_server_start_call` | — | Cuộc gọi kết thúc trước khi hoàn tất thiết lập |
-| | `noCallCreated` | `2007` | `no_call_created` | — | Không thể khởi tạo cuộc gọi |
-| | `dataInvalid` | `2008` | `data_invalid` | — | Dữ liệu không hợp lệ |
-| | `noVBotUser` | `2009` | `no_vbot_user` | — | Không tìm thấy thông tin tài khoản |
-| | `authenticationFailed` | `2010` | `authentication_failed` | — | Xác thực thất bại |
-| | `anotherCallInProgress` | `2011` | `another_call_in_progress` | — | Đang có cuộc gọi hoặc phòng họp khác đang diễn ra |
-| | `reportIncomingCallFailed` | `2016` | `report_incoming_call_failed` | — | Không thể tiếp nhận cuộc gọi đến |
-| | `alertDataNotFound` | `2017` | `alert_data_not_found` | — | Dữ liệu thông báo cuộc gọi đến không hợp lệ |
-| | `setupEndpointFailed` | `2019` | `setup_endpoint_failed` | — | Khởi tạo dịch vụ cuộc gọi thất bại |
-| | `callActionFailed` | `2020` | `call_action_failed` | — | Thực thi hành động cuộc gọi thất bại |
-| | `noAccount` | `2022` | `no_account` | — | Tài khoản chưa được cấu hình |
-| | `incomingCallTimeout` | `2023` | `incoming_call_timeout` | — | Cuộc gọi đến hết thời gian chờ / cuộc gọi nhỡ |
-| **Bổ sung v2.0** | `featureUnavailable` | `2045` | `feature_unavailable` | — | Tính năng không có trong gói đã cài hoặc chưa hỗ trợ trên phiên bản iOS hiện tại |
-| | `waitingRoomRequired` | `2046` | `waiting_room_required` | — | Phòng họp yêu cầu chờ chủ phòng duyệt |
-| | `waitingRoomRejected` | `2047` | `waiting_room_rejected` | — | Yêu cầu tham gia phòng họp bị từ chối |
-| | `waitingRoomTimeout` | `2048` | `waiting_room_timeout` | — | Hết thời gian chờ duyệt vào phòng họp |
-| | `roomEnded` | `2049` | `room_ended` | — | Phòng họp đã kết thúc / bị chủ phòng đóng cho tất cả |
-| | `removedFromRoom` | `2050` | `removed_from_room` | — | Đã bị mời ra khỏi phòng họp |
-| | `acceptedElsewhere` | `2051` | `accepted_elsewhere` | — | Cuộc gọi đã được trả lời ở thiết bị khác |
-| | `networkError` | `2052` | `network_error` | — | Mất kết nối mạng cục bộ trên thiết bị |
-| | `unknownError` | `9996` | `unknown_error` | — | Lỗi chưa xác định |
-| | `microphonePermissionDenied` | `9999` | `microphone_permission_denied` | — | Chưa cấp quyền truy cập micro |
+| **Kết thúc / Trạng thái Client** | `normal` | `1000` | `normal` | - | Kết thúc bình thường / rời cuộc gọi hoặc phòng họp chủ động |
+| | `noPushToken` | `1018` | `no_push_token` | - | Chưa đăng ký mã thông báo đẩy cuộc gọi |
+| | `notReadyForStartCall` | `2002` | `not_ready_for_start_call` | - | Hệ thống chưa sẵn sàng thực hiện cuộc gọi |
+| | `invalidPhoneNumber` | `2004` | `invalid_phone_number` | - | Số điện thoại không hợp lệ |
+| | `noDataFromServer` | `2005` | `no_data_from_server` | - | Không nhận được dữ liệu phản hồi từ máy chủ |
+| | `endCallBeforeServerStartCall` | `2006` | `end_call_before_server_start_call` | - | Cuộc gọi kết thúc trước khi hoàn tất thiết lập |
+| | `noCallCreated` | `2007` | `no_call_created` | - | Không thể khởi tạo cuộc gọi |
+| | `dataInvalid` | `2008` | `data_invalid` | - | Dữ liệu không hợp lệ |
+| | `noVBotUser` | `2009` | `no_vbot_user` | - | Không tìm thấy thông tin tài khoản |
+| | `authenticationFailed` | `2010` | `authentication_failed` | - | Xác thực thất bại |
+| | `anotherCallInProgress` | `2011` | `another_call_in_progress` | - | Đang có cuộc gọi hoặc phòng họp khác đang diễn ra |
+| | `reportIncomingCallFailed` | `2016` | `report_incoming_call_failed` | - | Không thể tiếp nhận cuộc gọi đến |
+| | `alertDataNotFound` | `2017` | `alert_data_not_found` | - | Dữ liệu thông báo cuộc gọi đến không hợp lệ |
+| | `setupEndpointFailed` | `2019` | `setup_endpoint_failed` | - | Khởi tạo dịch vụ cuộc gọi thất bại |
+| | `callActionFailed` | `2020` | `call_action_failed` | - | Thực thi hành động cuộc gọi thất bại |
+| | `noAccount` | `2022` | `no_account` | - | Tài khoản chưa được cấu hình |
+| | `incomingCallTimeout` | `2023` | `incoming_call_timeout` | - | Cuộc gọi đến hết thời gian chờ / cuộc gọi nhỡ |
+| **Bổ sung v2.0** | `featureUnavailable` | `2045` | `feature_unavailable` | - | Tính năng không có trong gói đã cài hoặc chưa hỗ trợ trên phiên bản iOS hiện tại |
+| | `waitingRoomRequired` | `2046` | `waiting_room_required` | - | Phòng họp yêu cầu chờ chủ phòng duyệt |
+| | `waitingRoomRejected` | `2047` | `waiting_room_rejected` | - | Yêu cầu tham gia phòng họp bị từ chối |
+| | `waitingRoomTimeout` | `2048` | `waiting_room_timeout` | - | Hết thời gian chờ duyệt vào phòng họp |
+| | `roomEnded` | `2049` | `room_ended` | - | Phòng họp đã kết thúc / bị chủ phòng đóng cho tất cả |
+| | `removedFromRoom` | `2050` | `removed_from_room` | - | Đã bị mời ra khỏi phòng họp |
+| | `acceptedElsewhere` | `2051` | `accepted_elsewhere` | - | Cuộc gọi đã được trả lời ở thiết bị khác |
+| | `networkError` | `2052` | `network_error` | - | Mất kết nối mạng cục bộ trên thiết bị |
+| | `unknownError` | `9996` | `unknown_error` | - | Lỗi chưa xác định |
+| | `microphonePermissionDenied` | `9999` | `microphone_permission_denied` | - | Chưa cấp quyền truy cập micro |
 
 ## Xem thêm
 
-- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) — Thực hiện cuộc gọi và lắng nghe `VBotPhoneDelegate.callEnded(reason:endedBy:)`
-- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) — Tự dựng màn hình gọi riêng theo `CallSession` và `MeetingRoom`
+- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) - Thực hiện cuộc gọi và lắng nghe `VBotPhoneDelegate.callEnded(reason:endedBy:)`
+- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) - Tự dựng màn hình gọi riêng theo `CallSession` và `MeetingRoom`

@@ -55,7 +55,7 @@ Trong bản phát hành (`Release`), `customBaseUrl` **bắt buộc phải sử 
 
 Gọi `VBotPhone.sharedInstance.setup(with: config)` một lần khi ứng dụng khởi động, đăng ký `VBotPhoneDelegate` qua `addDelegate(_:)`, cấu hình thông báo đẩy, sau đó gọi `connect(token:pushkitToken:completion:)`. Khi `enableMeet = true` (mặc định), SDK tự động kích hoạt gọi thoại/video 1-1, Cuộc gọi nhóm và Phòng họp mà không cần bước đăng nhập riêng.
 
-- **`token`**: Token định danh thành viên *(bắt buộc)* — cấp phát từ backend đối tác ([Cấp phát Token từ Backend](/web/backend-provisioning)) hoặc sao chép từ cổng quản trị (`Cài đặt nhóm → Thành viên → Lấy Token SDK`) khi kiểm thử Staging.
+- **`token`**: Token định danh thành viên *(bắt buộc)* - Cấp phát từ backend đối tác ([Cấp phát Token từ Backend](/web/backend-provisioning)) hoặc sao chép từ cổng quản trị (`Cài đặt nhóm → Thành viên → Lấy Token SDK`) khi kiểm thử Staging.
 - **`pushkitToken`**: Chuỗi hex token từ `PKPushRegistry` (VoIP Push) để nhận cuộc gọi đến.
 
 ::: code-group
@@ -282,6 +282,6 @@ private func handleStartCallIntent<T: INIntent>(
 
 ## Bước tiếp theo
 
-- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) — Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `VBotPhoneDelegate`
-- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) — Tạo, tham gia và quản lý phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) — Cấu hình chứng chỉ VoIP Push và khóa APNs `.p8`
+- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) - Gọi thoại tổng đài, gọi thoại/video 1-1, Cuộc gọi nhóm & `VBotPhoneDelegate`
+- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) - Tạo, tham gia và quản lý phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) - Cấu hình chứng chỉ VoIP Push và khóa APNs `.p8`

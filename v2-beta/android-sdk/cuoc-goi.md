@@ -208,7 +208,7 @@ private val listener = object : ClientListener() {
     // Có cuộc gọi đến (cả tổng đài lẫn gọi thoại/video 1-1 và Cuộc gọi nhóm)
     override fun onIncomingCall(callerName: String, video: Boolean) {}
 
-    // Nhận externalCallId khi có cuộc gọi đến — dùng để ánh xạ với hệ thống của bạn
+    // Nhận externalCallId khi có cuộc gọi đến - Dùng để ánh xạ với hệ thống của bạn
     override fun onExternalCallId(externalCallId: String) {}
 
     // Trạng thái cuộc gọi thay đổi: Null, Calling, Incoming, Early, Connecting, Confirmed, Disconnected
@@ -280,11 +280,11 @@ client.addListener(listener);
 :::
 
 ::: info Tách bạch vòng đời Cuộc gọi nhóm và Phòng họp
-Khi đang trong cuộc gọi 1-1 và mời thêm người tham gia, SDK phát `onCallUpgradedToGroup(callId, roomCode)`. Khi cuộc gọi nhóm kết thúc (dù tự tắt hay bị người tạo kết thúc cho tất cả), SDK **chỉ phát `onCallEnded(reason, endedBy)`** — tuyệt đối **không** phát các sự kiện phòng họp (`onMeetingJoined`, `onMeetingLeft`, `onMeetingEndedForAll`).
+Khi đang trong cuộc gọi 1-1 và mời thêm người tham gia, SDK phát `onCallUpgradedToGroup(callId, roomCode)`. Khi cuộc gọi nhóm kết thúc (dù tự tắt hay bị người tạo kết thúc cho tất cả), SDK **chỉ phát `onCallEnded(reason, endedBy)`** - Tuyệt đối **không** phát các sự kiện phòng họp (`onMeetingJoined`, `onMeetingLeft`, `onMeetingEndedForAll`).
 :::
 
 ## Xem thêm
 
-- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) — Tạo và tham gia phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) — Xây dựng màn hình cuộc gọi riêng với `CallSession`
-- [Mã lỗi & Enum](/v2-beta/android-sdk/ma-loi) — Danh sách đầy đủ mã kết thúc cuộc gọi `VBotEndCallReason`
+- [Phòng họp trực tuyến](/v2-beta/android-sdk/phong-hop) - Tạo và tham gia phòng họp (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) - Xây dựng màn hình cuộc gọi riêng với `CallSession`
+- [Mã lỗi & Enum](/v2-beta/android-sdk/ma-loi) - Danh sách đầy đủ mã kết thúc cuộc gọi `VBotEndCallReason`

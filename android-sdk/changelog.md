@@ -81,7 +81,7 @@ _Ngày phát hành: 30/07/2026_
 ### Cập nhật
 
 - **`EndCallReason` đổi tên thành `VBotEndCallReason`**, toàn bộ 23 case chuyển sang camelCase khớp iOS SDK: `Normal` → `normaly`, `Busy` → `busy`, `Unknown` → `unknownError`, `TimeOut` → `timeOut`… Sau bản này, tên case và mã số giống hệt iOS nên logic xử lý mã lỗi dùng chung được cho cả hai nền tảng.
-- **`VBotEndCallReason` có thêm `description`** — mô tả lỗi dạng câu, dùng thay cho việc đọc `.name`.
+- **`VBotEndCallReason` có thêm `description`** - Mô tả lỗi dạng câu, dùng thay cho việc đọc `.name`.
 - `onErrorCode(code, message)` và `VBotError.message` trả mô tả lỗi dạng câu rõ ràng thay cho tên mã hằng số.
 - `VBotError` có thêm factory `VBotError.from(reason)` và `VBotError.api(code, description)`.
 
@@ -103,7 +103,7 @@ _Ngày phát hành: 26/07/2026_
 
 ### Tính năng mới
 
-- **Đóng gói độc lập — tích hợp một dòng, tránh xung đột thư viện:** Chỉ cần khai báo **một dòng** dependency của SDK, không cần cài đặt thêm các thư viện phụ thuộc đi kèm và tránh lỗi trùng lặp phiên bản với ứng dụng.
+- **Đóng gói độc lập - Tích hợp một dòng, tránh xung đột thư viện:** Chỉ cần khai báo **một dòng** dependency của SDK, không cần cài đặt thêm các thư viện phụ thuộc đi kèm và tránh lỗi trùng lặp phiên bản với ứng dụng.
 - **Callback `onCallEnded(reason: EndCallReason)`** trả mã kết thúc cuộc gọi, và **`onExternalCallId`** kích hoạt khi có cuộc gọi đến.
 
 ### Cập nhật
@@ -112,7 +112,7 @@ _Ngày phát hành: 26/07/2026_
 - `disconnect()` dùng completion `VBotCompletion` thay cho `onSuccess`/`onFailure`.
 - `startOutgoingCall(hotline, phone, externalCallId, completion)` là API gọi đi chính thức; `startCall(...)`, `connect(token, push)` không completion, `disconnect(): Boolean`, `isCall()` được đánh dấu `@Deprecated`.
 - Ứng dụng tự quản lý `FirebaseMessagingService` và chuyển tiếp payload cuộc gọi vào `notificationCall(map)`, tránh xung đột khi tích hợp cùng `firebase_messaging`.
-- Tự động đính kèm quy tắc ProGuard/R8 — ứng dụng **không cần** khai báo thêm rule thủ công khi bật minify.
+- Tự động đính kèm quy tắc ProGuard/R8 - Ứng dụng **không cần** khai báo thêm rule thủ công khi bật minify.
 
 ::: warning Nâng cấp từ 1.0.x
 Xoá toàn bộ các thư viện phụ trợ và cấu hình `exclude` không còn cần thiết từ bản cũ; đồng thời đổi repository từ `jitpack.io` sang `raw.githubusercontent.com`.

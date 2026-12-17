@@ -30,7 +30,7 @@ private val listener = object : ClientListener() {
         // endedBy: caller, callee, system, server, carrier, or unknown
     }
 
-    // Triggered on INCOMING calls — used to reconcile the call with your system
+    // Triggered on INCOMING calls - Used to reconcile the call with your system
     override fun onExternalCallId(externalCallId: String) {
     }
 
@@ -59,7 +59,7 @@ client.removeListener(listener)
 ## 2. Fetch the Hotline List
 
 ```kotlin
-// Suspend function — must run inside a CoroutineScope
+// Suspend function - Must run inside a CoroutineScope
 val hotlines = client.getHotlines() // Returns null on error -> check onErrorCode
 
 // Each Hotline item contains:
@@ -88,7 +88,7 @@ client.startOutgoingCall(
 | `phone` | Yes | Destination phone number to call |
 | `externalCallId` | No | External correlation ID from your system, sent via the `X-exc-id` header |
 
-- The `VBotCompletion<Unit>` completion callback is **optional** — the SDK also provides an overload without a completion parameter.
+- The `VBotCompletion<Unit>` completion callback is **optional** - The SDK also provides an overload without a completion parameter.
 
 <div class="note">
 <strong>Notes on <code>externalCallId</code>:</strong><br/>
@@ -145,6 +145,6 @@ val active = client.hasActiveCall()
 ---
 
 **See also:**
-- [Error Codes & Enums](/en/android-sdk/error-codes) — Full list of `VBotEndCallReason`, carrier statuses, and `VBotError` handling
-- [Push Notifications](/en/android-sdk/push-notification) — Integrate FCM to receive calls when the app is in the background or terminated
-- [Changelog](/en/android-sdk/changelog) — Release history for `1.x` versions
+- [Error Codes & Enums](/en/android-sdk/error-codes) - Full list of `VBotEndCallReason`, carrier statuses, and `VBotError` handling
+- [Push Notifications](/en/android-sdk/push-notification) - Integrate FCM to receive calls when the app is in the background or terminated
+- [Changelog](/en/android-sdk/changelog) - Release history for `1.x` versions

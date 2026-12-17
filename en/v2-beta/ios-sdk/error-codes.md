@@ -93,7 +93,7 @@ Starting from `v2.0.0`, `VBotEndCallReason` uses unified system codes and mainta
 
 | Group | Case (`VBotEndCallReason`) | `rawValue` | `key` | Default `endedBy` | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| **Server / PBX / Carrier** | `wrongParameter` | `-1` | `wrong_parameter` | — | Wrong parameter |
+| **Server / PBX / Carrier** | `wrongParameter` | `-1` | `wrong_parameter` | - | Wrong parameter |
 | | `incorrectInformation` | `400` | `incorrect_information` | `.server` | Invalid data / information |
 | | `unauthenticated` | `401` | `unauthenticated` | `.server` | Unauthenticated or session expired |
 | | `insufficientBalance` | `402` | `insufficient_balance` | `.server` | Insufficient account balance |
@@ -121,35 +121,35 @@ Starting from `v2.0.0`, `VBotEndCallReason` uses unified system codes and mainta
 | | `transmissionError` | `502` | `transmission_error` | `.carrier` | Transmission error |
 | | `serviceUnavailable` | `503` | `service_unavailable` | `.server` | Service temporarily unavailable |
 | | `decline` | `603` | `decline` | `.callee` | Call declined |
-| **Client Status / Termination** | `normal` | `1000` | `normal` | — | Normal termination / user left the call or meeting |
-| | `noPushToken` | `1018` | `no_push_token` | — | Call push token not registered |
-| | `notReadyForStartCall` | `2002` | `not_ready_for_start_call` | — | System is not ready to place a call |
-| | `invalidPhoneNumber` | `2004` | `invalid_phone_number` | — | Invalid phone number |
-| | `noDataFromServer` | `2005` | `no_data_from_server` | — | No response data received from server |
-| | `endCallBeforeServerStartCall` | `2006` | `end_call_before_server_start_call` | — | Call ended before setup completed |
-| | `noCallCreated` | `2007` | `no_call_created` | — | Unable to create call |
-| | `dataInvalid` | `2008` | `data_invalid` | — | Invalid data |
-| | `noVBotUser` | `2009` | `no_vbot_user` | — | Account information not found |
-| | `authenticationFailed` | `2010` | `authentication_failed` | — | Authentication failed |
-| | `anotherCallInProgress` | `2011` | `another_call_in_progress` | — | Another call or meeting is already in progress |
-| | `reportIncomingCallFailed` | `2016` | `report_incoming_call_failed` | — | Unable to accept incoming call |
-| | `alertDataNotFound` | `2017` | `alert_data_not_found` | — | Invalid incoming call notification data |
-| | `setupEndpointFailed` | `2019` | `setup_endpoint_failed` | — | Call service initialization failed |
-| | `callActionFailed` | `2020` | `call_action_failed` | — | Failed to execute call action |
-| | `noAccount` | `2022` | `no_account` | — | Account is not configured |
-| | `incomingCallTimeout` | `2023` | `incoming_call_timeout` | — | Incoming call timed out / missed call |
-| **Added in v2.0** | `featureUnavailable` | `2045` | `feature_unavailable` | — | Feature not included in the installed package or not supported on the current iOS version |
-| | `waitingRoomRequired` | `2046` | `waiting_room_required` | — | Meeting requires waiting room approval |
-| | `waitingRoomRejected` | `2047` | `waiting_room_rejected` | — | Request to join the meeting was rejected |
-| | `waitingRoomTimeout` | `2048` | `waiting_room_timeout` | — | Waiting room approval timed out |
-| | `roomEnded` | `2049` | `room_ended` | — | Meeting has ended / closed for everyone by the host |
-| | `removedFromRoom` | `2050` | `removed_from_room` | — | Removed from the meeting room |
-| | `acceptedElsewhere` | `2051` | `accepted_elsewhere` | — | Call was answered on another device |
-| | `networkError` | `2052` | `network_error` | — | Local network connection lost on the device |
-| | `unknownError` | `9996` | `unknown_error` | — | Unknown error |
-| | `microphonePermissionDenied` | `9999` | `microphone_permission_denied` | — | Microphone permission not granted |
+| **Client Status / Termination** | `normal` | `1000` | `normal` | - | Normal termination / user left the call or meeting |
+| | `noPushToken` | `1018` | `no_push_token` | - | Call push token not registered |
+| | `notReadyForStartCall` | `2002` | `not_ready_for_start_call` | - | System is not ready to place a call |
+| | `invalidPhoneNumber` | `2004` | `invalid_phone_number` | - | Invalid phone number |
+| | `noDataFromServer` | `2005` | `no_data_from_server` | - | No response data received from server |
+| | `endCallBeforeServerStartCall` | `2006` | `end_call_before_server_start_call` | - | Call ended before setup completed |
+| | `noCallCreated` | `2007` | `no_call_created` | - | Unable to create call |
+| | `dataInvalid` | `2008` | `data_invalid` | - | Invalid data |
+| | `noVBotUser` | `2009` | `no_vbot_user` | - | Account information not found |
+| | `authenticationFailed` | `2010` | `authentication_failed` | - | Authentication failed |
+| | `anotherCallInProgress` | `2011` | `another_call_in_progress` | - | Another call or meeting is already in progress |
+| | `reportIncomingCallFailed` | `2016` | `report_incoming_call_failed` | - | Unable to accept incoming call |
+| | `alertDataNotFound` | `2017` | `alert_data_not_found` | - | Invalid incoming call notification data |
+| | `setupEndpointFailed` | `2019` | `setup_endpoint_failed` | - | Call service initialization failed |
+| | `callActionFailed` | `2020` | `call_action_failed` | - | Failed to execute call action |
+| | `noAccount` | `2022` | `no_account` | - | Account is not configured |
+| | `incomingCallTimeout` | `2023` | `incoming_call_timeout` | - | Incoming call timed out / missed call |
+| **Added in v2.0** | `featureUnavailable` | `2045` | `feature_unavailable` | - | Feature not included in the installed package or not supported on the current iOS version |
+| | `waitingRoomRequired` | `2046` | `waiting_room_required` | - | Meeting requires waiting room approval |
+| | `waitingRoomRejected` | `2047` | `waiting_room_rejected` | - | Request to join the meeting was rejected |
+| | `waitingRoomTimeout` | `2048` | `waiting_room_timeout` | - | Waiting room approval timed out |
+| | `roomEnded` | `2049` | `room_ended` | - | Meeting has ended / closed for everyone by the host |
+| | `removedFromRoom` | `2050` | `removed_from_room` | - | Removed from the meeting room |
+| | `acceptedElsewhere` | `2051` | `accepted_elsewhere` | - | Call was answered on another device |
+| | `networkError` | `2052` | `network_error` | - | Local network connection lost on the device |
+| | `unknownError` | `9996` | `unknown_error` | - | Unknown error |
+| | `microphonePermissionDenied` | `9999` | `microphone_permission_denied` | - | Microphone permission not granted |
 
 ## See Also
 
-- [Calls](/en/v2-beta/ios-sdk/calls) — Place calls and listen to `VBotPhoneDelegate.callEnded(reason:endedBy:)`
-- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) — Build your own call screens using `CallSession` and `MeetingRoom`
+- [Calls](/en/v2-beta/ios-sdk/calls) - Place calls and listen to `VBotPhoneDelegate.callEnded(reason:endedBy:)`
+- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) - Build your own call screens using `CallSession` and `MeetingRoom`

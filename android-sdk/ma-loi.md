@@ -135,5 +135,5 @@ client.startOutgoingCall(hotline = "1900xxxx", phone = "0901234567") { _, error 
 ---
 
 **Xem thêm:**
-- [Cuộc gọi](/android-sdk/huong-dan-su-dung) — Gọi đi, nhận cuộc gọi và lắng nghe `ClientListener`
-- [Changelog](/android-sdk/changelog) — Lịch sử các phiên bản `1.x`
+- [Cuộc gọi](/android-sdk/huong-dan-su-dung) - Gọi đi, nhận cuộc gọi và lắng nghe `ClientListener`
+- [Changelog](/android-sdk/changelog) - Lịch sử các phiên bản `1.x`

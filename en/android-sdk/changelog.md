@@ -81,7 +81,7 @@ _Release date: July 30, 2026_
 ### Updates
 
 - **Renamed `EndCallReason` to `VBotEndCallReason`**, converting all 23 cases to camelCase to match the iOS SDK: `Normal` → `normaly`, `Busy` → `busy`, `Unknown` → `unknownError`, `TimeOut` → `timeOut`, etc. From this release onward, case names and numeric codes are identical to iOS so error-handling logic can be shared across both platforms.
-- **Added `description` to `VBotEndCallReason`** — human-readable sentence descriptions to use instead of `.name`.
+- **Added `description` to `VBotEndCallReason`** - Human-readable sentence descriptions to use instead of `.name`.
 - `onErrorCode(code, message)` and `VBotError.message` now return clear sentence-style error descriptions instead of constant names.
 - Added factory methods `VBotError.from(reason)` and `VBotError.api(code, description)` to `VBotError`.
 
@@ -103,7 +103,7 @@ _Release date: July 26, 2026_
 
 ### New Features
 
-- **Self-contained packaging — single-line integration without dependency conflicts:** Declare just **one line** for the SDK dependency with no extra transitive library setup required, avoiding version conflicts with your app.
+- **Self-contained packaging - Single-line integration without dependency conflicts:** Declare just **one line** for the SDK dependency with no extra transitive library setup required, avoiding version conflicts with your app.
 - **Added `onCallEnded(reason: EndCallReason)` callback** returning the call end reason code, and **`onExternalCallId`** triggered on incoming calls.
 
 ### Updates
@@ -112,7 +112,7 @@ _Release date: July 26, 2026_
 - `disconnect()` now uses `VBotCompletion` instead of `onSuccess`/`onFailure`.
 - `startOutgoingCall(hotline, phone, externalCallId, completion)` is now the official outbound call API; `startCall(...)`, `connect(token, push)` without completion, `disconnect(): Boolean`, and `isCall()` are marked `@Deprecated`.
 - The app manages its own `FirebaseMessagingService` and forwards call payloads into `notificationCall(map)`, preventing conflicts when integrating alongside `firebase_messaging`.
-- Consumer ProGuard/R8 rules are bundled automatically — apps **no longer need** manual rules when minify is enabled.
+- Consumer ProGuard/R8 rules are bundled automatically - Apps **no longer need** manual rules when minify is enabled.
 
 ::: warning Upgrading from 1.0.x
 Remove all auxiliary dependencies and `exclude` rules no longer needed from legacy versions, and switch the repository from `jitpack.io` to `raw.githubusercontent.com`.

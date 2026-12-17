@@ -221,6 +221,6 @@ extension AppDelegate: VBotPhoneDelegate {
 
 ## See Also
 
-- [Calls](/en/v2-beta/ios-sdk/calls) — Contact center voice calls, 1-on-1 voice/video calls & Group Calls
-- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) — Build your own meeting interface with `MeetingRoom` (chat, captions, waiting room approvals)
-- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) — Meeting error codes (`2045`–`2052`)
+- [Calls](/en/v2-beta/ios-sdk/calls) - Contact center voice calls, 1-on-1 voice/video calls & Group Calls
+- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) - Build your own meeting interface with `MeetingRoom` (chat, captions, waiting room approvals)
+- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) - Meeting error codes (`2045`–`2052`)

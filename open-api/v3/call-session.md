@@ -4,7 +4,7 @@ outline: deep
 
 # Phiên cuộc gọi (Call Session)
 
-API tạo phiên cuộc gọi (Call Session) — cho phép backend phía đối tác tạo một session ID tương ứng với số điện thoại khách hàng, để SDK user thực hiện cuộc gọi mà **không cần biết số điện thoại thực** của khách hàng.
+API tạo phiên cuộc gọi (Call Session) - Cho phép backend phía đối tác tạo một session ID tương ứng với số điện thoại khách hàng, để SDK user thực hiện cuộc gọi mà **không cần biết số điện thoại thực** của khách hàng.
 
 ## Tại sao cần Call Session?
 
@@ -51,8 +51,8 @@ client.invite(sessionId, hotlineNumber);
 **Giải thích:**
 
 1. **Backend đối tác** gọi API tạo call session, gửi số điện thoại khách hàng.
-2. **VBot Open API** trả về `session_id` — một mã định danh tạm thời, không chứa thông tin SĐT.
-3. Backend đối tác gửi `session_id` cho SDK user — user **không bao giờ thấy SĐT** thật.
+2. **VBot Open API** trả về `session_id` - Một mã định danh tạm thời, không chứa thông tin SĐT.
+3. Backend đối tác gửi `session_id` cho SDK user - User **không bao giờ thấy SĐT** thật.
 4. SDK user gọi `client.invite(sessionId, hotlineNumber)` để thực hiện cuộc gọi.
 5. VBot tự động map `session_id` → số điện thoại thực và xử lý cuộc gọi phía server.
 
@@ -102,7 +102,7 @@ client.invite(sessionId, hotlineNumber);
 
 | Tham số    | Kiểu   | Mô tả                                           |
 | ---------- | ------ | ----------------------------------------------- |
-| session_id | String | ID phiên cuộc gọi — dùng để truyền cho SDK user |
+| session_id | String | ID phiên cuộc gọi - Dùng để truyền cho SDK user |
 | created_at | String | Thời gian tạo phiên                             |
 
 **Ví dụ response**

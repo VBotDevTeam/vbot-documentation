@@ -73,7 +73,7 @@ In `Release` builds, `customBaseUrl` **must use the `https://` scheme** (`http:/
 
 When `connect(token, tokenFirebase)` succeeds, if your VBot project has voice/video calling, Group Calls, and Online Meetings enabled and `enableMeet = true` (default), the SDK automatically activates these capabilities without requiring a separate sign-in step.
 
-- **token**: Member identifier token *(required, non-empty)* — issued by your backend via API ([Backend Provisioning](/en/web/backend-provisioning)), or copied directly from the admin portal (**Group Settings → Members → Get SDK Token**) for Staging testing.
+- **token**: Member identifier token *(required, non-empty)* - Issued by your backend via API ([Backend Provisioning](/en/web/backend-provisioning)), or copied directly from the admin portal (**Group Settings → Members → Get SDK Token**) for Staging testing.
 - **tokenFirebase**: Device FCM push token used to receive incoming call notifications *(required, non-empty)*.
 
 ::: code-group
@@ -237,6 +237,6 @@ client.disconnect((res, error) -> {
 
 ## Next Steps
 
-- [Calls](/en/v2-beta/android-sdk/calls) — Contact center voice calls, 1-on-1 voice/video calls, Group Calls & `ClientListener`
-- [Online Meetings](/en/v2-beta/android-sdk/meetings) — Create, join, and manage meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Push Notifications](/en/v2-beta/android-sdk/push-notification) — Configure FCM to receive incoming calls when the app is in the background or terminated
+- [Calls](/en/v2-beta/android-sdk/calls) - Contact center voice calls, 1-on-1 voice/video calls, Group Calls & `ClientListener`
+- [Online Meetings](/en/v2-beta/android-sdk/meetings) - Create, join, and manage meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Push Notifications](/en/v2-beta/android-sdk/push-notification) - Configure FCM to receive incoming calls when the app is in the background or terminated

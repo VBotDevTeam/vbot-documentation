@@ -81,7 +81,7 @@ pod install --repo-update
 ```
 
 ::: tip Lưu ý nhúng thủ công & vòng đời phiên đăng nhập
-- **Tích hợp thủ công (`VBotPhoneSDK.xcframework` — chỉ thoại tổng đài):** SwiftPM và CocoaPods tự động liên kết các framework hệ thống; nếu nhúng thủ công file `.xcframework`, hãy link thêm **`Security.framework`**.
+- **Tích hợp thủ công (`VBotPhoneSDK.xcframework` - Chỉ thoại tổng đài):** SwiftPM và CocoaPods tự động liên kết các framework hệ thống; nếu nhúng thủ công file `.xcframework`, hãy link thêm **`Security.framework`**.
 - **Hành vi phiên đăng nhập khi cài lại ứng dụng:** Khi người dùng gỡ và cài lại ứng dụng, phiên đăng nhập trước đó sẽ tự động bị xóa; ứng dụng cần gọi lại `connect(token:pushkitToken:completion:)`.
 :::
 
@@ -100,5 +100,5 @@ Phiên bản `2.0.0` thay đổi một số tên hàm điều khiển trên `VBo
 
 ## Bước tiếp theo
 
-- [Khởi tạo & Kết nối](/v2-beta/ios-sdk/khoi-tao-sdk) — Cấu hình Xcode, `Info.plist`, `VBotConfig` và kết nối tài khoản
-- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) — Cấu hình VoIP Push và APNs nhận cuộc gọi đến
+- [Khởi tạo & Kết nối](/v2-beta/ios-sdk/khoi-tao-sdk) - Cấu hình Xcode, `Info.plist`, `VBotConfig` và kết nối tài khoản
+- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) - Cấu hình VoIP Push và APNs nhận cuộc gọi đến

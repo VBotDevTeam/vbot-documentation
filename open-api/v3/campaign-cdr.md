@@ -12,7 +12,7 @@ Khi một cuộc gọi tự động (auto call) hoàn tất, hệ thống sẽ g
 
 **Event**: `AUTO_CALL_COMPLETE`
 
-**Phương thức**: `POST` — Hệ thống gửi tới webhook URL đã cấu hình
+**Phương thức**: `POST` - Hệ thống gửi tới webhook URL đã cấu hình
 
 ### Cấu trúc payload
 
@@ -24,7 +24,7 @@ Payload gồm 3 phần chính:
 | autoCallAIExtraction | Object | Dữ liệu AI trích xuất từ cuộc hội thoại |
 | autoCallRecording    | Object | Thông tin ghi âm cuộc gọi               |
 
-### `autoCallLog` — Lịch sử cuộc gọi
+### `autoCallLog` - Lịch sử cuộc gọi
 
 | Tham số             | Kiểu   | Mô tả                                                                                      |
 | ------------------- | ------ | ------------------------------------------------------------------------------------------ |
@@ -53,10 +53,10 @@ Payload gồm 3 phần chính:
 | telcoCode           | String | Mã nhà mạng (`VTL`, `VNP`, `VMS`, ...)                                                     |
 | projectCode         | String | Mã dự án                                                                                   |
 | callNet             | String | Loại cuộc gọi (`OFFNET`, `ONNET`)                                                          |
-| metaData            | String | Dữ liệu meta (JSON string) — các biến đầu vào kịch bản                                     |
+| metaData            | String | Dữ liệu meta (JSON string) - Các biến đầu vào kịch bản                                     |
 | metaDataDescription | String | Mô tả các trường meta (JSON string)                                                        |
 | externalCallId      | String | Mã cuộc gọi từ hệ thống bên ngoài                                                          |
-| callCollectedData   | String | Dữ liệu thu thập từ cuộc gọi (JSON string) — bao gồm cả kết quả AI                         |
+| callCollectedData   | String | Dữ liệu thu thập từ cuộc gọi (JSON string) - Bao gồm cả kết quả AI                         |
 
 <div id="bang-tra-cuu-trang-thai-autocall" style="scroll-margin-top: 80px;"></div>
 
@@ -74,13 +74,13 @@ Dưới đây là các trạng thái `disposition` và ý nghĩa chi tiết:
 | `NOT_MONEY`       | Số dư tài khoản không đủ để thực hiện cuộc gọi |
 | `SERVER_ERROR`    | Lỗi kết nối                                    |
 
-### `autoCallAIExtraction` — Dữ liệu AI trích xuất
+### `autoCallAIExtraction` - Dữ liệu AI trích xuất
 
 | Tham số           | Kiểu   | Mô tả                                                              |
 | ----------------- | ------ | ------------------------------------------------------------------ |
 | transId           | String | Mã giao dịch cuộc gọi                                              |
 | externalCallId    | String | Mã cuộc gọi từ hệ thống bên ngoài                                  |
-| callCollectedData | String | Kết quả AI trích xuất (JSON string) — danh sách các trường dữ liệu |
+| callCollectedData | String | Kết quả AI trích xuất (JSON string) - Danh sách các trường dữ liệu |
 
 **Cấu trúc mỗi item trong `callCollectedData`:**
 
@@ -91,7 +91,7 @@ Dưới đây là các trạng thái `disposition` và ý nghĩa chi tiết:
 | cfvalue     | String | Giá trị AI trích xuất được |
 | description | String | Mô tả trường dữ liệu       |
 
-### `autoCallRecording` — Ghi âm cuộc gọi
+### `autoCallRecording` - Ghi âm cuộc gọi
 
 | Tham số        | Kiểu   | Mô tả                                      |
 | -------------- | ------ | ------------------------------------------ |
@@ -117,7 +117,7 @@ Khi AI hoàn tất trích xuất dữ liệu từ cuộc gọi tự động, h�
 
 **Event**: `AUTO_CALL_AI_EXTRACTION`
 
-**Phương thức**: `POST` — Hệ thống gửi tới webhook URL đã cấu hình
+**Phương thức**: `POST` - Hệ thống gửi tới webhook URL đã cấu hình
 
 ### Cấu trúc payload
 
@@ -125,7 +125,7 @@ Khi AI hoàn tất trích xuất dữ liệu từ cuộc gọi tự động, h�
 | ----------------- | ------ | ------------------------------------------------------------------ |
 | transId           | String | Mã giao dịch cuộc gọi                                              |
 | externalCallId    | String | Mã cuộc gọi từ hệ thống bên ngoài                                  |
-| callCollectedData | String | Kết quả AI trích xuất (JSON string) — danh sách các trường dữ liệu |
+| callCollectedData | String | Kết quả AI trích xuất (JSON string) - Danh sách các trường dữ liệu |
 
 <div class="note">
 <strong>Lưu ý về giá trị <code>externalCallId</code>:</strong><br/>
@@ -154,7 +154,7 @@ Khi file ghi âm cuộc gọi tự động sẵn sàng, hệ thống sẽ gửi 
 
 **Event**: `AUTO_CALL_RECORDING`
 
-**Phương thức**: `POST` — Hệ thống gửi tới webhook URL đã cấu hình
+**Phương thức**: `POST` - Hệ thống gửi tới webhook URL đã cấu hình
 
 ### Cấu trúc payload
 

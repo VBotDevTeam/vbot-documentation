@@ -208,7 +208,7 @@ private val listener = object : ClientListener() {
     // Incoming call received (contact center calls, 1-on-1 voice/video calls, and Group Call invitations)
     override fun onIncomingCall(callerName: String, video: Boolean) {}
 
-    // Receives externalCallId on incoming calls — used to correlate with your system
+    // Receives externalCallId on incoming calls - Used to correlate with your system
     override fun onExternalCallId(externalCallId: String) {}
 
     // Call state changed: Null, Calling, Incoming, Early, Connecting, Confirmed, Disconnected
@@ -280,11 +280,11 @@ client.addListener(listener);
 :::
 
 ::: info Separating Group Call and Online Meeting Lifecycles
-When you are in a 1-on-1 call and invite additional participants, the SDK emits `onCallUpgradedToGroup(callId, roomCode)`. When the Group Call ends (whether hung up locally or ended for everyone by the initiator), the SDK **only emits `onCallEnded(reason, endedBy)`** — it **never** emits Online Meeting callbacks (`onMeetingJoined`, `onMeetingLeft`, `onMeetingEndedForAll`).
+When you are in a 1-on-1 call and invite additional participants, the SDK emits `onCallUpgradedToGroup(callId, roomCode)`. When the Group Call ends (whether hung up locally or ended for everyone by the initiator), the SDK **only emits `onCallEnded(reason, endedBy)`** - It **never** emits Online Meeting callbacks (`onMeetingJoined`, `onMeetingLeft`, `onMeetingEndedForAll`).
 :::
 
 ## See Also
 
-- [Online Meetings](/en/v2-beta/android-sdk/meetings) — Create and join online meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Custom UI](/en/v2-beta/android-sdk/custom-ui) — Build custom call screens using `CallSession`
-- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) — Full list of `VBotEndCallReason` codes
+- [Online Meetings](/en/v2-beta/android-sdk/meetings) - Create and join online meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Custom UI](/en/v2-beta/android-sdk/custom-ui) - Build custom call screens using `CallSession`
+- [Error Codes & Enums](/en/v2-beta/android-sdk/error-codes) - Full list of `VBotEndCallReason` codes

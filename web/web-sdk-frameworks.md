@@ -223,5 +223,5 @@ declare global {
 ---
 
 **Xem thêm:**
-- [Bắt đầu nhanh & Cấu hình](/web/web-sdk) — Nhúng widget và cấu hình cơ bản
-- [Tham chiếu API & Mã lỗi](/web/web-sdk-reference) — Toàn bộ phương thức, Custom Events và `CallData`
+- [Bắt đầu nhanh & Cấu hình](/web/web-sdk) - Nhúng widget và cấu hình cơ bản
+- [Tham chiếu API & Mã lỗi](/web/web-sdk-reference) - Toàn bộ phương thức, Custom Events và `CallData`

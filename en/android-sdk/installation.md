@@ -27,13 +27,13 @@ dependencyResolutionManagement {
 
 ```groovy
 dependencies {
-    // Only a single line — all required dependencies are bundled inside the SDK.
+    // Only a single line - All required dependencies are bundled inside the SDK.
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:1.1.5'
 }
 ```
 
 ::: warning Upgrading from 1.0.x
-Please **remove all** `rxjava` / `gson` / `retrofit` / `okhttp` / `reactive-streams` / `timber` dependency declarations that the legacy documentation required, along with any `exclude group: 'com.squareup.okio'` workarounds — they are no longer needed. Also switch the repository from `jitpack.io` to `raw.githubusercontent.com` as shown above.
+Please **remove all** `rxjava` / `gson` / `retrofit` / `okhttp` / `reactive-streams` / `timber` dependency declarations that the legacy documentation required, along with any `exclude group: 'com.squareup.okio'` workarounds - They are no longer needed. Also switch the repository from `jitpack.io` to `raw.githubusercontent.com` as shown above.
 :::
 
 ## 3. ProGuard / R8
@@ -50,5 +50,5 @@ When connecting the SDK, your app must pass the member's `token` identifier. Dep
 ---
 
 **Next steps:**
-- [Initialization & Connection](/en/android-sdk/initialization) — Declare permissions, configure `VBotConfig`, and call `connect(...)`
-- [Push Notifications](/en/android-sdk/push-notification) — Configure Firebase to receive incoming calls
+- [Initialization & Connection](/en/android-sdk/initialization) - Declare permissions, configure `VBotConfig`, and call `connect(...)`
+- [Push Notifications](/en/android-sdk/push-notification) - Configure Firebase to receive incoming calls

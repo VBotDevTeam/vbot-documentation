@@ -15,7 +15,7 @@ SDK khai báo sẵn 3 quyền trong manifest của thư viện: `DISABLE_KEYGUAR
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
 ```
 
-Xin **runtime permission** trước khi thực hiện hoặc nhận cuộc gọi — bắt buộc có `RECORD_AUDIO` để gọi/nghe và `POST_NOTIFICATIONS` trên Android 13+:
+Xin **runtime permission** trước khi thực hiện hoặc nhận cuộc gọi - Bắt buộc có `RECORD_AUDIO` để gọi/nghe và `POST_NOTIFICATIONS` trên Android 13+:
 
 ```kotlin
 private val permissionLauncher = registerForActivityResult(
@@ -54,12 +54,12 @@ val config = VBotConfig(
 val client = VBotClient(context)
 client.setup(config) // Hoặc client.setup() nếu dùng cấu hình mặc định
 
-// Kết nối VBotClient — trả kết quả một lần qua completion
+// Kết nối VBotClient - Trả kết quả một lần qua completion
 client.connect(token = "vbot-token", tokenFirebase = "fcm-token") { displayName, error ->
     if (error == null) {
-        // Kết nối thành công — displayName là tên hiển thị của tài khoản
+        // Kết nối thành công - DisplayName là tên hiển thị của tài khoản
     } else {
-        // Thất bại — kiểm tra error.code / error.message
+        // Thất bại - Kiểm tra error.code / error.message
     }
 }
 ```
@@ -75,7 +75,7 @@ Trong đó:
 ```kotlin
 client.disconnect { _, error ->
     if (error != null) {
-        // Đăng xuất trên máy chủ thất bại (offline, timeout...) — phiên cục bộ đã được xoá
+        // Đăng xuất trên máy chủ thất bại (offline, timeout...) - Phiên cục bộ đã được xoá
     }
 }
 ```
@@ -85,5 +85,5 @@ client.disconnect { _, error ->
 ---
 
 **Bước tiếp theo:**
-- [Cuộc gọi](/android-sdk/huong-dan-su-dung) — Lắng nghe sự kiện, gọi đi, nhận cuộc gọi đến và thao tác trong cuộc gọi
-- [Thông báo đẩy](/android-sdk/push-notification) — Lấy `tokenFirebase` và xử lý cuộc gọi đến qua FCM
+- [Cuộc gọi](/android-sdk/huong-dan-su-dung) - Lắng nghe sự kiện, gọi đi, nhận cuộc gọi đến và thao tác trong cuộc gọi
+- [Thông báo đẩy](/android-sdk/push-notification) - Lấy `tokenFirebase` và xử lý cuộc gọi đến qua FCM

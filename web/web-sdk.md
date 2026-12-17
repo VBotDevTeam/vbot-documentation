@@ -151,7 +151,7 @@ Giá trị hỗ trợ: `center`, `top-left`, `top-center`, `top-right`, `bottom-
 ---
 
 **Bước tiếp theo:**
-- [Tham chiếu API & Mã lỗi](/web/web-sdk-reference) — Toàn bộ phương thức, Custom Events, `CallData` và 30 mã lý do kết thúc
-- [Headless, Theme & Framework](/web/web-sdk-frameworks) — Tự xây UI, CSS Variables, Next.js, React Portal, Vue Teleport & TypeScript
-- [Cấu hình Backend (Token)](/web/backend-provisioning) — Cấp phát Token SDK, nạp tiền và gán hotline từ máy chủ đối tác
-- [Changelog](/web/changelog) — Lịch sử các phiên bản Web SDK
+- [Tham chiếu API & Mã lỗi](/web/web-sdk-reference) - Toàn bộ phương thức, Custom Events, `CallData` và 30 mã lý do kết thúc
+- [Headless, Theme & Framework](/web/web-sdk-frameworks) - Tự xây UI, CSS Variables, Next.js, React Portal, Vue Teleport & TypeScript
+- [Cấu hình Backend (Token)](/web/backend-provisioning) - Cấp phát Token SDK, nạp tiền và gán hotline từ máy chủ đối tác
+- [Changelog](/web/changelog) - Lịch sử các phiên bản Web SDK

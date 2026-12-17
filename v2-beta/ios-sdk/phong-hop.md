@@ -221,6 +221,6 @@ extension AppDelegate: VBotPhoneDelegate {
 
 ## Xem thêm
 
-- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) — Gọi thoại tổng đài, gọi thoại/video 1-1 & Cuộc gọi nhóm
-- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) — Tự dựng giao diện phòng họp với `MeetingRoom` (chat, phụ đề, duyệt phòng chờ)
-- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) — Danh sách mã lỗi phòng họp (`2045`–`2052`)
+- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) - Gọi thoại tổng đài, gọi thoại/video 1-1 & Cuộc gọi nhóm
+- [Tùy biến giao diện](/v2-beta/ios-sdk/custom-ui) - Tự dựng giao diện phòng họp với `MeetingRoom` (chat, phụ đề, duyệt phòng chờ)
+- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) - Danh sách mã lỗi phòng họp (`2045`–`2052`)

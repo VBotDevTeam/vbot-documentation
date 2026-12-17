@@ -89,11 +89,11 @@ How `notificationCall(map)` handles payloads:
 - **`offCall != "0"`**: The call was canceled by the caller → cancels preparation and dismisses the notification.
 
 ::: tip If your app already uses `firebase_messaging` (Flutter)
-If your project already has a service handling business notifications, inspect keys `transId`/`offCall` inside `onMessageReceived`: route call notifications to `notificationCall(map)` and keep other notifications on your existing flow. Android only allows one service to receive `MESSAGING_EVENT` — do not declare a separate service for VBot.
+If your project already has a service handling business notifications, inspect keys `transId`/`offCall` inside `onMessageReceived`: route call notifications to `notificationCall(map)` and keep other notifications on your existing flow. Android only allows one service to receive `MESSAGING_EVENT` - Do not declare a separate service for VBot.
 :::
 
 ---
 
 **See also:**
-- [Calls](/en/android-sdk/calls) — Answer (`answerCall`), decline (`declineIncomingCall`), and listen to events
-- [Error Codes & Enums](/en/android-sdk/error-codes) — Look up call end reasons
+- [Calls](/en/android-sdk/calls) - Answer (`answerCall`), decline (`declineIncomingCall`), and listen to events
+- [Error Codes & Enums](/en/android-sdk/error-codes) - Look up call end reasons

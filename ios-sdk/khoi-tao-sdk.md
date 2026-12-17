@@ -68,7 +68,7 @@ VBotPhone.sharedInstance.connect(token: token, pushkitToken: pushKitToken) { dis
         // Đăng nhập thất bại
         return
     }
-    // Đăng nhập thành công — displayName là tên hiển thị tài khoản
+    // Đăng nhập thành công - DisplayName là tên hiển thị tài khoản
 }
 
 // 3. Ngắt kết nối / Đăng xuất
@@ -201,5 +201,5 @@ private func handleStartCallIntent<T: INIntent>(
 ---
 
 **Bước tiếp theo:**
-- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) — Lấy hotline, gọi đi, thao tác trong cuộc gọi và `VBotPhoneDelegate`
-- [Thông báo đẩy](/ios-sdk/push-notification) — Tạo chứng chỉ VoIP từ Apple Developer và cấu hình trên VBot.vn
+- [Cuộc gọi](/ios-sdk/huong-dan-su-dung) - Lấy hotline, gọi đi, thao tác trong cuộc gọi và `VBotPhoneDelegate`
+- [Thông báo đẩy](/ios-sdk/push-notification) - Tạo chứng chỉ VoIP từ Apple Developer và cấu hình trên VBot.vn

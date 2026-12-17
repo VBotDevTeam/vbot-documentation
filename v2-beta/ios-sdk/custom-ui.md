@@ -23,7 +23,7 @@ import VBotPhoneMeet
 #endif
 ```
 
-- **SwiftPM (`VBotPhoneMeetSDK`):** Khi thêm product `VBotPhoneMeetSDK`, lệnh `import VBotPhoneMeet` tự động cung cấp sẵn các kiểu (`CallSession`, `MeetingRoom`, `VBotMeetClient`, `CallSessionState`, `CallDirection`, `MeetingParticipantInfo`...) — bạn không cần import thêm bất kỳ module nào khác.
+- **SwiftPM (`VBotPhoneMeetSDK`):** Khi thêm product `VBotPhoneMeetSDK`, lệnh `import VBotPhoneMeet` tự động cung cấp sẵn các kiểu (`CallSession`, `MeetingRoom`, `VBotMeetClient`, `CallSessionState`, `CallDirection`, `MeetingParticipantInfo`...) - Bạn không cần import thêm bất kỳ module nào khác.
 - **CocoaPods (`pod 'VBotPhoneSDK/Meet'`):** Các lớp Custom UI khả dụng trực tiếp qua `import VBotPhoneSDK`; điều kiện `#if canImport(VBotPhoneMeet)` sẽ tự động được bỏ qua an toàn mà không gây lỗi biên dịch.
 - **Chỉ dùng thoại tổng đài (`VBotPhoneSDK` không kèm Meet):** Ứng dụng chỉ dùng `VBotPhone.sharedInstance` và `VBotPhoneDelegate`, không sử dụng `customUI`.
 
@@ -106,7 +106,7 @@ Với Objective-C, sử dụng thuộc tính `presentUIOverride: @NO` trên các
 | `onIncomingCallSession` | `((CallSession) -> Void)?` | Callback chạy trên **Main thread** khi có cuộc gọi 1-1 hoặc lời mời Cuộc gọi nhóm đến ở trạng thái `.ringing`. |
 
 ::: info Vòng đời callback & `@MainActor`
-1. **Bền vững qua các lần đăng nhập/ngắt kết nối:** Các closure gán cho `onCallSessionChanged`, `onMeetingRoomChanged` và `onIncomingCallSession` **được giữ nguyên qua các lần gọi `disconnect()` và `setup(with:)` tiếp theo** — khi ngắt kết nối, SDK chỉ xóa tham chiếu phiên đang chạy (`activeCallSession`, `activeMeetingRoom`, `meetClient`). Bạn có thể gán các callback này một lần duy nhất lúc khởi động ứng dụng.
+1. **Bền vững qua các lần đăng nhập/ngắt kết nối:** Các closure gán cho `onCallSessionChanged`, `onMeetingRoomChanged` và `onIncomingCallSession` **được giữ nguyên qua các lần gọi `disconnect()` và `setup(with:)` tiếp theo** - Khi ngắt kết nối, SDK chỉ xóa tham chiếu phiên đang chạy (`activeCallSession`, `activeMeetingRoom`, `meetClient`). Bạn có thể gán các callback này một lần duy nhất lúc khởi động ứng dụng.
 2. **Đánh dấu `@MainActor`:** Cả `CallSession` và `MeetingRoom` đều là `@MainActor final class ...: ObservableObject`. Hãy gắn `@available(iOS 15.0, *)` và `@MainActor` cho lớp coordinator quản lý Custom UI của ứng dụng.
 :::
 
@@ -311,8 +311,8 @@ private struct CustomGroupParticipantsLabel: View {
 
 ## Tài liệu liên quan
 
-- [Cài đặt SDK](/v2-beta/ios-sdk/cau-hinh-sdk) — Cài đặt `VBotPhoneMeetSDK` (SwiftPM) hoặc `VBotPhoneSDK/Meet` (CocoaPods)
-- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) — API `VBotPhone.sharedInstance` & `VBotPhoneDelegate` cho cuộc gọi tổng đài, 1-1 và Cuộc gọi nhóm
-- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) — API `createMeeting`, `joinMeeting` và `joinAsGuest`
-- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) — Cấu hình VoIP Push và APNs cho cuộc gọi đến khi tắt UI mặc định
-- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) — Danh sách mã lỗi và trạng thái phiên gọi
+- [Cài đặt SDK](/v2-beta/ios-sdk/cau-hinh-sdk) - Cài đặt `VBotPhoneMeetSDK` (SwiftPM) hoặc `VBotPhoneSDK/Meet` (CocoaPods)
+- [Cuộc gọi](/v2-beta/ios-sdk/cuoc-goi) - API `VBotPhone.sharedInstance` & `VBotPhoneDelegate` cho cuộc gọi tổng đài, 1-1 và Cuộc gọi nhóm
+- [Phòng họp trực tuyến](/v2-beta/ios-sdk/phong-hop) - API `createMeeting`, `joinMeeting` và `joinAsGuest`
+- [Thông báo đẩy](/v2-beta/ios-sdk/push-notification) - Cấu hình VoIP Push và APNs cho cuộc gọi đến khi tắt UI mặc định
+- [Mã lỗi & Enum](/v2-beta/ios-sdk/ma-loi) - Danh sách mã lỗi và trạng thái phiên gọi

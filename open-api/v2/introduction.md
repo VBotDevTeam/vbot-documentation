@@ -1,6 +1,6 @@
 # Giới thiệu
 
-VBot Open API cung cấp các endpoint cho phép tích hợp hệ thống bên thứ ba với nền tảng VBot — bao gồm quản lý khách hàng, thành viên, hotline, lịch sử cuộc gọi và gọi tự động.
+VBot Open API cung cấp các endpoint cho phép tích hợp hệ thống bên thứ ba với nền tảng VBot - Bao gồm quản lý khách hàng, thành viên, hotline, lịch sử cuộc gọi và gọi tự động.
 
 ## Thông tin chung
 

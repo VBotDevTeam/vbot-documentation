@@ -158,5 +158,5 @@ override fun onCallEnded(reason: VBotEndCallReason, endedBy: VBotCallEndParty) {
 
 ## Xem thêm
 
-- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) — Thực hiện cuộc gọi và lắng nghe `ClientListener.onCallEnded`
-- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) — Xây dựng màn hình gọi riêng theo `CallSession` và `MeetingRoom`
+- [Cuộc gọi](/v2-beta/android-sdk/cuoc-goi) - Thực hiện cuộc gọi và lắng nghe `ClientListener.onCallEnded`
+- [Tùy biến giao diện](/v2-beta/android-sdk/custom-ui) - Xây dựng màn hình gọi riêng theo `CallSession` và `MeetingRoom`

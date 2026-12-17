@@ -165,5 +165,5 @@ If your app already has a `FirebaseMessagingService` handling business notificat
 
 ## Next Steps
 
-- [Initialization & Connection](/en/v2-beta/android-sdk/initialization) — Pass `fcmToken` into `connect(...)`
-- [Custom UI](/en/v2-beta/android-sdk/custom-ui) — Configure `singleTop` & `onNewIntent` when using `useCustomUI = true`
+- [Initialization & Connection](/en/v2-beta/android-sdk/initialization) - Pass `fcmToken` into `connect(...)`
+- [Custom UI](/en/v2-beta/android-sdk/custom-ui) - Configure `singleTop` & `onNewIntent` when using `useCustomUI = true`

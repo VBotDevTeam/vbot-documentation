@@ -305,11 +305,11 @@ extension AppDelegate: VBotPhoneDelegate {
 :::
 
 ::: info Separating Group Call and Online Meeting Lifecycles
-When you are in a 1-on-1 call and invite another participant, the SDK emits `callUpgradedToGroupCall(callId:roomCode:)` and maintains the **Group Call** context. When the Group Call ends (whether you hang up locally or the creator ends the call for all), the SDK **only emits `callEnded(reason:endedBy:)`** — it **never** emits `meetingDidJoin`, `meetingDidLeave`, `meetingDidEndForAll`, or `meetingDidRequestInviteParticipant`.
+When you are in a 1-on-1 call and invite another participant, the SDK emits `callUpgradedToGroupCall(callId:roomCode:)` and maintains the **Group Call** context. When the Group Call ends (whether you hang up locally or the creator ends the call for all), the SDK **only emits `callEnded(reason:endedBy:)`** - It **never** emits `meetingDidJoin`, `meetingDidLeave`, `meetingDidEndForAll`, or `meetingDidRequestInviteParticipant`.
 :::
 
 ## See Also
 
-- [Online Meetings](/en/v2-beta/ios-sdk/meetings) — Create and join online meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) — Build your own call UI with `CallSession`
-- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) — Full list of `VBotEndCallReason` call termination codes
+- [Online Meetings](/en/v2-beta/ios-sdk/meetings) - Create and join online meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) - Build your own call UI with `CallSession`
+- [Error Codes & Enums](/en/v2-beta/ios-sdk/error-codes) - Full list of `VBotEndCallReason` call termination codes

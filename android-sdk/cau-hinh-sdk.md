@@ -27,13 +27,13 @@ dependencyResolutionManagement {
 
 ```groovy
 dependencies {
-    // Chỉ một dòng duy nhất — mọi thư viện phụ thuộc đã nằm sẵn trong SDK.
+    // Chỉ một dòng duy nhất - Mọi thư viện phụ thuộc đã nằm sẵn trong SDK.
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:1.1.5'
 }
 ```
 
 ::: warning Nâng cấp từ 1.0.x
-Hãy **xoá toàn bộ** các dòng khai báo `rxjava` / `gson` / `retrofit` / `okhttp` / `reactive-streams` / `timber` mà tài liệu cũ yêu cầu, cùng mọi `exclude group: 'com.squareup.okio'` đã thêm để né xung đột — chúng không còn cần thiết. Đồng thời đổi repository từ `jitpack.io` sang `raw.githubusercontent.com` như trên.
+Hãy **xoá toàn bộ** các dòng khai báo `rxjava` / `gson` / `retrofit` / `okhttp` / `reactive-streams` / `timber` mà tài liệu cũ yêu cầu, cùng mọi `exclude group: 'com.squareup.okio'` đã thêm để né xung đột - Chúng không còn cần thiết. Đồng thời đổi repository từ `jitpack.io` sang `raw.githubusercontent.com` như trên.
 :::
 
 ## 3. ProGuard / R8
@@ -50,5 +50,5 @@ Khi kết nối SDK, ứng dụng cần truyền `token` định danh của thà
 ---
 
 **Bước tiếp theo:**
-- [Khởi tạo & Kết nối](/android-sdk/khoi-tao-sdk) — Khai báo quyền, cấu hình `VBotConfig` và gọi `connect(...)`
-- [Thông báo đẩy](/android-sdk/push-notification) — Cấu hình Firebase để nhận cuộc gọi đến
+- [Khởi tạo & Kết nối](/android-sdk/khoi-tao-sdk) - Khai báo quyền, cấu hình `VBotConfig` và gọi `connect(...)`
+- [Thông báo đẩy](/android-sdk/push-notification) - Cấu hình Firebase để nhận cuộc gọi đến

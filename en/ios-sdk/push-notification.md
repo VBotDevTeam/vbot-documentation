@@ -103,5 +103,5 @@ vo+A0PVuYKzbkqF6QK6mMqeIptAn8HM28R8ImNyBID=
 ---
 
 **See also:**
-- [Initialization & Connection](/en/ios-sdk/initialization) — Configure `PKPushRegistry` and pass `pushkitToken` in `connect`
-- [Calls](/en/ios-sdk/calls) — Make outgoing calls and listen to `VBotPhoneDelegate` events
+- [Initialization & Connection](/en/ios-sdk/initialization) - Configure `PKPushRegistry` and pass `pushkitToken` in `connect`
+- [Calls](/en/ios-sdk/calls) - Make outgoing calls and listen to `VBotPhoneDelegate` events

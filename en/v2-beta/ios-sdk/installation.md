@@ -81,7 +81,7 @@ pod install --repo-update
 ```
 
 ::: tip Manual Integration Notes & Session Lifecycle
-- **Manual integration (`VBotPhoneSDK.xcframework` — contact center voice only):** SwiftPM and CocoaPods link system frameworks automatically; if you embed `.xcframework` manually, also link **`Security.framework`**.
+- **Manual integration (`VBotPhoneSDK.xcframework` - Contact center voice only):** SwiftPM and CocoaPods link system frameworks automatically; if you embed `.xcframework` manually, also link **`Security.framework`**.
 - **Session behavior on app reinstall:** When a user uninstalls and reinstalls the app, the previous login session is automatically cleared; the app must call `connect(token:pushkitToken:completion:)` again.
 :::
 
@@ -100,5 +100,5 @@ Version `2.0.0` renames several control methods on `VBotPhone.sharedInstance` an
 
 ## Next Steps
 
-- [Initialization & Connection](/en/v2-beta/ios-sdk/initialization) — Configure Xcode, `Info.plist`, `VBotConfig`, and connect an account
-- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) — Configure VoIP Push and APNs to receive incoming calls
+- [Initialization & Connection](/en/v2-beta/ios-sdk/initialization) - Configure Xcode, `Info.plist`, `VBotConfig`, and connect an account
+- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) - Configure VoIP Push and APNs to receive incoming calls

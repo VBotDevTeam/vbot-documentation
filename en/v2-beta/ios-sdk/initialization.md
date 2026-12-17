@@ -55,7 +55,7 @@ In `Release` builds, `customBaseUrl` **must use the `https://` protocol** (do no
 
 Call `VBotPhone.sharedInstance.setup(with: config)` once at app launch, register `VBotPhoneDelegate` via `addDelegate(_:)`, configure push notifications, and then call `connect(token:pushkitToken:completion:)`. When `enableMeet = true` (default), the SDK automatically activates 1-on-1 voice/video calls, Group Calls, and Online Meetings without requiring a separate sign-in step.
 
-- **`token`**: Member identification token *(required)* — issued by your backend ([Backend Provisioning](/en/web/backend-provisioning)) or copied from the admin portal (`Group Settings → Members → Get SDK Token`) for Staging testing.
+- **`token`**: Member identification token *(required)* - Issued by your backend ([Backend Provisioning](/en/web/backend-provisioning)) or copied from the admin portal (`Group Settings → Members → Get SDK Token`) for Staging testing.
 - **`pushkitToken`**: Hex token string from `PKPushRegistry` (VoIP Push) for receiving incoming calls.
 
 ::: code-group
@@ -282,6 +282,6 @@ private func handleStartCallIntent<T: INIntent>(
 
 ## Next Steps
 
-- [Calls](/en/v2-beta/ios-sdk/calls) — Contact center voice calls, 1-on-1 voice/video calls, Group Calls & `VBotPhoneDelegate`
-- [Online Meetings](/en/v2-beta/ios-sdk/meetings) — Create, join, and manage meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
-- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) — Configure the VoIP Push certificate and APNs `.p8` key
+- [Calls](/en/v2-beta/ios-sdk/calls) - Contact center voice calls, 1-on-1 voice/video calls, Group Calls & `VBotPhoneDelegate`
+- [Online Meetings](/en/v2-beta/ios-sdk/meetings) - Create, join, and manage meetings (`createMeeting`, `joinMeeting`, `joinAsGuest`)
+- [Push Notifications](/en/v2-beta/ios-sdk/push-notification) - Configure the VoIP Push certificate and APNs `.p8` key

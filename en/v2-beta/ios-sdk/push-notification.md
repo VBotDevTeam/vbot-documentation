@@ -265,5 +265,5 @@ When initialized with `VBotConfig(..., useCustomUI: true)`, **VoIP Push** and th
 
 ## Next Steps
 
-- [Initialization & Connection](/en/v2-beta/ios-sdk/initialization) — Initialize `VBotPhone` and pass `pushkitToken` into `connect(...)`
-- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) — Build your own call and meeting screens when `useCustomUI = true`
+- [Initialization & Connection](/en/v2-beta/ios-sdk/initialization) - Initialize `VBotPhone` and pass `pushkitToken` into `connect(...)`
+- [Custom UI](/en/v2-beta/ios-sdk/custom-ui) - Build your own call and meeting screens when `useCustomUI = true`

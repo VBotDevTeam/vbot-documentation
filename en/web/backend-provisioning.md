@@ -9,7 +9,7 @@ This guide explains the Partner Backend development and integration workflow to 
 For a member (agent) to log into the SDK and place calls successfully, your system must coordinate the VBot business API sequence described below.
 
 ::: tip For Web SDK v2.0 Beta (Staging)
-The `POST /api/sdk/tokenSdk` flow below applies to **SDK 1.x (Production)** and **Mobile SDK v2.0 Beta**. If you are integrating **Web SDK v2.0 Beta (`@vbot-meet/*`)** on Staging, see the `accessToken` provisioning guide using `POST /api/v1/sdk/token` at [Quick Start & CDN — Web SDK Beta](/en/v2-beta/web-sdk/quick-start).
+The `POST /api/sdk/tokenSdk` flow below applies to **SDK 1.x (Production)** and **Mobile SDK v2.0 Beta**. If you are integrating **Web SDK v2.0 Beta (`@vbot-meet/*`)** on Staging, see the `accessToken` provisioning guide using `POST /api/v1/sdk/token` at [Quick Start & CDN - Web SDK Beta](/en/v2-beta/web-sdk/quick-start).
 :::
 
 ---

@@ -55,7 +55,7 @@ dependencyResolutionManagement {
 
 ## 3. Add the SDK to `app/build.gradle(.kts)`
 
-All required dependencies are bundled inside the SDK. You only need to declare **a single line** for the option you want—no extra helper libraries or `exclude` rules are needed.
+All required dependencies are bundled inside the SDK. You only need to declare **a single line** for the option you want - No extra helper libraries or `exclude` rules are needed.
 
 ::: code-group
 
@@ -65,7 +65,7 @@ dependencies {
     implementation("com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0")
 
     // OR Option B: Full contact center + voice/video calls, Group Calls & Online Meetings (minSdk 24+)
-    // (Automatically includes VBotPhoneSDKAndroid-Public:2.0.0 — do not declare both lines)
+    // (Automatically includes VBotPhoneSDKAndroid-Public:2.0.0 - Do not declare both lines)
     implementation("com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0")
 }
 ```
@@ -76,7 +76,7 @@ dependencies {
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Public:2.0.0'
 
     // OR Option B: Full contact center + voice/video calls, Group Calls & Online Meetings (minSdk 24+)
-    // (Automatically includes VBotPhoneSDKAndroid-Public:2.0.0 — do not declare both lines)
+    // (Automatically includes VBotPhoneSDKAndroid-Public:2.0.0 - Do not declare both lines)
     implementation 'com.github.VBotDevTeam:VBotPhoneSDKAndroid-Meet:2.0.0'
 }
 ```
@@ -138,5 +138,5 @@ When using your app's own backup XML files, remember to include the exclusion ru
 
 ## Next Steps
 
-- [Initialization & Connection](/en/v2-beta/android-sdk/initialization) — Declare Android permissions and connect an account using `VBotClient`
-- [Push Notifications](/en/v2-beta/android-sdk/push-notification) — Configure FCM to receive incoming calls
+- [Initialization & Connection](/en/v2-beta/android-sdk/initialization) - Declare Android permissions and connect an account using `VBotClient`
+- [Push Notifications](/en/v2-beta/android-sdk/push-notification) - Configure FCM to receive incoming calls

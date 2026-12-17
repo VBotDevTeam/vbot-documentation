@@ -648,7 +648,7 @@ Returns a single object with the same structure as each item in `option/get-all`
 | --------- | ---------------- |
 | X-API-Key | `token-open-api` |
 
-**Body — Add standard OPTION**
+**Body - Add standard OPTION**
 
 **Example request**
 
@@ -665,7 +665,7 @@ Returns a single object with the same structure as each item in `option/get-all`
 }
 ```
 
-**Body — Add OPTGROUP (parent group)**
+**Body - Add OPTGROUP (parent group)**
 
 **Example request**
 
@@ -682,7 +682,7 @@ Returns a single object with the same structure as each item in `option/get-all`
 }
 ```
 
-**Body — Add OPTION under OPTGROUP**
+**Body - Add OPTION under OPTGROUP**
 
 **Example request**
 
